@@ -3,11 +3,14 @@ name: MEVERD Ichimoku Binance Spot Scan
 on:
   workflow_dispatch:
     inputs:
-      confirm_live_scan:
-        description: "Set true only when you explicitly approve live public Binance data requests"
+      scan_mode:
+        description: "Choose offline validation or live read-only Binance data scan"
         required: true
-        type: boolean
-        default: false
+        type: choice
+        options:
+          - offline
+          - live
+        default: offline
 
 permissions:
   contents: read
@@ -37,15 +40,15 @@ jobs:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.scanner --self-test
       - name: Explain live scan was not approved
-        if: ${{ !inputs.confirm_live_scan }}
-        run: echo "Live scan skipped. Re-run manually with confirm_live_scan=true only after explicit approval."
+        if: ${{ inputs.scan_mode == 'offline' }}
+        run: echo "Live scan skipped. Select scan_mode=live only when you explicitly approve the live read-only Binance scan."
       - name: Run live Binance Spot scan
-        if: ${{ inputs.confirm_live_scan }}
+        if: ${{ inputs.scan_mode == 'live' }}
         env:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.scanner
       - name: Upload Excel reports
-        if: ${{ inputs.confirm_live_scan && success() }}
+        if: ${{ inputs.scan_mode == 'live' && success() }}
         uses: actions/upload-artifact@v4
         with:
           name: meverd-ichimoku-binance-excel
