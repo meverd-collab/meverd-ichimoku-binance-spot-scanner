@@ -1,20 +1,43 @@
 # MEVERD Ichimoku Binance Spot Scanner
 
-Independent, read-only Binance Spot signal scanner based on the Ichimoku_ST_Scanner_Trader_v10.mq5 strategy.
+Independent, read-only Binance Spot scanner implementing the signal engine from the supplied `Ichimoku_ST_Scanner_Trader_v10.mq5`.
 
-## Project rules
-- Binance Spot public market data only; no API keys or private endpoints.
-- Daily candles; analyze 1,000 fully closed candles.
-- 606-symbol input universe copied from the first MEVERD Binance scanner.
-- Preserve the source strategy's 28 signal categories and priority order.
-- Win-rate eligibility threshold: 40%, using WR_ALL over the latest 100 closed signals per category.
-- Freshness: the latest two closed daily candles.
-- Risk model: ATR(14) x 1.5 stop, reward/risk 2.0; stop loss wins ties when SL and TP are touched in one candle.
-- Excel output; manual workflow dispatch only; no scheduled runs.
-- No order placement or automated trading.
+## Implemented configuration
 
-## Safety
-This repository only detects and reports historical signal candidates. It never submits orders. Historical results exclude fees, slippage and execution effects and do not predict future performance.
+- Binance Spot public market data only; no API key, private endpoint, or order-placement code.
+- Daily timeframe.
+- Exactly 1,000 fully closed daily candles plus the current forming candle (used only as the next-entry OPEN reference).
+- The same 606 unique base-asset inputs copied from `meverd-binance-spot-scanner/data/input/symbols_607.txt`.
+- 14 signal families / 28 directional categories, in the exact source priority order.
+- EMA(100)/EMA(200) hard direction filter.
+- Ichimoku 9/26/52 with displacement 26 and cloud gating; Supertrend ATR(10), factor 3.
+- RSI(14), pullback and candle-pattern defaults carried over from the MQL5 source.
+- One active historical trade at a time per symbol, shared across all 28 categories; category order controls priority.
+- Entry at the next candle OPEN; stop = ATR(14) x 1.5; target = 2R.
+- Closed-bar-only outcome resolution; if SL and TP are both touched in one candle, SL is counted first.
+- WR_ALL filter: minimum 40%, based on the latest 100 closed signals per category. Minimum closed sample remains off (0).
+- Freshness: latest two closed daily candles.
+- Excel workbook sheets: Qualified_Signals, Recent_Signals, All_Symbol_Stats, Signal_Details, Symbol_Mapping, Run_Summary.
 
-## Status
-Implementation and offline validation are in progress. Live Binance scanning and GitHub Actions execution have not been run.
+## Run locally
+
+```bash
+python -m pip install -r requirements.txt
+PYTHONPATH=src python -m ichimoku_scanner.scanner --self-test
+PYTHONPATH=src python -m ichimoku_scanner.scanner
+```
+
+The normal scanner command requests public Binance market data and writes timestamped and `latest` Excel workbooks under `output/`.
+
+## GitHub Actions
+
+The workflow is manual-dispatch only. It always runs the offline tests first. Live market-data scanning is skipped unless the person manually starting the workflow sets `confirm_live_scan=true`. No schedule or automatic trading exists.
+
+Workflow: [Manual Binance Spot Scan](.github/workflows/manual-scan.yml)
+
+## Important limitations
+
+- Historical results are gross price-path outcomes. Fees, spread, slippage, liquidity, funding (not applicable to Spot), and execution differences are not modeled.
+- The 1,000-bar history is the requested calculation window; EMA values can differ from a MetaTrader run configured with a longer history because EMA seeding depends on available history.
+- The Python port has been statically compared against the MQL5 source. Offline tests are included, but they have **not yet been executed in GitHub Actions or a local Python runtime in this session**.
+- No live Binance scan has been run, and no orders can be placed by this repository.
