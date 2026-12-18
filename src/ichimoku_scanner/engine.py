@@ -199,7 +199,7 @@ def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float=40.0,
         reclaim_bull=c[i-1]<kij[i-1] and c[i]>kj and bull
         reclaim_bear=c[i-1]>kij[i-1] and c[i]<kj and bear
         bear_run=0
-        for q in range(i-1,max(-1,i-4),-1):
+        for q in range(i-1,i-5,-1):
             if c[q]<o[q]: bear_run+=1
             else: break
         bull_run=0
