@@ -203,7 +203,7 @@ def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float=40.0,
             if c[q]<o[q]: bear_run+=1
             else: break
         bull_run=0
-        for q in range(i-1,max(-1,i-4),-1):
+        for q in range(i-1,i-5,-1):
             if c[q]>o[q]: bull_run+=1
             else: break
         pb_bull=1<=bear_run<=3 and bull and c[i]>h[i-1]
