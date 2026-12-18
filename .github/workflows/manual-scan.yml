@@ -1,0 +1,54 @@
+name: MEVERD Ichimoku Binance Spot Scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_live_scan:
+        description: "Set true only when you explicitly approve live public Binance data requests"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meverd-ichimoku-manual-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Offline validation
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.scanner --self-test
+      - name: Explain live scan was not approved
+        if: \${{ !inputs.confirm_live_scan }}
+        run: echo "Live scan skipped. Re-run manually with confirm_live_scan=true only after explicit approval."
+      - name: Run live Binance Spot scan
+        if: \${{ inputs.confirm_live_scan }}
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.scanner
+      - name: Upload Excel reports
+        if: \${{ inputs.confirm_live_scan && success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-ichimoku-binance-excel
+          path: output/*.xlsx
+          if-no-files-found: warn
+          retention-days: 14
