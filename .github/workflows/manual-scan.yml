@@ -37,15 +37,15 @@ jobs:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.scanner --self-test
       - name: Explain live scan was not approved
-        if: \${{ !inputs.confirm_live_scan }}
+        if: ${{ !inputs.confirm_live_scan }}
         run: echo "Live scan skipped. Re-run manually with confirm_live_scan=true only after explicit approval."
       - name: Run live Binance Spot scan
-        if: \${{ inputs.confirm_live_scan }}
+        if: ${{ inputs.confirm_live_scan }}
         env:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.scanner
       - name: Upload Excel reports
-        if: \${{ inputs.confirm_live_scan && success() }}
+        if: ${{ inputs.confirm_live_scan && success() }}
         uses: actions/upload-artifact@v4
         with:
           name: meverd-ichimoku-binance-excel
