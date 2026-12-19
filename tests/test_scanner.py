@@ -28,11 +28,12 @@ class FetchDailyHistoryTests(unittest.TestCase):
         raw = [kline(i * 100, i * 100 + 50) for i in range(999)]
         raw.append(kline(99900, 200000))
         older = [kline(-100, -50)]
-        with patch.object(scanner, "http_json", side_effect=[raw, older]) as mocked:
-            result = scanner.fetch_daily_history("TESTUSDT", server_time=150000)
+        with patch.dict(scanner.os.environ, {"CANDLE_LIMIT":"1000"}):
+            with patch.object(scanner, "http_json", side_effect=[raw, older]) as mocked:
+                result = scanner.fetch_daily_history("TESTUSDT", server_time=150000)
         self.assertEqual(result["closed_bars_available"], 1000)
         self.assertEqual(result["closed_bars_used"], 1000)
-        self.assertTrue(result["history_capped_at_1000"])
+        self.assertTrue(result["history_capped_at_requested_limit"])
         self.assertTrue(result["current_bar_available"])
         self.assertEqual(len(result["candles"]), 1001)
         self.assertEqual(mocked.call_count, 2)
@@ -41,8 +42,9 @@ class FetchDailyHistoryTests(unittest.TestCase):
 
     def test_missing_current_bar_is_reported_without_inventing_one(self):
         raw = [kline(i * 100, i * 100 + 50) for i in range(999)]
-        with patch.object(scanner, "http_json", return_value=raw):
-            result = scanner.fetch_daily_history("TESTUSDT", server_time=200000)
+        with patch.dict(scanner.os.environ, {"CANDLE_LIMIT":"1000"}):
+            with patch.object(scanner, "http_json", return_value=raw):
+                result = scanner.fetch_daily_history("TESTUSDT", server_time=200000)
         self.assertEqual(result["closed_bars_available"], 999)
         self.assertFalse(result["current_bar_available"])
         self.assertEqual(len(result["candles"]), 999)
@@ -50,19 +52,46 @@ class FetchDailyHistoryTests(unittest.TestCase):
     def test_optional_older_bar_failure_keeps_999_closed_bars_and_current(self):
         raw = [kline(i * 100, i * 100 + 50) for i in range(999)]
         raw.append(kline(99900, 200000))
-        with patch.object(scanner, "http_json", side_effect=[raw, RuntimeError("older request failed")]):
-            result = scanner.fetch_daily_history("TESTUSDT", server_time=150000)
+        with patch.dict(scanner.os.environ, {"CANDLE_LIMIT":"1000"}):
+            with patch.object(scanner, "http_json", side_effect=[raw, RuntimeError("older request failed")]):
+                result = scanner.fetch_daily_history("TESTUSDT", server_time=150000)
         self.assertEqual(result["closed_bars_available"], 999)
         self.assertTrue(result["current_bar_available"])
         self.assertEqual(len(result["candles"]), 1000)
 
     def test_close_time_equal_to_server_time_is_forming_not_closed(self):
         raw = [kline(0, 999), kline(1000, 1000), kline(2000, 2001)]
-        with patch.object(scanner, "http_json", return_value=raw):
-            result = scanner.fetch_daily_history("TESTUSDT", server_time=1000)
+        with patch.dict(scanner.os.environ, {"CANDLE_LIMIT":"200"}):
+            with patch.object(scanner, "http_json", return_value=raw):
+                result = scanner.fetch_daily_history("TESTUSDT", server_time=1000)
         self.assertEqual(result["closed_bars_available"], 1)
         self.assertTrue(result["current_bar_available"])
         self.assertEqual(len(result["candles"]), 2)
+
+    def test_paginates_to_2000_closed_bars_and_keeps_current_bar(self):
+        recent = [kline(i * 100, i * 100 + 50) for i in range(999)]
+        recent.append(kline(99900, 200000))
+        older_page = [kline(-100000 - i * 100, -99950 - i * 100) for i in range(1000)]
+        oldest_page = [kline(-200000, -199950)]
+        with patch.dict(scanner.os.environ, {"CANDLE_LIMIT":"2000"}):
+            with patch.object(scanner, "http_json", side_effect=[recent, older_page, oldest_page]) as mocked:
+                result = scanner.fetch_daily_history("TESTUSDT", server_time=150000)
+        self.assertEqual(result["closed_bars_available"], 2000)
+        self.assertEqual(result["closed_bars_used"], 2000)
+        self.assertTrue(result["history_capped_at_requested_limit"])
+        self.assertTrue(result["current_bar_available"])
+        self.assertEqual(len(result["candles"]), 2001)
+        self.assertEqual(mocked.call_count, 3)
+        self.assertEqual(mocked.call_args_list[1].args[1]["limit"], 1000)
+        self.assertEqual(mocked.call_args_list[2].args[1]["limit"], 1)
+
+    def test_candle_limit_defaults_to_2000_and_rejects_out_of_range(self):
+        with patch.dict(scanner.os.environ, {}, clear=True):
+            self.assertEqual(scanner.get_candle_limit(), 2000)
+        for value in ("199", "2001", "not-a-number"):
+            with patch.dict(scanner.os.environ, {"CANDLE_LIMIT":value}):
+                with self.assertRaises(ValueError):
+                    scanner.get_candle_limit()
 
 
 class WorkbookTests(unittest.TestCase):
@@ -82,7 +111,7 @@ class WorkbookTests(unittest.TestCase):
         result = {
             "symbol": "TESTUSDT", "data_status": "ANALYZED",
             "closed_bars_available": 300, "closed_bars_used": 300,
-            "current_bar_available": True, "history_capped_at_1000": False,
+            "current_bar_available": True, "history_capped_at_requested_limit": False,
             "categories": categories,
             "signals": [{
                 "symbol": "TESTUSDT", "category": "Category 0", "direction": "BUY",
