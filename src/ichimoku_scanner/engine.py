@@ -1,6 +1,6 @@
 """Faithful, read-only Python translation of MQL5 Analyze().
 
-Input candles are chronological: up to 1,000 closed daily bars followed by the
+Input candles are chronological: up to 2,000 closed daily bars followed by the
 currently forming daily candle. The forming candle is used only as the next-bar
 OPEN entry reference and is never used for closed-bar indicator calculations.
 At least 200 closed bars are required for coverage; 203 are required before the
@@ -143,15 +143,15 @@ def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float=40.0,
                    stats_n: int=100, fresh_bars: int=2) -> dict:
     if len(candles)<201:
         raise ValueError(f"{symbol}: at least 200 closed daily bars plus current bar are required; got {max(0,len(candles)-1)} closed")
-    if len(candles)>1001:
-        raise ValueError(f"{symbol}: at most 1,000 closed daily bars plus current bar are supported")
+    if len(candles)>2001:
+        raise ValueError(f"{symbol}: at most 2,000 closed daily bars plus current bar are supported")
     if any(candles[i].open_time>=candles[i+1].open_time for i in range(len(candles)-1)):
         raise ValueError(f"{symbol}: candles must be strictly chronological")
     closed_count=len(candles)-1
     if closed_count<200:
         return {"symbol":symbol,"data_status":"BELOW_MIN_HISTORY",
                 "closed_bars_available":closed_count,"closed_bars_used":0,
-                "history_capped_at_1000":False,"current_bar_available":True,
+                "history_capped_at_2000":False,"current_bar_available":True,
                 "total_signal_events":0,"qualified_count":0,"categories":[],"signals":[]}
     if closed_count<203:
         empty_stats={"closed":0,"wins":0,"losses":0,"open":0,"win_rate":None,"gross_r":0.0}
@@ -162,7 +162,7 @@ def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float=40.0,
                    for i,name in enumerate(CATEGORY_NAMES)]
         return {"symbol":symbol,"data_status":"WARMUP_ONLY",
                 "closed_bars_available":closed_count,"closed_bars_used":closed_count,
-                "history_capped_at_1000":False,"current_bar_available":True,
+                "history_capped_at_2000":False,"current_bar_available":True,
                 "closed_bars":closed_count,"total_signal_events":0,"qualified_count":0,
                 "categories":categories,"signals":[]}
     o=[x.open for x in candles]; h=[x.high for x in candles]
@@ -325,7 +325,7 @@ def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float=40.0,
         x["category_index"]))
     return {"symbol":symbol,"data_status":"ANALYZED",
             "closed_bars":closed_count,"closed_bars_available":closed_count,
-            "closed_bars_used":closed_count,"history_capped_at_1000":closed_count>=1000,
+            "closed_bars_used":closed_count,"history_capped_at_2000":closed_count>=2000,
             "current_bar_available":True,
             "total_signal_events":len(records),"qualified_count":sum(x["qualified"] for x in category_rows),
             "categories":category_rows,"signals":[asdict(x) for x in records]}
