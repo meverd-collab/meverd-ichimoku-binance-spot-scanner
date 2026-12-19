@@ -123,7 +123,7 @@ def _style_sheet(ws):
 def build_workbook(results, mapping_rows, summary, output_path):
     wb=Workbook()
     ws=wb.active; ws.title="Qualified_Signals"
-    ws.append(["Symbol","Category","Direction","WR_ALL_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_WR_%","Traded_Closed_N","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"])
+    ws.append(["Symbol","Category","Direction","All_Win_Rate_At_Signal_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_Win_Rate_At_Signal_%","Traded_Closed_N","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"])
     all_stats=[]; recent=[]; details=[]
     for result in results:
         status=result.get("data_status","ERROR")
@@ -141,8 +141,8 @@ def build_workbook(results, mapping_rows, summary, output_path):
         for sig in result["signals"]:
             details.append([sig["symbol"],sig["category"],sig["direction"],sig["signal_index"],datetime.fromtimestamp(sig["signal_time"]/1000,tz=timezone.utc).isoformat(),sig["bars_ago"],sig["entry"],sig["stop_loss"],sig["take_profit"],"TP" if sig["result"]==1 else ("SL" if sig["result"]==-1 else "OPEN"),sig["traded"],sig["rr"],*meta])
     for name,headers,rows in [
-        ("Recent_Signals",["Symbol","Category","Direction","Bars_Ago","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","WR_ALL_%","Closed_N","Traded_WR_%","Traded_Closed_N","Qualified","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],recent),
-        ("All_Symbol_Stats",["Symbol","Category","Direction","WR_ALL_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_WR_%","Traded_Closed_N","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],all_stats),
+        ("Recent_Signals",["Symbol","Category","Direction","Bars_Ago","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","All_Win_Rate_At_Signal_%","Closed_N","Traded_Win_Rate_At_Signal_%","Traded_Closed_N","Qualified","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],recent),
+        ("All_Symbol_Stats",["Symbol","Category","Direction","All_Win_Rate_At_Signal_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_Win_Rate_At_Signal_%","Traded_Closed_N","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],all_stats),
         ("Signal_Details",["Symbol","Category","Direction","Signal_Index","Signal_Time_UTC","Bars_Ago","Entry","Stop_Loss","Take_Profit","Result","Traded","RR","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],details),
         ("Symbol_Mapping",["Input_Base","Binance_Symbol","Status","Reason","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],mapping_rows),
         ("Run_Summary",["Metric","Value"],[[k,v] for k,v in summary.items()]),
