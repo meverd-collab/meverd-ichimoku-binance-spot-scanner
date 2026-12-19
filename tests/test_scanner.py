@@ -13,6 +13,15 @@ def kline(open_time, close_time, close="100"):
             "1000", 1, "5", "500", "0"]
 
 
+class ReadBasesTests(unittest.TestCase):
+    def test_reads_selected_symbol_file_from_environment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"kifpool_symbols.txt"
+            path.write_text("# test list\\nBTC\\nETHUSDT\\n",encoding="utf-8")
+            with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
+                self.assertEqual(scanner.read_bases(),["BTC","ETH"])
+
+
 class FetchDailyHistoryTests(unittest.TestCase):
     def test_fetches_one_older_bar_when_1000_rows_include_forming_bar(self):
         # 999 closed + one forming bar in the latest-1000 response.
