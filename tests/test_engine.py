@@ -38,20 +38,48 @@ class EngineTests(unittest.TestCase):
         result,index=_resolve(1,"BUY",95,105,bars)
         self.assertEqual((result,index),(0,None))
 
-    def test_analyzer_requires_1000_closed_plus_current(self):
+    def _sample_bars(self, closed_count):
         bars=[]
         previous=100.0
-        for i in range(1001):
+        for i in range(closed_count+1):
             close=100.0+i*0.08+((i%11)-5)*0.03
             op=previous
-            bars.append(Candle(i*86400000,op,max(op,close)+1.0,min(op,close)-1.0,close,1.0,(i+1)*86400000-1))
+            bars.append(Candle(i*86400000,op,max(op,close)+1.0,min(op,close)-1.0,
+                               close,1.0,(i+1)*86400000-1))
             previous=close
-        result=analyze_symbol("TESTUSDT",bars)
+        return bars
+
+    def test_analyzer_accepts_1000_closed_plus_current(self):
+        result=analyze_symbol("TESTUSDT",self._sample_bars(1000))
+        self.assertEqual(result["data_status"],"ANALYZED")
         self.assertEqual(result["closed_bars"],1000)
+        self.assertEqual(result["closed_bars_used"],1000)
         self.assertEqual(len(result["categories"]),28)
         self.assertIn("signals",result)
+
+    def test_analyzer_accepts_short_history_after_warmup(self):
+        result=analyze_symbol("NEWUSDT",self._sample_bars(203))
+        self.assertEqual(result["data_status"],"ANALYZED")
+        self.assertEqual(result["closed_bars"],203)
+        self.assertEqual(len(result["categories"]),28)
+
+    def test_analyzer_marks_200_to_202_as_warmup_only(self):
+        for count in (200,201,202):
+            with self.subTest(closed_bars=count):
+                result=analyze_symbol("NEWUSDT",self._sample_bars(count))
+                self.assertEqual(result["data_status"],"WARMUP_ONLY")
+                self.assertEqual(result["closed_bars_used"],count)
+                self.assertEqual(len(result["categories"]),28)
+                self.assertTrue(all(x["all_stats"]["win_rate"] is None for x in result["categories"]))
+                self.assertEqual(result["qualified_count"],0)
+
+    def test_analyzer_rejects_fewer_than_200_closed_bars(self):
         with self.assertRaises(ValueError):
-            analyze_symbol("TESTUSDT",bars[:-1])
+            analyze_symbol("NEWUSDT",self._sample_bars(199))
+
+    def test_analyzer_rejects_more_than_1000_closed_bars(self):
+        with self.assertRaises(ValueError):
+            analyze_symbol("TESTUSDT",self._sample_bars(1001))
 
 if __name__=="__main__":
     unittest.main()
