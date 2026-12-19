@@ -169,10 +169,12 @@ def run_scan():
                 row[6]=data["current_bar_available"]
                 row[7]=data["history_capped_at_1000"]
                 if not data["current_bar_available"]:
+                    row[5]=0
                     row[2]="NO_CURRENT_BAR"
                     row[3]="No currently forming daily candle returned; no signal entry reference available"
                     continue
                 if data["closed_bars_available"]<MIN_CLOSED_BARS:
+                    row[5]=0
                     row[2]="BELOW_MIN_HISTORY"
                     row[3]=f"Requires at least {MIN_CLOSED_BARS} closed daily bars"
                     continue
