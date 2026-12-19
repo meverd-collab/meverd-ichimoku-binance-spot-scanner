@@ -11,6 +11,14 @@ on:
           - offline
           - live
         default: offline
+      symbol_list:
+        description: "Choose the same symbol universe used by the Binance Spot Scanner"
+        required: true
+        type: choice
+        options:
+          - "Tabdil List"
+          - "Kifpool List"
+        default: "Tabdil List"
 
 permissions:
   contents: read
@@ -46,7 +54,12 @@ jobs:
         if: ${{ inputs.scan_mode == 'live' }}
         env:
           PYTHONPATH: src
-        run: python -m ichimoku_scanner.scanner
+          SYMBOL_LIST: ${{ inputs.symbol_list }}
+          SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || 'data/input/symbols_607.txt' }}
+        run: |
+          echo "Selected symbol list: $SYMBOL_LIST"
+          echo "Selected symbol file: $SYMBOL_FILE"
+          python -m ichimoku_scanner.scanner
       - name: Upload Excel reports
         if: ${{ inputs.scan_mode == 'live' && success() }}
         uses: actions/upload-artifact@v4
