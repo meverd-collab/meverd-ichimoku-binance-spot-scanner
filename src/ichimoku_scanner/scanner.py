@@ -82,9 +82,13 @@ def fetch_daily_history(symbol, server_time, candle_limit=None):
     while len(closed)<target and len(raw)>=1000:
         oldest_open=min(int(x[0]) for x in raw)
         remaining=target-len(closed)
-        older=http_json("/api/v3/klines",{
-            "symbol":symbol,"interval":"1d","endTime":oldest_open-1,
-            "limit":min(1000,remaining)})
+        try:
+            older=http_json("/api/v3/klines",{
+                "symbol":symbol,"interval":"1d","endTime":oldest_open-1,
+                "limit":min(1000,remaining)})
+        except Exception:
+            # Keep the history already retrieved if an optional older page fails.
+            break
         if not isinstance(older,list) or not older:
             break
         raw.extend(older)
@@ -150,6 +154,7 @@ def build_workbook(results, mapping_rows, summary, output_path):
     wb.save(output_path)
 
 def run_scan():
+    candle_limit=get_candle_limit()
     bases=read_bases()
     selected_bases=bases[:MAX_SYMBOLS_PER_RUN]
     deferred_bases=bases[MAX_SYMBOLS_PER_RUN:]
@@ -169,7 +174,7 @@ def run_scan():
         mapping.append([base,"","DEFERRED_OVER_CAP",f"Run cap is {MAX_SYMBOLS_PER_RUN} symbols; input order preserved","","",False,False])
     results=[]; errors=[]
     with ThreadPoolExecutor(max_workers=4) as pool:
-        futures={pool.submit(fetch_daily_history,sym,server_time):(base,sym) for base,sym in eligible}
+        futures={pool.submit(fetch_daily_history,sym,server_time,candle_limit):(base,sym) for base,sym in eligible}
         for future in as_completed(futures):
             base,sym=futures[future]
             row=mapping[mapping_index[base]]
