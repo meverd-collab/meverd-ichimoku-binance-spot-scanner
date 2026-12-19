@@ -6,7 +6,7 @@ Independent, read-only Binance Spot scanner implementing the signal engine from 
 
 - Binance Spot public market data only; no API key, private endpoint, or order-placement code.
 - Daily timeframe.
-- Variable daily history: at least 200 closed candles are required for coverage; signal evaluation begins at 203 closed candles because the unchanged EMA(200) warm-up requires it. Up to the latest 1,000 closed candles are used, plus the current forming candle when Binance returns it. The forming candle is used only as the next-entry OPEN reference.
+- Configurable daily history: the manual workflow accepts 200 to 2,000 closed daily candles, defaulting to 2,000. Binance's 1,000-candle API page limit is handled through pagination. At least 200 closed candles are required for coverage; signal evaluation begins at 203 closed candles because the unchanged EMA(200) warm-up requires it. The current forming candle is used only as the next-entry OPEN reference.
 - The current input contains 606 unique base assets copied from `meverd-binance-spot-scanner/data/input/symbols_607.txt`. The scanner supports up to 1,000 input symbols per run and preserves input order if the list grows beyond that cap.
 - 14 signal families / 28 directional categories, in the exact source priority order.
 - EMA(100)/EMA(200) hard direction filter.
@@ -17,7 +17,7 @@ Independent, read-only Binance Spot scanner implementing the signal engine from 
 - Closed-bar-only outcome resolution; if SL and TP are both touched in one candle, SL is counted first.
 - WR_ALL filter: minimum 40%, based on the latest 100 closed signals per category. Minimum closed sample remains off (0).
 - Freshness: latest two closed daily candles.
-- Excel workbook sheets: Qualified_Signals, Recent_Signals, All_Symbol_Stats, Signal_Details, Symbol_Mapping, Run_Summary. Symbol-level candle coverage is included in the mapping and signal/statistics sheets: `Closed_Bars_Available`, `Closed_Bars_Used`, `Current_Bar_Available`, and `History_Capped_At_1000`.
+- Excel workbook sheets: Qualified_Signals, Recent_Signals, All_Symbol_Stats, Signal_Details, Symbol_Mapping, Run_Summary. Symbol-level candle coverage is included in the mapping and signal/statistics sheets: `Closed_Bars_Available`, `Closed_Bars_Used`, `Current_Bar_Available`, and `History_Capped_At_Requested_Limit`.
 
 ## Run locally
 
@@ -38,7 +38,7 @@ Workflow: [Manual Binance Spot Scan](.github/workflows/manual-scan.yml)
 ## Important limitations
 
 - Historical results are gross price-path outcomes. Fees, spread, slippage, liquidity, funding (not applicable to Spot), and execution differences are not modeled.
-- The candle-count field reports the closed bars returned within the scanner's maximum 1,000-bar window, not the listing's lifetime candle count. `History_Capped_At_1000=true` means the full 1,000-bar calculation window was available; it does not claim that exactly 1,000 bars exist in the market history. EMA values can differ from a MetaTrader run configured with a longer history because EMA seeding depends on available history.
+- The candle-count fields report the closed bars returned within the selected 200-2,000-bar window, not the listing's lifetime candle count. `History_Capped_At_Requested_Limit=true` means the selected calculation window was fully available; it does not claim that the listing has no older market history. EMA values can differ from a MetaTrader run configured with a longer history because EMA seeding depends on available history.
 - The Python port has been statically compared against the MQL5 source. Offline tests cover indicator calculations, signal-history boundaries, Binance candle classification and older-candle fallback, missing current candles, optional history-request failure, and Excel workbook sheet/column structure. Run the tests with the `--self-test` command shown above before any live scan.
 - Symbols with 200–202 closed bars are recorded as `WARMUP_ONLY` with blank win rates, never a fabricated 0% win rate. Symbols below 200 closed bars are listed in `Symbol_Mapping` but excluded from signal statistics. If Binance does not return a currently forming daily candle, the symbol is marked `NO_CURRENT_BAR` and is not evaluated for new signals.
 - No orders can be placed by this repository.
