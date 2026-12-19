@@ -1,0 +1,112 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from openpyxl import load_workbook
+
+from ichimoku_scanner import scanner
+
+
+def kline(open_time, close_time, close="100"):
+    return [open_time, "99", "101", "98", close, "10", close_time,
+            "1000", 1, "5", "500", "0"]
+
+
+class FetchDailyHistoryTests(unittest.TestCase):
+    def test_fetches_one_older_bar_when_1000_rows_include_forming_bar(self):
+        # 999 closed + one forming bar in the latest-1000 response.
+        raw = [kline(i * 100, i * 100 + 50) for i in range(999)]
+        raw.append(kline(99900, 200000))
+        older = [kline(-100, -50)]
+        with patch.object(scanner, "http_json", side_effect=[raw, older]) as mocked:
+            result = scanner.fetch_daily_history("TESTUSDT", server_time=150000)
+        self.assertEqual(result["closed_bars_available"], 1000)
+        self.assertEqual(result["closed_bars_used"], 1000)
+        self.assertTrue(result["history_capped_at_1000"])
+        self.assertTrue(result["current_bar_available"])
+        self.assertEqual(len(result["candles"]), 1001)
+        self.assertEqual(mocked.call_count, 2)
+        self.assertEqual(mocked.call_args_list[1].args[0], "/api/v3/klines")
+        self.assertEqual(mocked.call_args_list[1].args[1]["limit"], 1)
+
+    def test_missing_current_bar_is_reported_without_inventing_one(self):
+        raw = [kline(i * 100, i * 100 + 50) for i in range(999)]
+        with patch.object(scanner, "http_json", return_value=raw):
+            result = scanner.fetch_daily_history("TESTUSDT", server_time=200000)
+        self.assertEqual(result["closed_bars_available"], 999)
+        self.assertFalse(result["current_bar_available"])
+        self.assertEqual(len(result["candles"]), 999)
+
+    def test_optional_older_bar_failure_keeps_999_closed_bars_and_current(self):
+        raw = [kline(i * 100, i * 100 + 50) for i in range(999)]
+        raw.append(kline(99900, 200000))
+        with patch.object(scanner, "http_json", side_effect=[raw, RuntimeError("older request failed")]):
+            result = scanner.fetch_daily_history("TESTUSDT", server_time=150000)
+        self.assertEqual(result["closed_bars_available"], 999)
+        self.assertTrue(result["current_bar_available"])
+        self.assertEqual(len(result["candles"]), 1000)
+
+    def test_close_time_equal_to_server_time_is_forming_not_closed(self):
+        raw = [kline(0, 999), kline(1000, 1000), kline(2000, 2001)]
+        with patch.object(scanner, "http_json", return_value=raw):
+            result = scanner.fetch_daily_history("TESTUSDT", server_time=1000)
+        self.assertEqual(result["closed_bars_available"], 1)
+        self.assertTrue(result["current_bar_available"])
+        self.assertEqual(len(result["candles"]), 2)
+
+
+class WorkbookTests(unittest.TestCase):
+    def test_workbook_headers_and_rows_match_for_all_sheets(self):
+        stats = {"closed": 5, "wins": 3, "losses": 2, "open": 0,
+                 "win_rate": 60.0, "gross_r": 4.0}
+        categories = []
+        for i in range(28):
+            latest = {"bars_ago": 1, "signal_time": 1700000000000,
+                      "entry": 100.0, "stop_loss": 98.0,
+                      "take_profit": 104.0, "state": "TP"}
+            categories.append({
+                "category": f"Category {i}", "direction": "BUY" if i % 2 == 0 else "SELL",
+                "all_stats": dict(stats), "traded_stats": dict(stats),
+                "latest_traded_signal": latest, "qualified": i == 0,
+            })
+        result = {
+            "symbol": "TESTUSDT", "data_status": "ANALYZED",
+            "closed_bars_available": 300, "closed_bars_used": 300,
+            "current_bar_available": True, "history_capped_at_1000": False,
+            "categories": categories,
+            "signals": [{
+                "symbol": "TESTUSDT", "category": "Category 0", "direction": "BUY",
+                "signal_index": 10, "signal_time": 1700000000000, "bars_ago": 1,
+                "entry": 100.0, "stop_loss": 98.0, "take_profit": 104.0,
+                "result": 1, "traded": True, "rr": 2.0,
+            }],
+        }
+        mapping = [["TEST", "TESTUSDT", "ANALYZED", "Signal engine evaluated",
+                    300, 300, True, False]]
+        summary = {"market": "Binance Spot", "orders_placed": False}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.xlsx"
+            scanner.build_workbook([result], mapping, summary, path)
+            wb = load_workbook(path, read_only=True, data_only=True)
+            expected = {
+                "Qualified_Signals": 21,
+                "Recent_Signals": 18,
+                "All_Symbol_Stats": 21,
+                "Signal_Details": 17,
+                "Symbol_Mapping": 8,
+                "Run_Summary": 2,
+            }
+            self.assertEqual(set(wb.sheetnames), set(expected))
+            for sheet, column_count in expected.items():
+                ws = wb[sheet]
+                self.assertEqual(ws.max_column, column_count, sheet)
+                self.assertGreaterEqual(ws.max_row, 2, sheet)
+            self.assertEqual(wb["All_Symbol_Stats"].max_row, 29)
+            self.assertEqual(wb["Symbol_Mapping"].cell(2, 1).value, "TEST")
+            self.assertEqual(wb["Run_Summary"].cell(3, 1).value, "orders_placed")
+            wb.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
