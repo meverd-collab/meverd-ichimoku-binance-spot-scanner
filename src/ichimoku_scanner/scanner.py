@@ -32,8 +32,9 @@ def http_json(path, params=None, retries=4):
     raise RuntimeError(f"Binance request failed for {path}: {last_error}")
 
 def read_bases():
+    selected_file=Path(os.environ.get("SYMBOL_FILE",str(SYMBOL_FILE)))
     values=[]
-    for line in SYMBOL_FILE.read_text(encoding="utf-8").splitlines():
+    for line in selected_file.read_text(encoding="utf-8").splitlines():
         item=line.strip().upper()
         if item and not item.startswith("#"):
             values.append(item[:-4] if item.endswith("USDT") else item)
@@ -200,6 +201,8 @@ def run_scan():
     summary={
         "run_time_utc":datetime.now(timezone.utc).isoformat(),
         "market":"Binance Spot","quote_asset":"USDT","timeframe":"1d",
+        "symbol_list":os.environ.get("SYMBOL_LIST","Tabdil List"),
+        "symbol_file":Path(os.environ.get("SYMBOL_FILE",str(SYMBOL_FILE))).name,
         "requested_input_symbols":len(bases),"max_symbols_per_run":MAX_SYMBOLS_PER_RUN,
         "symbols_selected_for_run":len(selected_bases),"symbols_deferred_over_cap":len(deferred_bases),
         "eligible_binance_spot_symbols":len(eligible),
