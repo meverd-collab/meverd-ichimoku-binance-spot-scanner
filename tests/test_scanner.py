@@ -141,6 +141,9 @@ class WorkbookTests(unittest.TestCase):
                 self.assertEqual(ws.max_column, column_count, sheet)
                 self.assertGreaterEqual(ws.max_row, 2, sheet)
             self.assertEqual(wb["All_Symbol_Stats"].max_row, 29)
+            qualified_headers=[cell.value for cell in wb["Qualified_Signals"][1]]
+            self.assertIn("All_Win_Rate_At_Signal_%", qualified_headers)
+            self.assertIn("Traded_Win_Rate_At_Signal_%", qualified_headers)
             self.assertEqual(wb["Symbol_Mapping"].cell(2, 1).value, "TEST")
             self.assertEqual(wb["Run_Summary"].cell(3, 1).value, "orders_placed")
             wb.close()
