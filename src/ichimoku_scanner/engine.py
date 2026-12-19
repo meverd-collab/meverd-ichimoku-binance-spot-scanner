@@ -139,6 +139,28 @@ def _resolve(entry_idx, direction, sl, tp, candles):
         if hit_tp: return 1,j
     return 0,None
 
+def _stats_for(seq, stats_n=100):
+    closed=[x for x in reversed(seq) if x.result!=0][:stats_n]
+    wins=sum(x.result==1 for x in closed)
+    return {"closed":len(closed),"wins":wins,"losses":len(closed)-wins,
+            "open":sum(x.result==0 for x in seq),
+            "win_rate":(100.0*wins/len(closed) if closed else None),
+            "gross_r":sum((x.rr if x.result==1 else -1.0) for x in closed)}
+
+def _stats_as_of(seq, signal_index, entry_index, stats_n=100):
+    # Only outcomes fully known before this signal's entry candle are eligible.
+    past=[x for x in seq if x.signal_index<signal_index]
+    closed=[x for x in past if x.result!=0 and x.result_index is not None
+            and x.result_index<entry_index]
+    closed=closed[-stats_n:]
+    wins=sum(x.result==1 for x in closed)
+    open_count=sum(1 for x in past if x.result==0 or x.result_index is None
+                   or x.result_index>=entry_index)
+    return {"closed":len(closed),"wins":wins,"losses":len(closed)-wins,
+            "open":open_count,
+            "win_rate":(100.0*wins/len(closed) if closed else None),
+            "gross_r":sum((x.rr if x.result==1 else -1.0) for x in closed)}
+
 def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float=40.0,
                    stats_n: int=100, fresh_bars: int=2) -> dict:
     if len(candles)<201:
@@ -289,19 +311,18 @@ def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float=40.0,
                                   candles[entry_idx].open_time,entry,sl,tp,result,
                                   result_idx,taken,2.0))
 
-    def stats_for(seq):
-        closed=[x for x in reversed(seq) if x.result!=0][:stats_n]
-        wins=sum(x.result==1 for x in closed)
-        return {"closed":len(closed),"wins":wins,"losses":len(closed)-wins,
-                "open":sum(x.result==0 for x in seq),
-                "win_rate":(100.0*wins/len(closed) if closed else None),
-                "gross_r":sum((x.rr if x.result==1 else -1.0) for x in closed)}
     category_rows=[]
     for cat,name in enumerate(CATEGORY_NAMES):
         all_seq=[x for x in records if x.category_index==cat]
         traded_seq=[x for x in all_seq if x.traded]
-        all_stats=stats_for(all_seq); traded_stats=stats_for(traded_seq)
         latest=latest_traded.get(cat)
+        if latest:
+            latest_signal_index,latest_entry_index=latest[0],latest[1]
+            all_stats=_stats_as_of(all_seq,latest_signal_index,latest_entry_index,stats_n)
+            traded_stats=_stats_as_of(traded_seq,latest_signal_index,latest_entry_index,stats_n)
+        else:
+            all_stats=_stats_for(all_seq,stats_n)
+            traded_stats=_stats_for(traded_seq,stats_n)
         latest_obj=None
         if latest:
             ix,eix,entry,sl,tp,res,residx=latest
