@@ -31,7 +31,7 @@ The normal scanner command requests public Binance market data and writes timest
 
 ## GitHub Actions
 
-The workflow is manual-dispatch only. It always runs the offline tests first. Live market-data scanning is skipped unless the person manually starting the workflow sets `confirm_live_scan=true`. No schedule or automatic trading exists.
+The workflow is manual-dispatch only. It always runs the offline tests first. The workflow input is `scan_mode`: choose `offline` for tests only, or explicitly choose `live` to run a read-only Binance market-data scan. No schedule or automatic trading exists.
 
 Workflow: [Manual Binance Spot Scan](.github/workflows/manual-scan.yml)
 
