@@ -12,6 +12,9 @@ ROOT=Path(__file__).resolve().parents[2]
 BASE_URL="https://data-api.binance.vision"
 SYMBOL_FILE=ROOT/"data/input/symbols_607.txt"
 OUT_DIR=ROOT/"output"
+MAX_SYMBOLS_PER_RUN=1000
+MIN_CLOSED_BARS=200
+MAX_CLOSED_BARS=1000
 
 def http_json(path, params=None, retries=4):
     url=BASE_URL+path
@@ -34,8 +37,10 @@ def read_bases():
         item=line.strip().upper()
         if item and not item.startswith("#"):
             values.append(item[:-4] if item.endswith("USDT") else item)
-    if len(values)!=606 or len(set(values))!=606:
-        raise RuntimeError(f"Expected 606 unique base assets; found {len(values)}")
+    if not values:
+        raise RuntimeError("The symbol input file is empty")
+    if len(set(values))!=len(values):
+        raise RuntimeError(f"Duplicate base assets found in symbol input file ({len(values)} rows)")
     return values
 
 def get_spot_map():
@@ -47,31 +52,42 @@ def get_spot_map():
             mapping[item.get("baseAsset")]=item["symbol"]
     return mapping
 
-def fetch_daily_1000_closed_plus_current(symbol, server_time):
-    # Binance klines limit is capped at 1,000. Fetch the newest 1,000, then
-    # one older candle so the final series is 1,000 closed bars + today's open bar.
+def fetch_daily_history(symbol, server_time):
+    """Fetch up to 1,000 closed daily bars plus the current forming bar.
+
+    Shorter exchange histories are valid. When the latest 1,000 klines include
+    today's forming bar, one older kline is requested to reach 1,000 closed bars.
+    """
     recent=http_json("/api/v3/klines",{"symbol":symbol,"interval":"1d","limit":1000})
-    if not isinstance(recent,list) or len(recent)<999:
-        raise RuntimeError(f"{symbol}: insufficient daily candles returned")
-    oldest_open=int(recent[0][0])
-    older=http_json("/api/v3/klines",{"symbol":symbol,"interval":"1d","endTime":oldest_open-1,"limit":1})
-    raw=(older[-1:] if older else [])+recent
+    if not isinstance(recent,list) or not recent:
+        raise RuntimeError(f"{symbol}: Binance returned no daily candles")
+    raw=list(recent)
     raw.sort(key=lambda x:int(x[0]))
-    unique=[]; seen=set()
-    for row in raw:
-        ts=int(row[0])
-        if ts not in seen: unique.append(row); seen.add(ts)
-    closed=[x for x in unique if int(x[6])<server_time]
-    forming=[x for x in unique if int(x[6])>=server_time]
-    if len(closed)<1000 or not forming:
-        raise RuntimeError(f"{symbol}: need 1,000 closed daily bars and a current forming bar; got closed={len(closed)}, forming={len(forming)}")
-    selected=closed[-1000:]+[forming[0]]
-    if len(selected)!=1001:
-        raise RuntimeError(f"{symbol}: internal candle selection error")
+    closed=[x for x in raw if int(x[6])<server_time]
+    forming=[x for x in raw if int(x[6])>=server_time]
+    if len(raw)>=1000 and forming and len(closed)<MAX_CLOSED_BARS:
+        oldest_open=int(raw[0][0])
+        try:
+            older=http_json("/api/v3/klines",{"symbol":symbol,"interval":"1d","endTime":oldest_open-1,"limit":1})
+            if older:
+                raw=[older[-1]]+raw
+                raw.sort(key=lambda x:int(x[0]))
+                closed=[x for x in raw if int(x[6])<server_time]
+                forming=[x for x in raw if int(x[6])>=server_time]
+        except Exception:
+            # 999 closed bars are still valid; failure to retrieve the optional
+            # 1,001st kline must not discard an otherwise analyzable listing.
+            pass
+    closed=closed[-MAX_CLOSED_BARS:]
+    current=forming[0] if forming else None
+    selected=closed+([current] if current is not None else [])
     candles=[Candle(open_time=int(x[0]),open=float(x[1]),high=float(x[2]),
                     low=float(x[3]),close=float(x[4]),volume=float(x[5]),
                     close_time=int(x[6])) for x in selected]
-    return candles
+    return {"candles":candles,"closed_bars_available":len(closed),
+            "closed_bars_used":min(len(closed),MAX_CLOSED_BARS),
+            "history_capped_at_1000":len(closed)>=MAX_CLOSED_BARS,
+            "current_bar_available":current is not None}
 
 def _safe_num(v):
     return "" if v is None else v
@@ -92,25 +108,28 @@ def _style_sheet(ws):
 def build_workbook(results, mapping_rows, summary, output_path):
     wb=Workbook()
     ws=wb.active; ws.title="Qualified_Signals"
-    ws.append(["Symbol","Category","Direction","WR_ALL_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_WR_%","Traded_Closed_N"])
+    ws.append(["Symbol","Category","Direction","WR_ALL_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_WR_%","Traded_Closed_N","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_1000"])
     all_stats=[]; recent=[]; details=[]
     for result in results:
-        if result.get("data_status")!="OK": continue
-        bycat={x["category_index"]:x for x in result["categories"]}
+        status=result.get("data_status","ERROR")
+        if status=="BELOW_MIN_HISTORY":
+            continue
+        meta=[status,result.get("closed_bars_available",""),result.get("closed_bars_used",""),
+              result.get("current_bar_available",False),result.get("history_capped_at_1000",False)]
         for stat in result["categories"]:
             a=stat["all_stats"]; t=stat["traded_stats"]; latest=stat["latest_traded_signal"]
-            all_stats.append([result["symbol"],stat["category"],stat["direction"],_safe_num(a["win_rate"]),a["closed"],a["wins"],a["losses"],a["open"],latest["bars_ago"] if latest else "",datetime.fromtimestamp(latest["signal_time"]/1000,tz=timezone.utc).isoformat() if latest else "",latest["entry"] if latest else "",latest["stop_loss"] if latest else "",latest["take_profit"] if latest else "",latest["state"] if latest else "",_safe_num(t["win_rate"]),t["closed"]])
+            all_stats.append([result["symbol"],stat["category"],stat["direction"],_safe_num(a["win_rate"]),a["closed"],a["wins"],a["losses"],a["open"],latest["bars_ago"] if latest else "",datetime.fromtimestamp(latest["signal_time"]/1000,tz=timezone.utc).isoformat() if latest else "",latest["entry"] if latest else "",latest["stop_loss"] if latest else "",latest["take_profit"] if latest else "",latest["state"] if latest else "",_safe_num(t["win_rate"]),t["closed"],*meta])
             if latest and latest["bars_ago"]<=2:
-                recent.append([result["symbol"],stat["category"],stat["direction"],latest["bars_ago"],datetime.fromtimestamp(latest["signal_time"]/1000,tz=timezone.utc).isoformat(),latest["entry"],latest["stop_loss"],latest["take_profit"],latest["state"],a["win_rate"],a["closed"],t["win_rate"],t["closed"],stat["qualified"]])
+                recent.append([result["symbol"],stat["category"],stat["direction"],latest["bars_ago"],datetime.fromtimestamp(latest["signal_time"]/1000,tz=timezone.utc).isoformat(),latest["entry"],latest["stop_loss"],latest["take_profit"],latest["state"],a["win_rate"],a["closed"],t["win_rate"],t["closed"],stat["qualified"],*meta[1:]])
             if stat["qualified"]:
-                ws.append([result["symbol"],stat["category"],stat["direction"],a["win_rate"],a["closed"],a["wins"],a["losses"],a["open"],latest["bars_ago"],datetime.fromtimestamp(latest["signal_time"]/1000,tz=timezone.utc).isoformat(),latest["entry"],latest["stop_loss"],latest["take_profit"],latest["state"],t["win_rate"],t["closed"]])
+                ws.append([result["symbol"],stat["category"],stat["direction"],a["win_rate"],a["closed"],a["wins"],a["losses"],a["open"],latest["bars_ago"],datetime.fromtimestamp(latest["signal_time"]/1000,tz=timezone.utc).isoformat(),latest["entry"],latest["stop_loss"],latest["take_profit"],latest["state"],t["win_rate"],t["closed"],*meta])
         for sig in result["signals"]:
-            details.append([sig["symbol"],sig["category"],sig["direction"],sig["signal_index"],datetime.fromtimestamp(sig["signal_time"]/1000,tz=timezone.utc).isoformat(),sig["bars_ago"],sig["entry"],sig["stop_loss"],sig["take_profit"],"TP" if sig["result"]==1 else ("SL" if sig["result"]==-1 else "OPEN"),sig["traded"],sig["rr"]])
+            details.append([sig["symbol"],sig["category"],sig["direction"],sig["signal_index"],datetime.fromtimestamp(sig["signal_time"]/1000,tz=timezone.utc).isoformat(),sig["bars_ago"],sig["entry"],sig["stop_loss"],sig["take_profit"],"TP" if sig["result"]==1 else ("SL" if sig["result"]==-1 else "OPEN"),sig["traded"],sig["rr"],*meta])
     for name,headers,rows in [
-        ("Recent_Signals",["Symbol","Category","Direction","Bars_Ago","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","WR_ALL_%","Closed_N","Traded_WR_%","Traded_Closed_N","Qualified"],recent),
-        ("All_Symbol_Stats",["Symbol","Category","Direction","WR_ALL_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_WR_%","Traded_Closed_N"],all_stats),
-        ("Signal_Details",["Symbol","Category","Direction","Signal_Index","Signal_Time_UTC","Bars_Ago","Entry","Stop_Loss","Take_Profit","Result","Traded","RR"],details),
-        ("Symbol_Mapping",["Input_Base","Binance_Symbol","Status","Reason"],mapping_rows),
+        ("Recent_Signals",["Symbol","Category","Direction","Bars_Ago","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","WR_ALL_%","Closed_N","Traded_WR_%","Traded_Closed_N","Qualified","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_1000"],recent),
+        ("All_Symbol_Stats",["Symbol","Category","Direction","WR_ALL_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_WR_%","Traded_Closed_N","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_1000"],all_stats),
+        ("Signal_Details",["Symbol","Category","Direction","Signal_Index","Signal_Time_UTC","Bars_Ago","Entry","Stop_Loss","Take_Profit","Result","Traded","RR","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_1000"],details),
+        ("Symbol_Mapping",["Input_Base","Binance_Symbol","Status","Reason","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_1000"],mapping_rows),
         ("Run_Summary",["Metric","Value"],[[k,v] for k,v in summary.items()]),
     ]:
         sh=wb.create_sheet(name); sh.append(headers)
@@ -121,35 +140,73 @@ def build_workbook(results, mapping_rows, summary, output_path):
 
 def run_scan():
     bases=read_bases()
+    selected_bases=bases[:MAX_SYMBOLS_PER_RUN]
+    deferred_bases=bases[MAX_SYMBOLS_PER_RUN:]
     server_time=int(http_json("/api/v3/time")["serverTime"])
     spot_map=get_spot_map()
-    mapping=[]; eligible=[]
-    for base in bases:
+    mapping=[]; eligible=[]; mapping_index={}
+    for base in selected_bases:
         sym=spot_map.get(base)
-        if sym: eligible.append((base,sym)); mapping.append([base,sym,"ELIGIBLE","Active Binance Spot BASE/USDT"])
-        else: mapping.append([base,"","NOT_AVAILABLE","No active Binance Spot BASE/USDT market"])
+        if sym:
+            eligible.append((base,sym))
+            mapping_index[base]=len(mapping)
+            mapping.append([base,sym,"PENDING","", "", "", False, False])
+        else:
+            mapping_index[base]=len(mapping)
+            mapping.append([base,"","NOT_AVAILABLE","No active Binance Spot BASE/USDT market","","",False,False])
+    for base in deferred_bases:
+        mapping.append([base,"","DEFERRED_OVER_CAP",f"Run cap is {MAX_SYMBOLS_PER_RUN} symbols; input order preserved","","",False,False])
     results=[]; errors=[]
-    # Conservative concurrency to limit public API request pressure.
     with ThreadPoolExecutor(max_workers=4) as pool:
-        futures={pool.submit(fetch_daily_1000_closed_plus_current,sym,server_time):(base,sym) for base,sym in eligible}
+        futures={pool.submit(fetch_daily_history,sym,server_time):(base,sym) for base,sym in eligible}
         for future in as_completed(futures):
             base,sym=futures[future]
+            row=mapping[mapping_index[base]]
             try:
-                candles=future.result()
-                results.append(analyze_symbol(sym,candles,min_wr=40.0,stats_n=100,fresh_bars=2))
+                data=future.result()
+                row[4]=data["closed_bars_available"]
+                row[5]=data["closed_bars_used"]
+                row[6]=data["current_bar_available"]
+                row[7]=data["history_capped_at_1000"]
+                if not data["current_bar_available"]:
+                    row[2]="NO_CURRENT_BAR"
+                    row[3]="No currently forming daily candle returned; no signal entry reference available"
+                    continue
+                if data["closed_bars_available"]<MIN_CLOSED_BARS:
+                    row[2]="BELOW_MIN_HISTORY"
+                    row[3]=f"Requires at least {MIN_CLOSED_BARS} closed daily bars"
+                    continue
+                result=analyze_symbol(sym,data["candles"],min_wr=40.0,stats_n=100,fresh_bars=2)
+                result["closed_bars_available"]=data["closed_bars_available"]
+                result["closed_bars_used"]=data["closed_bars_used"]
+                result["history_capped_at_1000"]=data["history_capped_at_1000"]
+                result["current_bar_available"]=data["current_bar_available"]
+                row[2]=result["data_status"]
+                row[3]="Signal engine evaluated" if result["data_status"]=="ANALYZED" else "History meets coverage minimum; EMA(200) warm-up requires 203 closed bars"
+                results.append(result)
             except Exception as exc:
                 errors.append({"base":base,"symbol":sym,"error":str(exc)})
-                for row in mapping:
-                    if row[0]==base: row[2]="ERROR"; row[3]=str(exc); break
+                row[2]="ERROR"; row[3]=str(exc)
     results.sort(key=lambda x:x["symbol"])
     qualified=sum(x.get("qualified_count",0) for x in results)
+    analyzed=sum(x.get("data_status")=="ANALYZED" for x in results)
+    warmup=sum(x.get("data_status")=="WARMUP_ONLY" for x in results)
+    below=sum(row[2]=="BELOW_MIN_HISTORY" for row in mapping)
+    no_current=sum(row[2]=="NO_CURRENT_BAR" for row in mapping)
+    capped=sum(bool(row[7]) for row in mapping)
     stamp=datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     summary={
         "run_time_utc":datetime.now(timezone.utc).isoformat(),
         "market":"Binance Spot","quote_asset":"USDT","timeframe":"1d",
-        "requested_input_symbols":len(bases),"eligible_binance_spot_symbols":len(eligible),
-        "symbols_scanned_successfully":len(results),"symbols_with_errors":len(errors),
-        "qualified_signal_categories":qualified,"closed_daily_bars_per_symbol":1000,
+        "requested_input_symbols":len(bases),"max_symbols_per_run":MAX_SYMBOLS_PER_RUN,
+        "symbols_selected_for_run":len(selected_bases),"symbols_deferred_over_cap":len(deferred_bases),
+        "eligible_binance_spot_symbols":len(eligible),
+        "symbols_analyzed":analyzed,"symbols_warmup_only":warmup,
+        "symbols_below_min_history":below,"symbols_without_current_bar":no_current,
+        "symbols_with_errors":len(errors),"symbols_with_1000_closed_bars_returned":capped,
+        "qualified_signal_rows":qualified,"closed_daily_bars_minimum":MIN_CLOSED_BARS,
+        "closed_daily_bars_maximum_used":MAX_CLOSED_BARS,
+        "closed_daily_bars_per_symbol":"Variable; up to 1,000",
         "current_forming_bar_used_for_entry_only":True,"signal_families":14,
         "signal_categories":28,"win_rate_basis":"WR_ALL","win_rate_minimum_percent":40,
         "win_rate_last_closed_signals_per_category":100,"freshness_closed_daily_bars":2,
