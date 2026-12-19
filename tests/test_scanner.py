@@ -17,7 +17,7 @@ class ReadBasesTests(unittest.TestCase):
     def test_reads_selected_symbol_file_from_environment(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"kifpool_symbols.txt"
-            path.write_text("# test list\\nBTC\\nETHUSDT\\n",encoding="utf-8")
+            path.write_text("# test list\nBTC\nETHUSDT\n",encoding="utf-8")
             with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
                 self.assertEqual(scanner.read_bases(),["BTC","ETH"])
 
