@@ -16,6 +16,7 @@ Independent, read-only Binance Spot scanner implementing the signal engine from 
 - Entry at the next candle OPEN; stop = ATR(14) x 1.5; target = 2R.
 - Closed-bar-only outcome resolution; if SL and TP are both touched in one candle, SL is counted first.
 - WR_ALL filter: minimum 40%, based on the latest 100 closed signals per category. Minimum closed sample remains off (0).
+- Excel signal history: `Qualified_Signals` (and the corresponding recent/statistics sheets) reports separate `All_Win_Rate_At_Signal_%` and `Traded_Win_Rate_At_Signal_%` values. These are point-in-time rates calculated only from outcomes fully resolved before that signal's next-candle entry; the candidate signal itself and outcomes that resolve later are excluded. The all-signals rate is used for qualification (minimum 40%); the traded rate is supplementary historical context.
 - Freshness: latest two closed daily candles.
 - Excel workbook sheets: Qualified_Signals, Recent_Signals, All_Symbol_Stats, Signal_Details, Symbol_Mapping, Run_Summary. Symbol-level candle coverage is included in the mapping and signal/statistics sheets: `Closed_Bars_Available`, `Closed_Bars_Used`, `Current_Bar_Available`, and `History_Capped_At_Requested_Limit`.
 
