@@ -19,6 +19,11 @@ on:
           - "Tabdil List"
           - "Kifpool List"
         default: "Tabdil List"
+      candle_limit:
+        description: "Number of closed daily candles to use (200-2000)"
+        required: true
+        type: number
+        default: 2000
 
 permissions:
   contents: read
@@ -56,9 +61,11 @@ jobs:
           PYTHONPATH: src
           SYMBOL_LIST: ${{ inputs.symbol_list }}
           SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || 'data/input/symbols_607.txt' }}
+          CANDLE_LIMIT: ${{ inputs.candle_limit }}
         run: |
           echo "Selected symbol list: $SYMBOL_LIST"
           echo "Selected symbol file: $SYMBOL_FILE"
+          echo "Closed daily candle limit: $CANDLE_LIMIT"
           python -m ichimoku_scanner.scanner
       - name: Upload Excel reports
         if: ${{ inputs.scan_mode == 'live' && success() }}
