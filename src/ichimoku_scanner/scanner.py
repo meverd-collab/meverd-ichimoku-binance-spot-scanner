@@ -14,7 +14,6 @@ SYMBOL_FILE=ROOT/"data/input/symbols_607.txt"
 OUT_DIR=ROOT/"output"
 MAX_SYMBOLS_PER_RUN=1000
 MIN_CLOSED_BARS=200
-MIN_CLOSED_BARS=200
 MAX_CLOSED_BARS=2000
 
 def http_json(path, params=None, retries=4):
