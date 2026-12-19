@@ -77,9 +77,17 @@ class EngineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             analyze_symbol("NEWUSDT",self._sample_bars(199))
 
-    def test_analyzer_rejects_more_than_1000_closed_bars(self):
+    def test_analyzer_accepts_2000_closed_plus_current(self):
+        result=analyze_symbol("TESTUSDT",self._sample_bars(2000))
+        self.assertEqual(result["data_status"],"ANALYZED")
+        self.assertEqual(result["closed_bars"],2000)
+        self.assertEqual(result["closed_bars_used"],2000)
+        self.assertEqual(len(result["categories"]),28)
+        self.assertIn("signals",result)
+
+    def test_analyzer_rejects_more_than_2000_closed_bars(self):
         with self.assertRaises(ValueError):
-            analyze_symbol("TESTUSDT",self._sample_bars(1001))
+            analyze_symbol("TESTUSDT",self._sample_bars(2001))
 
 if __name__=="__main__":
     unittest.main()
