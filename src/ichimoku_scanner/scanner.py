@@ -9,7 +9,7 @@ from openpyxl.utils import get_column_letter
 from .engine import Candle, analyze_symbol
 
 ROOT=Path(__file__).resolve().parents[2]
-BASE_URL="https://api.binance.com"
+BASE_URL="https://data-api.binance.vision"
 SYMBOL_FILE=ROOT/"data/input/symbols_607.txt"
 OUT_DIR=ROOT/"output"
 
