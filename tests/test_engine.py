@@ -85,6 +85,24 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(len(result["categories"]),28)
         self.assertIn("signals",result)
 
+    def test_stats_as_of_excludes_current_and_not_yet_resolved_signals(self):
+        from ichimoku_scanner.engine import Signal, _stats_as_of
+        def signal(signal_index, result, result_index):
+            return Signal("TESTUSDT",0,"Ichi Buy","ICHI-BUY","BUY",
+                          signal_index,signal_index,0,signal_index+1,
+                          100.0,98.0,104.0,result,result_index,True,2.0)
+        history=[
+            signal(1,1,3),    # TP known before candidate entry at 6
+            signal(2,-1,7),   # SL resolves after candidate entry: excluded
+            signal(4,1,5),    # TP known before candidate entry: included
+        ]
+        stats=_stats_as_of(history,6,6,100)
+        self.assertEqual(stats["closed"],2)
+        self.assertEqual(stats["wins"],2)
+        self.assertEqual(stats["losses"],0)
+        self.assertEqual(stats["win_rate"],100.0)
+        self.assertEqual(stats["open"],1)
+
     def test_analyzer_rejects_more_than_2000_closed_bars(self):
         with self.assertRaises(ValueError):
             analyze_symbol("TESTUSDT",self._sample_bars(2001))
