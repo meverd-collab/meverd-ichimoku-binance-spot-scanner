@@ -25,9 +25,9 @@ class ReadBasesTests(unittest.TestCase):
     def test_reads_total_list_with_exchange_and_filters_invalid_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"total_symbols.txt"
-            path.write_text("BTC\tKif pol\nETH\ttabdil\nAAVEicon\ttabdil\nBAD\tbit 117\n",encoding="utf-8")
+            path.write_text("BTC\tKif pol\nETH\ttabdil\nAAVEicon\ttabdil\nBAD\tbit 117\nGRAM(PREV. TONCOIN)\ttabdil\nOIL(USOON)\tKif pol\n",encoding="utf-8")
             with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
-                self.assertEqual(scanner.read_symbol_records(),[("BTC","Kif pol"),("ETH","tabdil")])
+                self.assertEqual(scanner.read_symbol_records(),[("BTC","Kif pol"),("ETH","tabdil"),("GRAM","tabdil"),("OIL","Kif pol")])
 
     def test_tabdil_leverag100_universe_is_clean_and_unique(self):
         path = scanner.ROOT / "data/input/tabdil_leverag100.txt"
