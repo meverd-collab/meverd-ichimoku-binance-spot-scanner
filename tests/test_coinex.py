@@ -1,7 +1,11 @@
+import io
+import json
 import unittest
+import urllib.error
+from unittest.mock import patch
 
 from ichimoku_scanner.coinex import (
-    build_market_diagnostics, build_spot_market_index, is_active_spot_market,
+    build_market_diagnostics, build_spot_market_index, coinex_http_json, is_active_spot_market,
 )
 
 
@@ -34,6 +38,27 @@ class CoinExMarketDiscoveryTests(unittest.TestCase):
         self.assertTrue(is_active_spot_market({"status": "online"}))
         self.assertFalse(is_active_spot_market({"status": "offline"}))
         self.assertFalse(is_active_spot_market({"status": "unknown"}))
+
+
+    def test_http_503_is_retried_and_then_succeeds(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return json.dumps({"code": 0, "data": [{"market": "BTCUSDT"}]}).encode()
+
+        temporary = urllib.error.HTTPError(
+            "https://api.coinex.com/v2/spot/market", 503,
+            "Service Unavailable", {}, io.BytesIO(b"temporary gateway issue")
+        )
+        with patch("ichimoku_scanner.coinex.urllib.request.urlopen",
+                   side_effect=[temporary, FakeResponse()]) as mocked, \
+             patch("ichimoku_scanner.coinex.time.sleep"):
+            result = coinex_http_json("/spot/market")
+        self.assertEqual(result, [{"market": "BTCUSDT"}])
+        self.assertEqual(mocked.call_count, 2)
 
 
 if __name__ == "__main__":
