@@ -1,0 +1,54 @@
+name: MEVERD Wallex Spot Full-Universe Scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "offline = adapter tests only; live = public read-only full-universe scan"
+        required: true
+        type: choice
+        options:
+          - offline
+          - live
+        default: offline
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meverd-wallex-spot-full-universe-probe
+  cancel-in-progress: false
+
+jobs:
+  wallex-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Offline Wallex adapter tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_wallex_spot.py" -v
+      - name: Run read-only full-universe Wallex Spot daily scan
+        if: inputs.mode == 'live'
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.wallex_spot
+      - name: Upload Wallex full-universe Excel report
+        if: always() && inputs.mode == 'live'
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-wallex-spot-full-universe
+          path: output/MEVERD_Wallex_Spot_Full_Universe_Scan_*.xlsx
+          if-no-files-found: warn
+          retention-days: 14
