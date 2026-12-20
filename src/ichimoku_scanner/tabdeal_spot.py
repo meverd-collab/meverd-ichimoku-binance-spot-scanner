@@ -193,6 +193,10 @@ def build_report(all_markets, active_markets, outcomes, existing_symbols, server
     qualified = sum(x["result"]["qualified_count"] for x in analyzed)
     signal_events = sum(x["result"]["total_signal_events"] for x in analyzed)
     unique_bases = {str(m.get("baseAsset", "")).upper() for m in active_markets if m.get("baseAsset")}
+    existing_mapping = build_existing_list_mapping(existing_symbols, active_markets)
+    existing_found = sum(row[1] == "ACTIVE_MARKET_FOUND" for row in existing_mapping)
+    existing_pairs = sum(row[2] for row in existing_mapping)
+    existing_set = set(existing_symbols)
     metrics = [
         ["exchange", "Tabdeal Spot"],
         ["api_base", API],
@@ -233,8 +237,9 @@ def build_report(all_markets, active_markets, outcomes, existing_symbols, server
     active_keys = {market_key(m) for m in active_markets}
     for m in all_markets:
         key = market_key(m)
-        ws.append([key, m.get("baseAsset", ""), m.get("quoteAsset", ""), m.get("status", ""),
-                   m.get("isSpotTradingAllowed", False), key in active_keys])
+        base = str(m.get("baseAsset") or "").upper()
+        ws.append([key, base, m.get("quoteAsset", ""), m.get("status", ""),
+                   m.get("isSpotTradingAllowed", False), key in active_keys, base in existing_set])
 
     input_ws = wb.create_sheet("Existing_Tabdeal_List")
     input_ws.append(["Existing_Input_Base", "Match_Status", "Active_Tabdeal_Pair_Count", "Active_Tabdeal_Pairs"])
