@@ -198,9 +198,6 @@ class WorkbookTests(unittest.TestCase):
             wb.close()
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 class BinanceMarketDiscoveryTests(unittest.TestCase):
     def test_selects_preferred_quote_and_keeps_all_active_pairs(self):
         info = {"symbols": [
@@ -235,3 +232,7 @@ class BinanceMarketDiscoveryTests(unittest.TestCase):
             path.write_text("symbol\\texchange\\nUSDT\\tKif pol\\nBTCUSDT\\tKif pol\\n",encoding="utf-8")
             with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
                 self.assertEqual(scanner.read_symbol_records(),[("USDT","Kif pol"),("BTC","Kif pol")])
+
+
+if __name__ == "__main__":
+    unittest.main()
