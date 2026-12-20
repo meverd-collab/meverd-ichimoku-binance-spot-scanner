@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - test/gate-eu-live-once
   workflow_dispatch:
     inputs:
       scan_mode:
@@ -60,7 +61,7 @@ jobs:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.scanner --self-test
       - name: Run read-only Gate EU Spot connectivity and 2,000-candle probe
-        if: ${{ inputs.scan_mode == 'gate-probe' }}
+        if: ${{ inputs.scan_mode == 'gate-probe' || (github.event_name == 'push' && github.ref == 'refs/heads/test/gate-eu-live-once') }}
         env:
           PYTHONPATH: src
           SYMBOL_LIST: Total List
@@ -93,7 +94,7 @@ jobs:
           echo "Closed daily candle limit: $CANDLE_LIMIT"
           python -m ichimoku_scanner.scanner
       - name: Upload Gate EU probe workbook
-        if: ${{ inputs.scan_mode == 'gate-probe' && success() }}
+        if: ${{ (inputs.scan_mode == 'gate-probe' || (github.event_name == 'push' && github.ref == 'refs/heads/test/gate-eu-live-once')) && success() }}
         uses: actions/upload-artifact@v4
         with:
           name: meverd-gate-eu-spot-probe
