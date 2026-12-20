@@ -13,6 +13,7 @@ on:
         options:
           - offline
           - live
+          - diagnose
         default: offline
       symbol_list:
         description: "Choose the symbol universe to scan using Binance Spot data"
@@ -60,6 +61,15 @@ jobs:
       - name: Explain live scan was not approved
         if: ${{ inputs.scan_mode == 'offline' }}
         run: echo "Live scan skipped. Select scan_mode=live only when you explicitly approve the live read-only Binance scan."
+      - name: Run read-only Binance market diagnosis
+        if: ${{ inputs.scan_mode == 'diagnose' }}
+        env:
+          PYTHONPATH: src
+          SYMBOL_LIST: ${{ inputs.symbol_list }}
+          SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || (inputs.symbol_list == 'Tabdil Leverag100' && 'data/input/tabdil_leverag100.txt' || (inputs.symbol_list == 'Total List' && 'data/input/TOTAL_LIST.tsv' || 'data/input/symbols_607.txt')) }}
+        run: |
+          echo "Running read-only Binance exchangeInfo diagnosis; no candle requests or orders."
+          python -m ichimoku_scanner.scanner --diagnose-markets
       - name: Run live Binance Spot scan
         if: ${{ inputs.scan_mode == 'live' }}
         env:
@@ -72,11 +82,19 @@ jobs:
           echo "Selected symbol file: $SYMBOL_FILE"
           echo "Closed daily candle limit: $CANDLE_LIMIT"
           python -m ichimoku_scanner.scanner
-      - name: Upload Excel reports
+      - name: Upload market diagnosis
+        if: ${{ inputs.scan_mode == 'diagnose' && success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-binance-market-diagnostics
+          path: output/MEVERD_Binance_Market_Diagnostics_*.xlsx
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload Excel scan reports
         if: ${{ inputs.scan_mode == 'live' && success() }}
         uses: actions/upload-artifact@v4
         with:
           name: meverd-ichimoku-binance-excel
-          path: output/*.xlsx
+          path: output/MEVERD_Ichimoku_Binance_Scan_*.xlsx
           if-no-files-found: warn
           retention-days: 14
