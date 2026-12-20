@@ -45,3 +45,38 @@ Workflow: [Manual Binance Spot Scan](.github/workflows/manual-scan.yml)
 - The Python port has been statically compared against the MQL5 source. Offline tests cover indicator calculations, signal-history boundaries, Binance candle classification and older-candle fallback, missing current candles, optional history-request failure, and Excel workbook sheet/column structure. Run the tests with the `--self-test` command shown above before any live scan.
 - Symbols with 200–202 closed bars are recorded as `WARMUP_ONLY` with blank win rates, never a fabricated 0% win rate. Symbols below 200 closed bars are listed in `Symbol_Mapping` but excluded from signal statistics. If Binance does not return a currently forming daily candle, the symbol is marked `NO_CURRENT_BAR` and is not evaluated for new signals.
 - No orders can be placed by this repository.
+
+
+## Binance Spot market discovery
+
+The scanner now discovers **all active Binance Spot quote pairs**, not only
+BASE/USDT. For each input base asset it selects one deterministic market using
+this quote preference: USDT, USDC, FDUSD, TUSD, USDP, DAI, BTC, ETH, BNB, then
+other quote assets alphabetically. The selected quote is recorded in
+`Symbol_Mapping`. This avoids duplicate strategy rows for one asset while
+allowing assets listed only against another quote to be scanned.
+
+To diagnose the full input universe without downloading candle history or
+placing orders, run:
+
+```bash
+python -m ichimoku_scanner.scanner --diagnose-markets
+```
+
+The diagnostic workbook contains:
+- `Symbol_Diagnostics`: exact-base match, active-pair count, listed quotes,
+  statuses, selected pair, and reason.
+- `All_Active_Pairs`: every active Spot pair for every input base found.
+- `Summary`: diagnosis totals and the quote-selection policy.
+
+Input assets are no longer silently discarded because of exchange-label text,
+and the exact asset code `USDT` is no longer accidentally normalized to an
+empty symbol. Duplicate base assets across source exchanges are still scanned
+once, with all source exchange labels retained. Alias suggestions are not
+auto-applied; they require manual confirmation to avoid mapping one token to
+another asset with a similar ticker.
+
+In GitHub Actions, choose `scan_mode=diagnose` and `symbol_list=Total List`
+for a read-only exchangeInfo diagnosis. This makes one public market-metadata
+request and does not request candle history, require private API keys, or place
+orders.
