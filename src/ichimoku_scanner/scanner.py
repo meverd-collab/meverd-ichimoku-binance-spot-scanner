@@ -61,7 +61,7 @@ def read_symbol_records():
         if exchange and exchange not in labels:
             labels.append(exchange)
     if not exchange_labels:
-        raise RuntimeError("The symbol input file is empty after filtering")
+        raise RuntimeError("The symbol input file contains no valid symbol rows")
     # Binance history is fetched once per normalized base asset. If that base
     # appears at multiple source exchanges, preserve every label in the report.
     return [(base,"; ".join(labels)) for base,labels in exchange_labels.items()]
