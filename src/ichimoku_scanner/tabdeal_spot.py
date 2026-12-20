@@ -303,6 +303,14 @@ def run():
     if not active:
         raise RuntimeError("Tabdeal returned no active Spot-tradable markets")
     server_time_ms = int(get_json(f"{API}/time")["serverTime"])
+    # Load the existing Tabdeal comparison universe before scanning; build_report requires it.
+    existing_symbols = read_existing_tabdeal_list()
+    print(json.dumps({
+        "stage": "market_universe_loaded",
+        "exchange_market_pairs": len(markets),
+        "active_spot_pairs": len(active),
+        "existing_input_unique_assets": len(existing_symbols),
+    }, ensure_ascii=False), flush=True)
     outcomes = []
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
         futures = {pool.submit(fetch_market_history, m, server_time_ms): m for m in active}
@@ -316,6 +324,13 @@ def run():
                     "pair": pair, "base": market.get("baseAsset", ""), "quote": market.get("quoteAsset", ""),
                     "status": "ERROR", "closed": 0, "raw": 0, "result": None, "error": str(exc),
                 })
+            done = len(outcomes)
+            if done == 1 or done % 10 == 0 or done == len(active):
+                latest = outcomes[-1]
+                print(json.dumps({
+                    "stage": "market_scan_progress", "completed": done, "total": len(active),
+                    "last_pair": latest["pair"], "last_status": latest["status"],
+                }, ensure_ascii=False), flush=True)
     outcomes.sort(key=lambda x: x["pair"])
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output = OUT / f"MEVERD_Tabdeal_Spot_Full_Universe_Scan_{stamp}.xlsx"
