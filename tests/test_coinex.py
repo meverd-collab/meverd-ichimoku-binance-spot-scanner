@@ -5,7 +5,7 @@ import urllib.error
 from unittest.mock import patch
 
 from ichimoku_scanner.coinex import (
-    build_market_diagnostics, build_spot_market_index, coinex_http_json, is_active_spot_market,
+    build_market_diagnostics, build_spot_market_index, coinex_http_json, is_active_spot_market, normalize_v1_market_info,
 )
 
 
@@ -59,6 +59,20 @@ class CoinExMarketDiscoveryTests(unittest.TestCase):
             result = coinex_http_json("/spot/market")
         self.assertEqual(result, [{"market": "BTCUSDT"}])
         self.assertEqual(mocked.call_count, 2)
+
+
+    def test_v1_fallback_keeps_market_status_unconfirmed(self):
+        markets = normalize_v1_market_info({
+            "BTCUSDT": {"trading_name": "BTC", "pricing_name": "USDT"},
+            "ETHUSDC": {"trading_name": "ETH", "pricing_name": "USDC"},
+        })
+        rows, pairs = build_market_diagnostics(
+            [("BTC", "tabdil"), ("ETH", "Kif pol")], markets
+        )
+        self.assertEqual([row[2] for row in rows], [
+            "MARKET_STATUS_UNCONFIRMED", "MARKET_STATUS_UNCONFIRMED"
+        ])
+        self.assertEqual(len(pairs), 0)
 
 
 if __name__ == "__main__":
