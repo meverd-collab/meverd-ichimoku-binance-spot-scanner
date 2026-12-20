@@ -1,6 +1,9 @@
 name: MEVERD Ichimoku Binance Spot Scan
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       scan_mode:
@@ -39,10 +42,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout tested feature branch
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: feature/total-list-exchange-mapping
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
