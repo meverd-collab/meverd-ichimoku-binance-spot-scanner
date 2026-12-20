@@ -22,12 +22,12 @@ class ReadBasesTests(unittest.TestCase):
                 self.assertEqual(scanner.read_bases(),["BTC","ETH"])
 
 
-    def test_reads_total_list_with_exchange_and_filters_invalid_rows(self):
+    def test_reads_total_list_without_silently_dropping_source_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"total_symbols.txt"
             path.write_text("BTC\tKif pol\nETH\ttabdil\nAAVEicon\ttabdil\nBAD\tbit 117\nGRAM(PREV. TONCOIN)\ttabdil\nOIL(USOON)\tKif pol\n",encoding="utf-8")
             with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
-                self.assertEqual(scanner.read_symbol_records(),[("BTC","Kif pol"),("ETH","tabdil"),("GRAM","tabdil"),("OIL","Kif pol")])
+                self.assertEqual(scanner.read_symbol_records(),[("BTC","Kif pol"),("ETH","tabdil"),("AAVEICON","tabdil"),("BAD","bit 117"),("GRAM","tabdil"),("OIL","Kif pol")])
 
 
     def test_total_list_header_is_ignored_case_insensitively(self):
@@ -168,7 +168,7 @@ class WorkbookTests(unittest.TestCase):
             }],
         }
         mapping = [["TEST", "TESTUSDT", "ANALYZED", "Signal engine evaluated",
-                    300, 300, True, False, "Kif pol"]]
+                    300, 300, True, False, "Kif pol", "USDT"]]
         summary = {"market": "Binance Spot", "orders_placed": False}
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "report.xlsx"
@@ -179,7 +179,7 @@ class WorkbookTests(unittest.TestCase):
                 "Recent_Signals": 19,
                 "All_Symbol_Stats": 22,
                 "Signal_Details": 18,
-                "Symbol_Mapping": 9,
+                "Symbol_Mapping": 10,
                 "Run_Summary": 2,
             }
             self.assertEqual(set(wb.sheetnames), set(expected))
@@ -196,6 +196,42 @@ class WorkbookTests(unittest.TestCase):
             self.assertEqual(wb["Symbol_Mapping"].cell(2, 1).value, "TEST")
             self.assertEqual(wb["Run_Summary"].cell(3, 1).value, "orders_placed")
             wb.close()
+
+
+class BinanceMarketDiscoveryTests(unittest.TestCase):
+    def test_selects_preferred_quote_and_keeps_all_active_pairs(self):
+        info = {"symbols": [
+            {"symbol":"ABCETH","baseAsset":"ABC","quoteAsset":"ETH","status":"TRADING","isSpotTradingAllowed":True},
+            {"symbol":"ABCUSDC","baseAsset":"ABC","quoteAsset":"USDC","status":"TRADING","isSpotTradingAllowed":True},
+            {"symbol":"ABCUSDT","baseAsset":"ABC","quoteAsset":"USDT","status":"TRADING","isSpotTradingAllowed":True},
+            {"symbol":"ABCBTC","baseAsset":"ABC","quoteAsset":"BTC","status":"TRADING","isSpotTradingAllowed":True},
+            {"symbol":"OLDUSDT","baseAsset":"OLD","quoteAsset":"USDT","status":"BREAK","isSpotTradingAllowed":False},
+        ]}
+        selected, all_by_base, active_by_base = scanner.build_spot_market_index(info)
+        self.assertEqual(selected["ABC"]["symbol"], "ABCUSDT")
+        self.assertEqual(len(active_by_base["ABC"]), 4)
+        self.assertEqual(len(all_by_base["OLD"]), 1)
+        self.assertNotIn("OLD", selected)
+
+    def test_market_diagnosis_distinguishes_unlisted_and_inactive(self):
+        records = [("ABC", "tabdil"), ("OLD", "Kif pol"), ("MISS", "Aban Teter")]
+        info = {"symbols": [
+            {"symbol":"ABCUSDC","baseAsset":"ABC","quoteAsset":"USDC","status":"TRADING","isSpotTradingAllowed":True},
+            {"symbol":"OLDUSDT","baseAsset":"OLD","quoteAsset":"USDT","status":"BREAK","isSpotTradingAllowed":False},
+        ]}
+        rows, pairs = scanner.build_market_diagnostics(records, info)
+        self.assertEqual([r[2] for r in rows], [
+            "ACTIVE_SPOT_FOUND", "BASE_LISTED_NO_ACTIVE_SPOT", "BASE_NOT_LISTED"
+        ])
+        self.assertEqual(rows[0][3:5], ["ABCUSDC", "USDC"])
+        self.assertEqual(len(pairs), 1)
+
+    def test_usdt_asset_is_not_silently_removed_as_empty_base(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"total_symbols.tsv"
+            path.write_text("symbol\\texchange\\nUSDT\\tKif pol\\nBTCUSDT\\tKif pol\\n",encoding="utf-8")
+            with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
+                self.assertEqual(scanner.read_symbol_records(),[("USDT","Kif pol"),("BTC","Kif pol")])
 
 
 if __name__ == "__main__":

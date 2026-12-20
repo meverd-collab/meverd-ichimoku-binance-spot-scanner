@@ -50,12 +50,9 @@ def read_symbol_records():
         exchange=parts[1].strip() if len(parts)>1 else ""
         if not symbol:
             continue
-        # Defensive filtering for imported provider lists.
-        if symbol.endswith("ICON"):
-            continue
-        if exchange and __import__("re").fullmatch(r"(?i)bit\s*\d+",exchange.strip()):
-            continue
-        base=symbol[:-4] if symbol.endswith("USDT") else symbol
+        # Preserve every supplied asset; never silently filter by provider label.
+        # Do not strip USDT when USDT itself is the asset code.
+        base=symbol[:-4] if len(symbol)>4 and symbol.endswith("USDT") else symbol
         # Remove exchange/provider annotations in parentheses for Binance base lookup.
         base=base.split("(",1)[0].strip()
         if not base:
@@ -64,7 +61,7 @@ def read_symbol_records():
         if exchange and exchange not in labels:
             labels.append(exchange)
     if not exchange_labels:
-        raise RuntimeError("The symbol input file is empty after filtering")
+        raise RuntimeError("The symbol input file contains no valid symbol rows")
     # Binance history is fetched once per normalized base asset. If that base
     # appears at multiple source exchanges, preserve every label in the report.
     return [(base,"; ".join(labels)) for base,labels in exchange_labels.items()]
@@ -72,14 +69,123 @@ def read_symbol_records():
 def read_bases():
     return [base for base,_ in read_symbol_records()]
 
+QUOTE_PRIORITY = [
+    "USDT", "USDC", "FDUSD", "TUSD", "USDP", "DAI", "USDE", "USDS", "BUSD", "BTC", "ETH", "BNB",
+    "EUR", "TRY", "BRL", "GBP", "AUD", "JPY", "RUB", "PLN", "UAH",
+]
+
+def is_active_spot_market(item):
+    return item.get("status") == "TRADING" and item.get("isSpotTradingAllowed") is True
+
+def build_spot_market_index(exchange_info):
+    """Index all active Spot pairs and choose one deterministic quote per base."""
+    all_by_base = {}
+    active_by_base = {}
+    for item in exchange_info.get("symbols", []):
+        base = item.get("baseAsset")
+        if not base:
+            continue
+        all_by_base.setdefault(base, []).append(item)
+        if is_active_spot_market(item):
+            active_by_base.setdefault(base, []).append(item)
+    priority = {quote: index for index, quote in enumerate(QUOTE_PRIORITY)}
+    selected = {}
+    for base, markets in active_by_base.items():
+        selected[base] = min(
+            markets,
+            key=lambda item: (
+                priority.get(item.get("quoteAsset"), len(priority)),
+                item.get("quoteAsset", ""),
+                item.get("symbol", ""),
+            ),
+        )
+    return selected, all_by_base, active_by_base
+
 def get_spot_map():
-    info=http_json("/api/v3/exchangeInfo")
-    mapping={}
-    for item in info.get("symbols",[]):
-        if (item.get("quoteAsset")=="USDT" and item.get("status")=="TRADING"
-            and item.get("isSpotTradingAllowed",False)):
-            mapping[item.get("baseAsset")]=item["symbol"]
-    return mapping
+    info = http_json("/api/v3/exchangeInfo")
+    selected, _, _ = build_spot_market_index(info)
+    return {base: item["symbol"] for base, item in selected.items()}
+
+def build_market_diagnostics(records, exchange_info):
+    selected, all_by_base, active_by_base = build_spot_market_index(exchange_info)
+    diagnostics, active_pairs = [], []
+    for base, exchange in records:
+        all_markets = all_by_base.get(base, [])
+        active_markets = active_by_base.get(base, [])
+        chosen = selected.get(base)
+        listed_statuses = sorted({item.get("status", "UNKNOWN") for item in all_markets})
+        all_quotes = sorted({item.get("quoteAsset", "") for item in all_markets if item.get("quoteAsset")})
+        if chosen:
+            status = "ACTIVE_SPOT_FOUND"
+            reason = "Active Spot pairs found; selected pair follows configured quote priority"
+        elif all_markets:
+            status = "BASE_LISTED_NO_ACTIVE_SPOT"
+            reason = "Base asset exists in exchangeInfo, but no active Spot-tradable pair was found"
+        else:
+            status = "BASE_NOT_LISTED"
+            reason = "Exact base-asset code not present in exchangeInfo; possible alias needs manual verification"
+        diagnostics.append([
+            base, exchange, status, chosen.get("symbol", "") if chosen else "",
+            chosen.get("quoteAsset", "") if chosen else "", len(all_markets),
+            len(active_markets), "; ".join(all_quotes), "; ".join(listed_statuses), reason,
+        ])
+        for item in active_markets:
+            active_pairs.append([
+                base, item.get("symbol", ""), item.get("quoteAsset", ""),
+                item.get("status", ""), item.get("isSpotTradingAllowed", False),
+            ])
+    return diagnostics, active_pairs
+
+def build_diagnostic_workbook(diagnostics, active_pairs, records, output_path):
+    wb = Workbook()
+    summary = wb.active
+    summary.title = "Summary"
+    counts = {}
+    for row in diagnostics:
+        counts[row[2]] = counts.get(row[2], 0) + 1
+    summary.append(["Metric", "Value"])
+    for row in [
+        ["input_unique_assets", len(records)],
+        ["assets_with_active_spot_pairs", counts.get("ACTIVE_SPOT_FOUND", 0)],
+        ["listed_but_no_active_spot_pair", counts.get("BASE_LISTED_NO_ACTIVE_SPOT", 0)],
+        ["base_asset_not_listed", counts.get("BASE_NOT_LISTED", 0)],
+        ["active_spot_pairs_for_input_assets", len(active_pairs)],
+        ["quote_priority", " > ".join(QUOTE_PRIORITY) + " > other quotes alphabetically"],
+        ["orders_placed", False], ["private_api_keys_required", False],
+    ]:
+        summary.append(row)
+    for name, headers, rows in [
+        ("Symbol_Diagnostics",
+         ["Input_Base", "Source_Exchanges", "Diagnosis", "Selected_Binance_Pair",
+          "Selected_Quote", "All_Listed_Pair_Count", "Active_Spot_Pair_Count",
+          "All_Quote_Assets", "Listed_Statuses", "Reason"], diagnostics),
+        ("All_Active_Pairs",
+         ["Input_Base", "Binance_Symbol", "Quote_Asset", "Status", "Spot_Trading_Allowed"], active_pairs),
+    ]:
+        ws = wb.create_sheet(name)
+        ws.append(headers)
+        for row in rows:
+            ws.append(row)
+    for ws in wb.worksheets:
+        _style_sheet(ws)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(output_path)
+
+def diagnose_markets():
+    records = read_symbol_records()
+    exchange_info = http_json("/api/v3/exchangeInfo")
+    diagnostics, active_pairs = build_market_diagnostics(records, exchange_info)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    out = OUT_DIR / f"MEVERD_Binance_Market_Diagnostics_{stamp}.xlsx"
+    build_diagnostic_workbook(diagnostics, active_pairs, records, out)
+    counts = {}
+    for row in diagnostics:
+        counts[row[2]] = counts.get(row[2], 0) + 1
+    print(json.dumps({
+        "output": str(out), "input_unique_assets": len(records),
+        "diagnosis_counts": counts, "active_spot_pairs": len(active_pairs),
+        "orders_placed": False, "private_api_keys_required": False,
+    }, ensure_ascii=False, indent=2))
 
 def get_candle_limit():
     try:
@@ -172,7 +278,7 @@ def build_workbook(results, mapping_rows, summary, output_path):
         ("Recent_Signals",["Symbol","Exchange","Category","Direction","Bars_Ago","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","All_Win_Rate_At_Signal_%","Closed_N","Traded_Win_Rate_At_Signal_%","Traded_Closed_N","Qualified","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],recent),
         ("All_Symbol_Stats",["Symbol","Exchange","Category","Direction","All_Win_Rate_At_Signal_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_Win_Rate_At_Signal_%","Traded_Closed_N","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],all_stats),
         ("Signal_Details",["Symbol","Exchange","Category","Direction","Signal_Index","Signal_Time_UTC","Bars_Ago","Entry","Stop_Loss","Take_Profit","Result","Traded","RR","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],details),
-        ("Symbol_Mapping",["Input_Base","Binance_Symbol","Status","Reason","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit","Exchange"],mapping_rows),
+        ("Symbol_Mapping",["Input_Base","Binance_Symbol","Status","Reason","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit","Exchange","Quote_Asset"],mapping_rows),
         ("Run_Summary",["Metric","Value"],[[k,v] for k,v in summary.items()]),
     ]:
         sh=wb.create_sheet(name); sh.append(headers)
@@ -189,19 +295,28 @@ def run_scan():
     selected_bases=bases[:MAX_SYMBOLS_PER_RUN]
     deferred_bases=bases[MAX_SYMBOLS_PER_RUN:]
     server_time=int(http_json("/api/v3/time")["serverTime"])
-    spot_map=get_spot_map()
+    exchange_info=http_json("/api/v3/exchangeInfo")
+    selected_markets, all_markets_by_base, active_markets_by_base = build_spot_market_index(exchange_info)
     mapping=[]; eligible=[]; mapping_index={}
     for base in selected_bases:
-        sym=spot_map.get(base)
-        if sym:
+        market=selected_markets.get(base)
+        if market:
+            sym=market["symbol"]
+            quote=market.get("quoteAsset","")
             eligible.append((base,sym))
             mapping_index[base]=len(mapping)
-            mapping.append([base,sym,"PENDING","", "", "", False, False, exchange_by_base.get(base,"")])
+            mapping.append([base,sym,"PENDING","", "", "", False, False, exchange_by_base.get(base,""),quote])
         else:
             mapping_index[base]=len(mapping)
-            mapping.append([base,"","NOT_AVAILABLE","No active Binance Spot BASE/USDT market","","",False,False,exchange_by_base.get(base,"")])
+            if all_markets_by_base.get(base):
+                status="NO_ACTIVE_SPOT_PAIR"
+                reason="Base asset is listed, but no active Spot-tradable pair is available"
+            else:
+                status="BASE_NOT_LISTED"
+                reason="Exact base-asset code not found in Binance exchangeInfo"
+            mapping.append([base,"",status,reason,"","",False,False,exchange_by_base.get(base,""),""])
     for base in deferred_bases:
-        mapping.append([base,"","DEFERRED_OVER_CAP",f"Run cap is {MAX_SYMBOLS_PER_RUN} symbols; input order preserved","","",False,False,exchange_by_base.get(base,"")])
+        mapping.append([base,"","DEFERRED_OVER_CAP",f"Run cap is {MAX_SYMBOLS_PER_RUN} symbols; input order preserved","","",False,False,exchange_by_base.get(base,""),""])
     results=[]; errors=[]
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures={pool.submit(fetch_daily_history,sym,server_time,candle_limit):(base,sym) for base,sym in eligible}
@@ -243,10 +358,18 @@ def run_scan():
     below=sum(row[2]=="BELOW_MIN_HISTORY" for row in mapping)
     no_current=sum(row[2]=="NO_CURRENT_BAR" for row in mapping)
     capped=sum(bool(row[7]) for row in mapping)
+    selected_quote_counts={}
+    for base,sym in eligible:
+        quote=selected_markets[base].get("quoteAsset","")
+        selected_quote_counts[quote]=selected_quote_counts.get(quote,0)+1
+    active_pair_count=sum(len(active_markets_by_base.get(base,[])) for base in selected_bases)
     stamp=datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     summary={
         "run_time_utc":datetime.now(timezone.utc).isoformat(),
-        "market":"Binance Spot","quote_asset":"USDT","timeframe":"1d",
+        "market":"Binance Spot","quote_asset":"MULTI (selected per base asset)","timeframe":"1d",
+        "quote_selection_policy":"USDT, USDC, FDUSD, TUSD, USDP, DAI, USDE, USDS, BUSD, BTC, ETH, BNB, then other quotes alphabetically",
+        "active_spot_pairs_for_input_assets":active_pair_count,
+        "selected_quote_asset_counts":json.dumps(selected_quote_counts,sort_keys=True),
         "symbol_list":os.environ.get("SYMBOL_LIST","Tabdil List"),
         "symbol_file":Path(os.environ.get("SYMBOL_FILE",str(SYMBOL_FILE))).name,
         "requested_input_symbols":len(bases),"max_symbols_per_run":MAX_SYMBOLS_PER_RUN,
@@ -279,7 +402,11 @@ def run_scan():
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--self-test",action="store_true",help="offline validation only; no network calls")
+    parser.add_argument("--diagnose-markets",action="store_true",help="read-only diagnosis of all active Binance Spot quote pairs; no candle scan")
     args=parser.parse_args()
+    if args.diagnose_markets:
+        diagnose_markets()
+        return
     if args.self_test:
         import unittest
         suite=unittest.defaultTestLoader.discover(str(ROOT/"tests"))
