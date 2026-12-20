@@ -109,7 +109,7 @@ def build_market_diagnostics(records, market_data):
     return diagnostics, active_pairs
 
 
-def build_diagnostic_workbook(diagnostics, active_pairs, records, output_path):
+def build_diagnostic_workbook(diagnostics, active_pairs, records, output_path, api_source='CoinEx API v2', fallback_note=''):
     from openpyxl import Workbook
     wb = Workbook()
     summary = wb.active
@@ -120,6 +120,8 @@ def build_diagnostic_workbook(diagnostics, active_pairs, records, output_path):
     summary.append(["Metric", "Value"])
     for row in [
         ["exchange", "CoinEx Spot"],
+        ["api_source", api_source],
+        ["v2_fallback_reason", fallback_note],
         ["input_unique_assets", len(records)],
         ["assets_with_active_spot_pairs", counts.get("ACTIVE_SPOT_FOUND", 0)],
         ["listed_but_no_active_spot_pair", counts.get("BASE_LISTED_NO_ACTIVE_SPOT", 0)],
@@ -188,7 +190,10 @@ def diagnose_markets():
     diagnostics, active_pairs = build_market_diagnostics(records, market_data)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     out = scanner.OUT_DIR / f"MEVERD_CoinEx_Market_Diagnostics_{stamp}.xlsx"
-    build_diagnostic_workbook(diagnostics, active_pairs, records, out)
+    build_diagnostic_workbook(
+        diagnostics, active_pairs, records, out, api_source=api_source,
+        fallback_note=fallback_note
+    )
     counts = {}
     for row in diagnostics:
         counts[row[2]] = counts.get(row[2], 0) + 1
