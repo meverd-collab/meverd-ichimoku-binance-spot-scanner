@@ -80,3 +80,29 @@ In GitHub Actions, choose `scan_mode=diagnose` and `symbol_list=Total List`
 for a read-only exchangeInfo diagnosis. This makes one public market-metadata
 request and does not request candle history, require private API keys, or place
 orders.
+
+
+## CoinEx Spot market discovery (experimental)
+
+A separate read-only CoinEx adapter is available without changing the Binance
+signal engine. It uses the official CoinEx API v2 public endpoint
+`GET https://api.coinex.com/v2/spot/market` and the documented `base_ccy`,
+`quote_ccy`, `market`, and `status` fields. A market is counted as active
+only when its status is `online`; unknown statuses are not treated as active.
+
+Run locally:
+
+```bash
+PYTHONPATH=src python -m ichimoku_scanner.coinex
+```
+
+In GitHub Actions, choose `scan_mode=coinex-diagnose` and select the same
+source universe, including `Total List`. The Excel report has the same
+three-sheet structure as Binance diagnostics: `Summary`,
+`Symbol_Diagnostics`, and `All_Active_Pairs`. CoinEx quote-pair selection
+uses the same deterministic quote priority as the Binance adapter.
+
+This experimental stage only downloads public market metadata. It does not
+download candles, evaluate Ichimoku signals, access account data, require API
+keys, or place orders. CoinEx support for candle history and a full signal
+scan is a later stage, contingent on passing market-discovery validation.
