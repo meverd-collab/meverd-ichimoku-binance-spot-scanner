@@ -19,6 +19,7 @@ on:
           - "Tabdil List"
           - "Kifpool List"
           - "Tabdil Leverag100"
+          - "Total List"
         default: "Tabdil List"
       candle_limit:
         description: "Number of closed daily candles to use (200-2000)"
@@ -38,8 +39,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout
+      - name: Checkout tested feature branch
         uses: actions/checkout@v4
+        with:
+          ref: feature/total-list-exchange-mapping
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -61,7 +64,7 @@ jobs:
         env:
           PYTHONPATH: src
           SYMBOL_LIST: ${{ inputs.symbol_list }}
-          SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || (inputs.symbol_list == 'Tabdil Leverag100' && 'data/input/tabdil_leverag100.txt' || 'data/input/symbols_607.txt') }}
+          SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || (inputs.symbol_list == 'Tabdil Leverag100' && 'data/input/tabdil_leverag100.txt' || (inputs.symbol_list == 'Total List' && 'data/input/TOTAL_LIST.tsv' || 'data/input/symbols_607.txt')) }}
           CANDLE_LIMIT: ${{ inputs.candle_limit }}
         run: |
           echo "Selected symbol list: $SYMBOL_LIST"
