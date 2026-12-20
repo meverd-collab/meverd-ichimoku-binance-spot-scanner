@@ -316,7 +316,7 @@ def run_scan():
                 reason="Exact base-asset code not found in Binance exchangeInfo"
             mapping.append([base,"",status,reason,"","",False,False,exchange_by_base.get(base,""),""])
     for base in deferred_bases:
-        mapping.append([base,"","DEFERRED_OVER_CAP",f"Run cap is {MAX_SYMBOLS_PER_RUN} symbols; input order preserved","","",False,False,exchange_by_base.get(base,"")])
+        mapping.append([base,"","DEFERRED_OVER_CAP",f"Run cap is {MAX_SYMBOLS_PER_RUN} symbols; input order preserved","","",False,False,exchange_by_base.get(base,""),""])
     results=[]; errors=[]
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures={pool.submit(fetch_daily_history,sym,server_time,candle_limit):(base,sym) for base,sym in eligible}
