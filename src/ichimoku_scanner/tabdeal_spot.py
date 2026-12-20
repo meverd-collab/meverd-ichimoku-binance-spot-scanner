@@ -92,6 +92,33 @@ def parse_daily_rows(payload, server_time_ms: int):
     return closed[-TARGET_CLOSED:], (current[-1] if current else None), len(rows)
 
 
+def read_existing_tabdeal_list():
+    source = ROOT / "data/input/symbols_607.txt"
+    symbols = []
+    seen = set()
+    for line in source.read_text(encoding="utf-8-sig").splitlines():
+        value = line.strip().upper()
+        if not value or value.startswith("#") or value in seen:
+            continue
+        seen.add(value)
+        symbols.append(value)
+    return symbols
+
+
+def build_existing_list_mapping(symbols, active_markets):
+    by_base = {}
+    for market in active_markets:
+        base = str(market.get("baseAsset") or "").upper()
+        if base:
+            by_base.setdefault(base, []).append(market_key(market))
+    rows = []
+    for symbol in symbols:
+        pairs = sorted(set(by_base.get(symbol, [])))
+        rows.append([symbol, "ACTIVE_MARKET_FOUND" if pairs else "NO_ACTIVE_MARKET",
+                     len(pairs), "; ".join(pairs)])
+    return rows
+
+
 def fetch_market_history(market: dict, server_time_ms: int):
     pair = market_key(market)
     if not pair or "_" not in pair:
@@ -154,7 +181,7 @@ def style(ws):
         ws.column_dimensions[letter].width = width
 
 
-def build_report(all_markets, active_markets, outcomes, server_time_ms, path):
+def build_report(all_markets, active_markets, outcomes, existing_symbols, server_time_ms, path):
     wb = Workbook()
     summary = wb.active
     summary.title = "Summary"
@@ -174,6 +201,10 @@ def build_report(all_markets, active_markets, outcomes, server_time_ms, path):
         ["all_exchange_markets_returned", len(all_markets)],
         ["active_spot_market_pairs", len(active_markets)],
         ["unique_base_assets_in_active_markets", len(unique_bases)],
+        ["existing_user_tabdeal_list_unique_assets", len(existing_symbols)],
+        ["existing_user_list_assets_found_in_active_tabdeal_markets", existing_found],
+        ["existing_user_list_assets_without_active_tabdeal_market", len(existing_symbols) - existing_found],
+        ["active_tabdeal_pairs_matching_existing_user_list", existing_pairs],
         ["pairs_with_history_and_current_bar_analyzed", len(analyzed)],
         ["pairs_warmup_only_200_to_202_closed_bars", len(warmup)],
         ["pairs_below_200_closed_bars", len(below)],
@@ -198,12 +229,17 @@ def build_report(all_markets, active_markets, outcomes, server_time_ms, path):
         summary.append(row)
 
     ws = wb.create_sheet("Exchange_Market_List")
-    ws.append(["Tabdeal_Symbol", "Base_Asset", "Quote_Asset", "Status", "Spot_Trading_Allowed", "Included_In_Scan"])
+    ws.append(["Tabdeal_Symbol", "Base_Asset", "Quote_Asset", "Status", "Spot_Trading_Allowed", "Included_In_Scan", "In_Existing_Tabdeal_List"])
     active_keys = {market_key(m) for m in active_markets}
     for m in all_markets:
         key = market_key(m)
         ws.append([key, m.get("baseAsset", ""), m.get("quoteAsset", ""), m.get("status", ""),
                    m.get("isSpotTradingAllowed", False), key in active_keys])
+
+    input_ws = wb.create_sheet("Existing_Tabdeal_List")
+    input_ws.append(["Existing_Input_Base", "Match_Status", "Active_Tabdeal_Pair_Count", "Active_Tabdeal_Pairs"])
+    for row in existing_mapping:
+        input_ws.append(row)
 
     diag = wb.create_sheet("Scan_Diagnostics")
     diag.append(["Pair", "Base_Asset", "Quote_Asset", "Scan_Status", "Closed_Daily_Bars", "Raw_Bars_Returned", "Signal_Events", "Qualified_Categories", "Error"])
@@ -278,10 +314,13 @@ def run():
     outcomes.sort(key=lambda x: x["pair"])
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output = OUT / f"MEVERD_Tabdeal_Spot_Full_Universe_Scan_{stamp}.xlsx"
-    build_report(markets, active, outcomes, server_time_ms, output)
+    build_report(markets, active, outcomes, existing_symbols, server_time_ms, output)
     summary = {
         "output": str(output), "all_exchange_markets": len(markets), "active_spot_pairs": len(active),
         "unique_base_assets": len({m.get("baseAsset") for m in active if m.get("baseAsset")}),
+        "existing_user_tabdeal_list_unique_assets": len(existing_symbols),
+        "existing_user_list_assets_found_in_active_tabdeal_markets": sum(r[1] == "ACTIVE_MARKET_FOUND" for r in build_existing_list_mapping(existing_symbols, active)),
+        "active_tabdeal_pairs_matching_existing_user_list": sum(r[2] for r in build_existing_list_mapping(existing_symbols, active)),
         "pairs_analyzed": sum(x["status"] == "ANALYZED" for x in outcomes),
         "warmup_only": sum(x["status"] == "WARMUP_ONLY" for x in outcomes),
         "below_min_history": sum(x["status"] == "BELOW_MIN_HISTORY" for x in outcomes),
