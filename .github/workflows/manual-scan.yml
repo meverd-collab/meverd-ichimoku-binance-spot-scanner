@@ -62,7 +62,7 @@ jobs:
         env:
           PYTHONPATH: src
           SYMBOL_LIST: ${{ inputs.symbol_list }}
-          SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || (inputs.symbol_list == 'Tabdil Leverag100' && 'data/input/tabdil_leverag100.txt' || (inputs.symbol_list == 'Total List' && 'data/input/total_symbols.txt' || 'data/input/symbols_607.txt')) }}
+          SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || (inputs.symbol_list == 'Tabdil Leverag100' && 'data/input/tabdil_leverag100.txt' || (inputs.symbol_list == 'Total List' && 'data/input/TOTAL_LIST.tsv' || 'data/input/symbols_607.txt')) }}
           CANDLE_LIMIT: ${{ inputs.candle_limit }}
         run: |
           echo "Selected symbol list: $SYMBOL_LIST"
