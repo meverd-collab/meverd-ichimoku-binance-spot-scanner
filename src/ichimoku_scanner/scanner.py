@@ -39,7 +39,7 @@ def read_symbol_records():
         raw=line.strip()
         if not raw or raw.startswith("#"):
             continue
-        parts=raw.split("\\t",1)
+        parts=raw.split("\t",1)
         symbol=parts[0].strip().upper()
         exchange=parts[1].strip() if len(parts)>1 else ""
         if not symbol:
@@ -47,7 +47,7 @@ def read_symbol_records():
         # Defensive filtering for the imported Total List.
         if symbol.endswith("ICON"):
             continue
-        if exchange and __import__("re").fullmatch(r"(?i)bit\\s*\\d+",exchange.strip()):
+        if exchange and __import__("re").fullmatch(r"(?i)bit\s*\d+",exchange.strip()):
             continue
         base=symbol[:-4] if symbol.endswith("USDT") else symbol
         records.append((base,exchange))
