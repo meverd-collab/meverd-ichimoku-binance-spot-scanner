@@ -27,12 +27,12 @@
 - This symbol snapshot contains no historical OHLCV candles. Therefore it supports symbol-eligibility mapping only; it cannot produce historical Ichimoku signals, win rates, or trade outcomes.
 
 ## Important implementation blockers found
-- `read_symbol_records()` currently raises on duplicate normalized base assets, so the 1,387-row Total List cannot yet be consumed by the scanner without a parser change.
-- The manual workflow maps `Total List` to `data/input/total_symbols.txt`, but the actual canonical file is `data/input/TOTAL_LIST.tsv`.
+- `read_symbol_records()` now aggregates multiple exchange labels for the same normalized base and fetches Binance history once per base.
+- The manual workflow's `Total List` option now points to the canonical `data/input/TOTAL_LIST.tsv`.
 - The scanner currently performs live Binance requests for server time, exchange metadata, and klines. Its `--self-test` is offline, but it is a unit-test suite, not a full offline historical scan.
-- README states a 1,000-symbol run cap while `scanner.py` sets `MAX_SYMBOLS_PER_RUN=1500`; documentation needs reconciliation.
+- README now documents the 1,500 normalized-base run cap and the fourth `Total List` input option.
 
-## Files
+## Scanner integration corrections\n- Duplicate normalized bases are collapsed for the Binance history request while all distinct source exchange labels are retained as a semicolon-separated value for the workbook.\n- The workflow's `Total List` choice points to the canonical TSV path.\n- Added a unit test for the duplicated `GRAM` base across `tabdil` and `Kif pol`.\n- These code changes have not been executed locally in this environment; GitHub Actions were intentionally not triggered.\n\n## Files
 - Detailed row-by-row mapping: `reports/offline_symbol_mapping.csv`.
 - Exact offline reference snapshot: `data/reference/binance_active_spot_usdt_symbols.csv`.
 
