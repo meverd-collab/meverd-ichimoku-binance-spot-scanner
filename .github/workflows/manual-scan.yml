@@ -14,6 +14,7 @@ on:
           - offline
           - live
           - diagnose
+          - coinex-diagnose
         default: offline
       symbol_list:
         description: "Choose the symbol universe to scan using Binance Spot data"
@@ -70,6 +71,15 @@ jobs:
         run: |
           echo "Running read-only Binance exchangeInfo diagnosis; no candle requests or orders."
           python -m ichimoku_scanner.scanner --diagnose-markets
+      - name: Run read-only CoinEx Spot market diagnosis
+        if: ${{ inputs.scan_mode == 'coinex-diagnose' }}
+        env:
+          PYTHONPATH: src
+          SYMBOL_LIST: ${{ inputs.symbol_list }}
+          SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || (inputs.symbol_list == 'Tabdil Leverag100' && 'data/input/tabdil_leverag100.txt' || (inputs.symbol_list == 'Total List' && 'data/input/TOTAL_LIST.tsv' || 'data/input/symbols_607.txt')) }}
+        run: |
+          echo "Running read-only CoinEx v2 /spot/market diagnosis; no candle requests or orders."
+          python -m ichimoku_scanner.coinex
       - name: Run live Binance Spot scan
         if: ${{ inputs.scan_mode == 'live' }}
         env:
@@ -88,6 +98,14 @@ jobs:
         with:
           name: meverd-binance-market-diagnostics
           path: output/MEVERD_Binance_Market_Diagnostics_*.xlsx
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload CoinEx market diagnosis
+        if: ${{ inputs.scan_mode == 'coinex-diagnose' && success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-coinex-market-diagnostics
+          path: output/MEVERD_CoinEx_Market_Diagnostics_*.xlsx
           if-no-files-found: error
           retention-days: 14
       - name: Upload Excel scan reports
