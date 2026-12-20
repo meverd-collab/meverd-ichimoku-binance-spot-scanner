@@ -51,7 +51,7 @@ Workflow: [Manual Binance Spot Scan](.github/workflows/manual-scan.yml)
 
 The scanner now discovers **all active Binance Spot quote pairs**, not only
 BASE/USDT. For each input base asset it selects one deterministic market using
-this quote preference: USDT, USDC, FDUSD, TUSD, USDP, DAI, BTC, ETH, BNB, then
+this quote preference: USDT, USDC, FDUSD, TUSD, USDP, DAI, USDE, USDS, BUSD, BTC, ETH, BNB, then
 other quote assets alphabetically. The selected quote is recorded in
 `Symbol_Mapping`. This avoids duplicate strategy rows for one asset while
 allowing assets listed only against another quote to be scanned.
