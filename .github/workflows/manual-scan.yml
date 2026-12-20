@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/coinex-spot-market-diagnostics
   workflow_dispatch:
     inputs:
       scan_mode:
@@ -59,6 +60,10 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.scanner --self-test
+      - name: Run CoinEx adapter offline unit tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_coinex.py' -v
       - name: Explain live scan was not approved
         if: ${{ inputs.scan_mode == 'offline' }}
         run: echo "Live scan skipped. Select scan_mode=live only when you explicitly approve the live read-only Binance scan."
@@ -72,11 +77,11 @@ jobs:
           echo "Running read-only Binance exchangeInfo diagnosis; no candle requests or orders."
           python -m ichimoku_scanner.scanner --diagnose-markets
       - name: Run read-only CoinEx Spot market diagnosis
-        if: ${{ inputs.scan_mode == 'coinex-diagnose' }}
+        if: ${{ inputs.scan_mode == 'coinex-diagnose' || github.event_name == 'push' }}
         env:
           PYTHONPATH: src
-          SYMBOL_LIST: ${{ inputs.symbol_list }}
-          SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || (inputs.symbol_list == 'Tabdil Leverag100' && 'data/input/tabdil_leverag100.txt' || (inputs.symbol_list == 'Total List' && 'data/input/TOTAL_LIST.tsv' || 'data/input/symbols_607.txt')) }}
+          SYMBOL_LIST: ${{ github.event_name == 'push' && 'Total List' || inputs.symbol_list }}
+          SYMBOL_FILE: ${{ github.event_name == 'push' && 'data/input/TOTAL_LIST.tsv' || (inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || (inputs.symbol_list == 'Tabdil Leverag100' && 'data/input/tabdil_leverag100.txt' || (inputs.symbol_list == 'Total List' && 'data/input/TOTAL_LIST.tsv' || 'data/input/symbols_607.txt'))) }}
         run: |
           echo "Running read-only CoinEx v2 /spot/market diagnosis; no candle requests or orders."
           python -m ichimoku_scanner.coinex
@@ -101,7 +106,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload CoinEx market diagnosis
-        if: ${{ inputs.scan_mode == 'coinex-diagnose' && success() }}
+        if: ${{ (inputs.scan_mode == 'coinex-diagnose' || github.event_name == 'push') && success() }}
         uses: actions/upload-artifact@v4
         with:
           name: meverd-coinex-market-diagnostics
