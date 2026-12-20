@@ -1,1262 +1,1388 @@
-symbol	exchange	market_type	source_file
-BTC	Tabdeal	Spot	symbols_607.txt
-ETH	Tabdeal	Spot	symbols_607.txt
-TRX	Tabdeal	Spot	symbols_607.txt
-PAXG	Tabdeal	Spot	symbols_607.txt
-LTC	Tabdeal	Spot	symbols_607.txt
-BCH	Tabdeal	Spot	symbols_607.txt
-ETC	Tabdeal	Spot	symbols_607.txt
-BNB	Tabdeal	Spot	symbols_607.txt
-XLM	Tabdeal	Spot	symbols_607.txt
-XRP	Tabdeal	Spot	symbols_607.txt
-DOGE	Tabdeal	Spot	symbols_607.txt
-LINK	Tabdeal	Spot	symbols_607.txt
-ADA	Tabdeal	Spot	symbols_607.txt
-ZEC	Tabdeal	Spot	symbols_607.txt
-NEO	Tabdeal	Spot	symbols_607.txt
-XMR	Tabdeal	Spot	symbols_607.txt
-DASH	Tabdeal	Spot	symbols_607.txt
-DOT	Tabdeal	Spot	symbols_607.txt
-ONT	Tabdeal	Spot	symbols_607.txt
-ATOM	Tabdeal	Spot	symbols_607.txt
-IOTA	Tabdeal	Spot	symbols_607.txt
-UNI	Tabdeal	Spot	symbols_607.txt
-QTUM	Tabdeal	Spot	symbols_607.txt
-EGLD	Tabdeal	Spot	symbols_607.txt
-ENJ	Tabdeal	Spot	symbols_607.txt
-LUNA	Tabdeal	Spot	symbols_607.txt
-THETA	Tabdeal	Spot	symbols_607.txt
-AAVE	Tabdeal	Spot	symbols_607.txt
-XTZ	Tabdeal	Spot	symbols_607.txt
-CHZ	Tabdeal	Spot	symbols_607.txt
-FIL	Tabdeal	Spot	symbols_607.txt
-VET	Tabdeal	Spot	symbols_607.txt
-MDT	Tabdeal	Spot	symbols_607.txt
-ONE	Tabdeal	Spot	symbols_607.txt
-WIN	Tabdeal	Spot	symbols_607.txt
-PUNDIX	Tabdeal	Spot	symbols_607.txt
-SHIB	Tabdeal	Spot	symbols_607.txt
-CAKE	Tabdeal	Spot	symbols_607.txt
-SOL	Tabdeal	Spot	symbols_607.txt
-1INCH	Tabdeal	Spot	symbols_607.txt
-CELR	Tabdeal	Spot	symbols_607.txt
-ICP	Tabdeal	Spot	symbols_607.txt
-SUSHI	Tabdeal	Spot	symbols_607.txt
-HOT	Tabdeal	Spot	symbols_607.txt
-COMP	Tabdeal	Spot	symbols_607.txt
-CELO	Tabdeal	Spot	symbols_607.txt
-AXS	Tabdeal	Spot	symbols_607.txt
-HBAR	Tabdeal	Spot	symbols_607.txt
-AVAX	Tabdeal	Spot	symbols_607.txt
-ALGO	Tabdeal	Spot	symbols_607.txt
-BAT	Tabdeal	Spot	symbols_607.txt
-SNX	Tabdeal	Spot	symbols_607.txt
-ZIL	Tabdeal	Spot	symbols_607.txt
-SLP	Tabdeal	Spot	symbols_607.txt
-MANA	Tabdeal	Spot	symbols_607.txt
-SAND	Tabdeal	Spot	symbols_607.txt
-LRC	Tabdeal	Spot	symbols_607.txt
-ANKR	Tabdeal	Spot	symbols_607.txt
-GRT	Tabdeal	Spot	symbols_607.txt
-FLOW	Tabdeal	Spot	symbols_607.txt
-WAVES	Tabdeal	Spot	symbols_607.txt
-DYDX	Tabdeal	Spot	symbols_607.txt
-DGB	Tabdeal	Spot	symbols_607.txt
-KAVA	Tabdeal	Spot	symbols_607.txt
-NEAR	Tabdeal	Spot	symbols_607.txt
-GALA	Tabdeal	Spot	symbols_607.txt
-XVG	Tabdeal	Spot	symbols_607.txt
-ALICE	Tabdeal	Spot	symbols_607.txt
-BTTC	Tabdeal	Spot	symbols_607.txt
-XNO	Tabdeal	Spot	symbols_607.txt
-ROSE	Tabdeal	Spot	symbols_607.txt
-RUNE	Tabdeal	Spot	symbols_607.txt
-STX	Tabdeal	Spot	symbols_607.txt
-CRV	Tabdeal	Spot	symbols_607.txt
-AR	Tabdeal	Spot	symbols_607.txt
-APE	Tabdeal	Spot	symbols_607.txt
-BABYDOGE	Tabdeal	Spot	symbols_607.txt
-MINA	Tabdeal	Spot	symbols_607.txt
-QNT	Tabdeal	Spot	symbols_607.txt
-HNT	Tabdeal	Spot	symbols_607.txt
-AMP	Tabdeal	Spot	symbols_607.txt
-JASMY	Tabdeal	Spot	symbols_607.txt
-DCR	Tabdeal	Spot	symbols_607.txt
-GMT	Tabdeal	Spot	symbols_607.txt
-LUNC	Tabdeal	Spot	symbols_607.txt
-OP	Tabdeal	Spot	symbols_607.txt
-RVN	Tabdeal	Spot	symbols_607.txt
-LAZIO	Tabdeal	Spot	symbols_607.txt
-PORTO	Tabdeal	Spot	symbols_607.txt
-PSG	Tabdeal	Spot	symbols_607.txt
-BAR	Tabdeal	Spot	symbols_607.txt
-CITY	Tabdeal	Spot	symbols_607.txt
-ACM	Tabdeal	Spot	symbols_607.txt
-ATM	Tabdeal	Spot	symbols_607.txt
-ASR	Tabdeal	Spot	symbols_607.txt
-JUV	Tabdeal	Spot	symbols_607.txt
-FTT	Tabdeal	Spot	symbols_607.txt
-XEC	Tabdeal	Spot	symbols_607.txt
-LDO	Tabdeal	Spot	symbols_607.txt
-NEXO	Tabdeal	Spot	symbols_607.txt
-TWT	Tabdeal	Spot	symbols_607.txt
-GNO	Tabdeal	Spot	symbols_607.txt
-KNC	Tabdeal	Spot	symbols_607.txt
-CVX	Tabdeal	Spot	symbols_607.txt
-IOTX	Tabdeal	Spot	symbols_607.txt
-IOST	Tabdeal	Spot	symbols_607.txt
-ZRX	Tabdeal	Spot	symbols_607.txt
-YFI	Tabdeal	Spot	symbols_607.txt
-LPT	Tabdeal	Spot	symbols_607.txt
-GLMR	Tabdeal	Spot	symbols_607.txt
-WOO	Tabdeal	Spot	symbols_607.txt
-JST	Tabdeal	Spot	symbols_607.txt
-ENS	Tabdeal	Spot	symbols_607.txt
-FLUX	Tabdeal	Spot	symbols_607.txt
-RSR	Tabdeal	Spot	symbols_607.txt
-HIVE	Tabdeal	Spot	symbols_607.txt
-SC	Tabdeal	Spot	symbols_607.txt
-IMX	Tabdeal	Spot	symbols_607.txt
-UMA	Tabdeal	Spot	symbols_607.txt
-REQ	Tabdeal	Spot	symbols_607.txt
-COTI	Tabdeal	Spot	symbols_607.txt
-RLC	Tabdeal	Spot	symbols_607.txt
-POWR	Tabdeal	Spot	symbols_607.txt
-INJ	Tabdeal	Spot	symbols_607.txt
-LSK	Tabdeal	Spot	symbols_607.txt
-CKB	Tabdeal	Spot	symbols_607.txt
-DENT	Tabdeal	Spot	symbols_607.txt
-NMR	Tabdeal	Spot	symbols_607.txt
-CTSI	Tabdeal	Spot	symbols_607.txt
-ZEN	Tabdeal	Spot	symbols_607.txt
-SKL	Tabdeal	Spot	symbols_607.txt
-PEOPLE	Tabdeal	Spot	symbols_607.txt
-SPELL	Tabdeal	Spot	symbols_607.txt
-CFX	Tabdeal	Spot	symbols_607.txt
-MTL	Tabdeal	Spot	symbols_607.txt
-OGN	Tabdeal	Spot	symbols_607.txt
-C98	Tabdeal	Spot	symbols_607.txt
-STEEM	Tabdeal	Spot	symbols_607.txt
-CVC	Tabdeal	Spot	symbols_607.txt
-TFUEL	Tabdeal	Spot	symbols_607.txt
-FET	Tabdeal	Spot	symbols_607.txt
-ACH	Tabdeal	Spot	symbols_607.txt
-GMX	Tabdeal	Spot	symbols_607.txt
-CHR	Tabdeal	Spot	symbols_607.txt
-T	Tabdeal	Spot	symbols_607.txt
-ONG	Tabdeal	Spot	symbols_607.txt
-API3	Tabdeal	Spot	symbols_607.txt
-SUN	Tabdeal	Spot	symbols_607.txt
-TLM	Tabdeal	Spot	symbols_607.txt
-APT	Tabdeal	Spot	symbols_607.txt
-POLYX	Tabdeal	Spot	symbols_607.txt
-FLOKI	Tabdeal	Spot	symbols_607.txt
-KSM	Tabdeal	Spot	symbols_607.txt
-OSMO	Tabdeal	Spot	symbols_607.txt
-CRO	Tabdeal	Spot	symbols_607.txt
-OKB	Tabdeal	Spot	symbols_607.txt
-KCS	Tabdeal	Spot	symbols_607.txt
-BSV	Tabdeal	Spot	symbols_607.txt
-GT	Tabdeal	Spot	symbols_607.txt
-CSPR	Tabdeal	Spot	symbols_607.txt
-XDC	Tabdeal	Spot	symbols_607.txt
-SSV	Tabdeal	Spot	symbols_607.txt
-ETHW	Tabdeal	Spot	symbols_607.txt
-MAGIC	Tabdeal	Spot	symbols_607.txt
-ASTR	Tabdeal	Spot	symbols_607.txt
-DAO	Tabdeal	Spot	symbols_607.txt
-XCH	Tabdeal	Spot	symbols_607.txt
-MASK	Tabdeal	Spot	symbols_607.txt
-BAND	Tabdeal	Spot	symbols_607.txt
-BICO	Tabdeal	Spot	symbols_607.txt
-XCN	Tabdeal	Spot	symbols_607.txt
-LQTY	Tabdeal	Spot	symbols_607.txt
-CORE	Tabdeal	Spot	symbols_607.txt
-NFT	Tabdeal	Spot	symbols_607.txt
-ARB	Tabdeal	Spot	symbols_607.txt
-BLUR	Tabdeal	Spot	symbols_607.txt
-PEPE	Tabdeal	Spot	symbols_607.txt
-SUI	Tabdeal	Spot	symbols_607.txt
-RAD	Tabdeal	Spot	symbols_607.txt
-JOE	Tabdeal	Spot	symbols_607.txt
-RIF	Tabdeal	Spot	symbols_607.txt
-ILV	Tabdeal	Spot	symbols_607.txt
-SYN	Tabdeal	Spot	symbols_607.txt
-RPL	Tabdeal	Spot	symbols_607.txt
-SFP	Tabdeal	Spot	symbols_607.txt
-GTC	Tabdeal	Spot	symbols_607.txt
-STETH	Tabdeal	Spot	symbols_607.txt
-XAUT	Tabdeal	Spot	symbols_607.txt
-CTC	Tabdeal	Spot	symbols_607.txt
-AXL	Tabdeal	Spot	symbols_607.txt
-RSS3	Tabdeal	Spot	symbols_607.txt
-DODO	Tabdeal	Spot	symbols_607.txt
-YGG	Tabdeal	Spot	symbols_607.txt
-ARPA	Tabdeal	Spot	symbols_607.txt
-AGLD	Tabdeal	Spot	symbols_607.txt
-TRB	Tabdeal	Spot	symbols_607.txt
-PHA	Tabdeal	Spot	symbols_607.txt
-XVS	Tabdeal	Spot	symbols_607.txt
-CTK	Tabdeal	Spot	symbols_607.txt
-OXT	Tabdeal	Spot	symbols_607.txt
-DUSK	Tabdeal	Spot	symbols_607.txt
-TKO	Tabdeal	Spot	symbols_607.txt
-MOVR	Tabdeal	Spot	symbols_607.txt
-RARE	Tabdeal	Spot	symbols_607.txt
-MBL	Tabdeal	Spot	symbols_607.txt
-BEL	Tabdeal	Spot	symbols_607.txt
-WLD	Tabdeal	Spot	symbols_607.txt
-SEI	Tabdeal	Spot	symbols_607.txt
-BIGTIME	Tabdeal	Spot	symbols_607.txt
-KAS	Tabdeal	Spot	symbols_607.txt
-ARK	Tabdeal	Spot	symbols_607.txt
-GLM	Tabdeal	Spot	symbols_607.txt
-ORBS	Tabdeal	Spot	symbols_607.txt
-TIA	Tabdeal	Spot	symbols_607.txt
-GAS	Tabdeal	Spot	symbols_607.txt
-CYBER	Tabdeal	Spot	symbols_607.txt
-ORDI	Tabdeal	Spot	symbols_607.txt
-MEME	Tabdeal	Spot	symbols_607.txt
-BEAMX	Tabdeal	Spot	symbols_607.txt
-PYTH	Tabdeal	Spot	symbols_607.txt
-NAKA	Tabdeal	Spot	symbols_607.txt
-ID	Tabdeal	Spot	symbols_607.txt
-BONK	Tabdeal	Spot	symbols_607.txt
-WEMIX	Tabdeal	Spot	symbols_607.txt
-SUPER	Tabdeal	Spot	symbols_607.txt
-TURBO	Tabdeal	Spot	symbols_607.txt
-SATS	Tabdeal	Spot	symbols_607.txt
-AUCTION	Tabdeal	Spot	symbols_607.txt
-RAY	Tabdeal	Spot	symbols_607.txt
-JTO	Tabdeal	Spot	symbols_607.txt
-PENDLE	Tabdeal	Spot	symbols_607.txt
-EDU	Tabdeal	Spot	symbols_607.txt
-VTHO	Tabdeal	Spot	symbols_607.txt
-ACE	Tabdeal	Spot	symbols_607.txt
-METIS	Tabdeal	Spot	symbols_607.txt
-MNT	Tabdeal	Spot	symbols_607.txt
-FLR	Tabdeal	Spot	symbols_607.txt
-RON	Tabdeal	Spot	symbols_607.txt
-VELO	Tabdeal	Spot	symbols_607.txt
-FIDA	Tabdeal	Spot	symbols_607.txt
-AKT	Tabdeal	Spot	symbols_607.txt
-ALT	Tabdeal	Spot	symbols_607.txt
-MANTA	Tabdeal	Spot	symbols_607.txt
-DYM	Tabdeal	Spot	symbols_607.txt
-PIXEL	Tabdeal	Spot	symbols_607.txt
-STRK	Tabdeal	Spot	symbols_607.txt
-LEO	Tabdeal	Spot	symbols_607.txt
-WIF	Tabdeal	Spot	symbols_607.txt
-MYRO	Tabdeal	Spot	symbols_607.txt
-AI	Tabdeal	Spot	symbols_607.txt
-PORTAL	Tabdeal	Spot	symbols_607.txt
-ARKM	Tabdeal	Spot	symbols_607.txt
-IQ	Tabdeal	Spot	symbols_607.txt
-ONDO	Tabdeal	Spot	symbols_607.txt
-AGI	Tabdeal	Spot	symbols_607.txt
-XAI	Tabdeal	Spot	symbols_607.txt
-COQ	Tabdeal	Spot	symbols_607.txt
-TAO	Tabdeal	Spot	symbols_607.txt
-APEX	Tabdeal	Spot	symbols_607.txt
-AIOZ	Tabdeal	Spot	symbols_607.txt
-ZETA	Tabdeal	Spot	symbols_607.txt
-MAVIA	Tabdeal	Spot	symbols_607.txt
-JUP	Tabdeal	Spot	symbols_607.txt
-PROM	Tabdeal	Spot	symbols_607.txt
-BOBA	Tabdeal	Spot	symbols_607.txt
-AEVO	Tabdeal	Spot	symbols_607.txt
-GHX	Tabdeal	Spot	symbols_607.txt
-AURORA	Tabdeal	Spot	symbols_607.txt
-BNT	Tabdeal	Spot	symbols_607.txt
-DIA	Tabdeal	Spot	symbols_607.txt
-CETUS	Tabdeal	Spot	symbols_607.txt
-PRIME	Tabdeal	Spot	symbols_607.txt
-BOME	Tabdeal	Spot	symbols_607.txt
-STRAX	Tabdeal	Spot	symbols_607.txt
-ZBCN	Tabdeal	Spot	symbols_607.txt
-W	Tabdeal	Spot	symbols_607.txt
-MEW	Tabdeal	Spot	symbols_607.txt
-TRAC	Tabdeal	Spot	symbols_607.txt
-DEGEN	Tabdeal	Spot	symbols_607.txt
-BRETT	Tabdeal	Spot	symbols_607.txt
-ENA	Tabdeal	Spot	symbols_607.txt
-POPCAT	Tabdeal	Spot	symbols_607.txt
-NOT	Tabdeal	Spot	symbols_607.txt
-ETHFI	Tabdeal	Spot	symbols_607.txt
-MOG	Tabdeal	Spot	symbols_607.txt
-AERO	Tabdeal	Spot	symbols_607.txt
-DOG	Tabdeal	Spot	symbols_607.txt
-DEXE	Tabdeal	Spot	symbols_607.txt
-BB	Tabdeal	Spot	symbols_607.txt
-HMSTR	Tabdeal	Spot	symbols_607.txt
-SAFE	Tabdeal	Spot	symbols_607.txt
-ZENT	Tabdeal	Spot	symbols_607.txt
-MERL	Tabdeal	Spot	symbols_607.txt
-REZ	Tabdeal	Spot	symbols_607.txt
-PONKE	Tabdeal	Spot	symbols_607.txt
-SAGA	Tabdeal	Spot	symbols_607.txt
-ZRO	Tabdeal	Spot	symbols_607.txt
-BANANA	Tabdeal	Spot	symbols_607.txt
-IO	Tabdeal	Spot	symbols_607.txt
-ZK	Tabdeal	Spot	symbols_607.txt
-TAIKO	Tabdeal	Spot	symbols_607.txt
-ATH	Tabdeal	Spot	symbols_607.txt
-LISTA	Tabdeal	Spot	symbols_607.txt
-APU	Tabdeal	Spot	symbols_607.txt
-RENDER	Tabdeal	Spot	symbols_607.txt
-LUMOS	Tabdeal	Spot	symbols_607.txt
-G	Tabdeal	Spot	symbols_607.txt
-DOGS	Tabdeal	Spot	symbols_607.txt
-POL	Tabdeal	Spot	symbols_607.txt
-CATI	Tabdeal	Spot	symbols_607.txt
-WMTX	Tabdeal	Spot	symbols_607.txt
-CAT	Tabdeal	Spot	symbols_607.txt
-EIGEN	Tabdeal	Spot	symbols_607.txt
-FU	Tabdeal	Spot	symbols_607.txt
-BPRIVA	Tabdeal	Spot	symbols_607.txt
-CGV	Tabdeal	Spot	symbols_607.txt
-MGC	Tabdeal	Spot	symbols_607.txt
-KAIA	Tabdeal	Spot	symbols_607.txt
-GRASS	Tabdeal	Spot	symbols_607.txt
-GOAT	Tabdeal	Spot	symbols_607.txt
-SNS	Tabdeal	Spot	symbols_607.txt
-SWELL	Tabdeal	Spot	symbols_607.txt
-MOODENG	Tabdeal	Spot	symbols_607.txt
-CARV	Tabdeal	Spot	symbols_607.txt
-COW	Tabdeal	Spot	symbols_607.txt
-DBR	Tabdeal	Spot	symbols_607.txt
-SCR	Tabdeal	Spot	symbols_607.txt
-DRIFT	Tabdeal	Spot	symbols_607.txt
-PNUT	Tabdeal	Spot	symbols_607.txt
-ACT	Tabdeal	Spot	symbols_607.txt
-PUFFER	Tabdeal	Spot	symbols_607.txt
-MAJOR	Tabdeal	Spot	symbols_607.txt
-VIRTUAL	Tabdeal	Spot	symbols_607.txt
-BDX	Tabdeal	Spot	symbols_607.txt
-XYO	Tabdeal	Spot	symbols_607.txt
-MORPHO	Tabdeal	Spot	symbols_607.txt
-AVAIL	Tabdeal	Spot	symbols_607.txt
-CPOOL	Tabdeal	Spot	symbols_607.txt
-MPLX	Tabdeal	Spot	symbols_607.txt
-SD	Tabdeal	Spot	symbols_607.txt
-LUMIA	Tabdeal	Spot	symbols_607.txt
-ORCA	Tabdeal	Spot	symbols_607.txt
-MOCA	Tabdeal	Spot	symbols_607.txt
-VANA	Tabdeal	Spot	symbols_607.txt
-SUPRA	Tabdeal	Spot	symbols_607.txt
-FUEL	Tabdeal	Spot	symbols_607.txt
-ORDER	Tabdeal	Spot	symbols_607.txt
-TOKEN	Tabdeal	Spot	symbols_607.txt
-MOVE	Tabdeal	Spot	symbols_607.txt
-CHILLGUY	Tabdeal	Spot	symbols_607.txt
-HYPE	Tabdeal	Spot	symbols_607.txt
-PENGU	Tabdeal	Spot	symbols_607.txt
-GIGA	Tabdeal	Spot	symbols_607.txt
-USUAL	Tabdeal	Spot	symbols_607.txt
-TEL	Tabdeal	Spot	symbols_607.txt
-DEEP	Tabdeal	Spot	symbols_607.txt
-ZEREBRO	Tabdeal	Spot	symbols_607.txt
-AIXBT	Tabdeal	Spot	symbols_607.txt
-PEAQ	Tabdeal	Spot	symbols_607.txt
-WILD	Tabdeal	Spot	symbols_607.txt
-PAAL	Tabdeal	Spot	symbols_607.txt
-S	Tabdeal	Spot	symbols_607.txt
-GOLD	Tabdeal	Spot	symbols_607.txt
-SBR	Tabdeal	Spot	symbols_607.txt
-RYU	Tabdeal	Spot	symbols_607.txt
-BOOE	Tabdeal	Spot	symbols_607.txt
-BIO	Tabdeal	Spot	symbols_607.txt
-CGPT	Tabdeal	Spot	symbols_607.txt
-ZKJ	Tabdeal	Spot	symbols_607.txt
-SWARMS	Tabdeal	Spot	symbols_607.txt
-NPC	Tabdeal	Spot	symbols_607.txt
-DAG	Tabdeal	Spot	symbols_607.txt
-GRIFFAIN	Tabdeal	Spot	symbols_607.txt
-ME	Tabdeal	Spot	symbols_607.txt
-SPX	Tabdeal	Spot	symbols_607.txt
-TOSHI	Tabdeal	Spot	symbols_607.txt
-ANIME	Tabdeal	Spot	symbols_607.txt
-ZIG	Tabdeal	Spot	symbols_607.txt
-SWFTC	Tabdeal	Spot	symbols_607.txt
-VINE	Tabdeal	Spot	symbols_607.txt
-VVV	Tabdeal	Spot	symbols_607.txt
-ACS	Tabdeal	Spot	symbols_607.txt
-USDC	Tabdeal	Spot	symbols_607.txt
-CFG	Tabdeal	Spot	symbols_607.txt
-XPR	Tabdeal	Spot	symbols_607.txt
-SYRUP	Tabdeal	Spot	symbols_607.txt
-ALU	Tabdeal	Spot	symbols_607.txt
-OMI	Tabdeal	Spot	symbols_607.txt
-ORAI	Tabdeal	Spot	symbols_607.txt
-COOKIE	Tabdeal	Spot	symbols_607.txt
-RIO	Tabdeal	Spot	symbols_607.txt
-SOLV	Tabdeal	Spot	symbols_607.txt
-QKC	Tabdeal	Spot	symbols_607.txt
-MBX	Tabdeal	Spot	symbols_607.txt
-EUL	Tabdeal	Spot	symbols_607.txt
-TGC	Tabdeal	Spot	symbols_607.txt
-BASEDAI	Tabdeal	Spot	symbols_607.txt
-QANX	Tabdeal	Spot	symbols_607.txt
-KOGE	Tabdeal	Spot	symbols_607.txt
-SEN	Tabdeal	Spot	symbols_607.txt
-HEI	Tabdeal	Spot	symbols_607.txt
-FIVE	Tabdeal	Spot	symbols_607.txt
-EPIC	Tabdeal	Spot	symbols_607.txt
-FORM	Tabdeal	Spot	symbols_607.txt
-PI	Tabdeal	Spot	symbols_607.txt
-AWE	Tabdeal	Spot	symbols_607.txt
-A	Tabdeal	Spot	symbols_607.txt
-LNQ	Tabdeal	Spot	symbols_607.txt
-JMPT	Tabdeal	Spot	symbols_607.txt
-CAW	Tabdeal	Spot	symbols_607.txt
-BOB	Tabdeal	Spot	symbols_607.txt
-TUT	Tabdeal	Spot	symbols_607.txt
-ERA	Tabdeal	Spot	symbols_607.txt
-CHEEMS	Tabdeal	Spot	symbols_607.txt
-LAYER	Tabdeal	Spot	symbols_607.txt
-CROSS	Tabdeal	Spot	symbols_607.txt
-INIT	Tabdeal	Spot	symbols_607.txt
-PUMP	Tabdeal	Spot	symbols_607.txt
-FARTCOIN	Tabdeal	Spot	symbols_607.txt
-MUBARAK	Tabdeal	Spot	symbols_607.txt
-BERA	Tabdeal	Spot	symbols_607.txt
-KERNEL	Tabdeal	Spot	symbols_607.txt
-NEWT	Tabdeal	Spot	symbols_607.txt
-SPK	Tabdeal	Spot	symbols_607.txt
-LA	Tabdeal	Spot	symbols_607.txt
-RESOLV	Tabdeal	Spot	symbols_607.txt
-HOME	Tabdeal	Spot	symbols_607.txt
-TREE	Tabdeal	Spot	symbols_607.txt
-B3	Tabdeal	Spot	symbols_607.txt
-SOPH	Tabdeal	Spot	symbols_607.txt
-H	Tabdeal	Spot	symbols_607.txt
-BANANAS31	Tabdeal	Spot	symbols_607.txt
-SQD	Tabdeal	Spot	symbols_607.txt
-C	Tabdeal	Spot	symbols_607.txt
-RED	Tabdeal	Spot	symbols_607.txt
-SKYAI	Tabdeal	Spot	symbols_607.txt
-TET	Tabdeal	Spot	symbols_607.txt
-MANYU	Tabdeal	Spot	symbols_607.txt
-GORILLA	Tabdeal	Spot	symbols_607.txt
-JYAI	Tabdeal	Spot	symbols_607.txt
-KEKIUS	Tabdeal	Spot	symbols_607.txt
-ANDY	Tabdeal	Spot	symbols_607.txt
-WOLF	Tabdeal	Spot	symbols_607.txt
-KIBSHI	Tabdeal	Spot	symbols_607.txt
-HOPPY	Tabdeal	Spot	symbols_607.txt
-IN	Tabdeal	Spot	symbols_607.txt
-USELESS	Tabdeal	Spot	symbols_607.txt
-SAHARA	Tabdeal	Spot	symbols_607.txt
-PROVE	Tabdeal	Spot	symbols_607.txt
-NXPC	Tabdeal	Spot	symbols_607.txt
-XNY	Tabdeal	Spot	symbols_607.txt
-SNEK	Tabdeal	Spot	symbols_607.txt
-SOON	Tabdeal	Spot	symbols_607.txt
-TOWNS	Tabdeal	Spot	symbols_607.txt
-PLUME	Tabdeal	Spot	symbols_607.txt
-ZORA	Tabdeal	Spot	symbols_607.txt
-SHELL	Tabdeal	Spot	symbols_607.txt
-MAV	Tabdeal	Spot	symbols_607.txt
-HUMA	Tabdeal	Spot	symbols_607.txt
-ASP	Tabdeal	Spot	symbols_607.txt
-TA	Tabdeal	Spot	symbols_607.txt
-WCT	Tabdeal	Spot	symbols_607.txt
-ALPINE	Tabdeal	Spot	symbols_607.txt
-SIREN	Tabdeal	Spot	symbols_607.txt
-BMT	Tabdeal	Spot	symbols_607.txt
-BABY	Tabdeal	Spot	symbols_607.txt
-AVA	Tabdeal	Spot	symbols_607.txt
-ADX	Tabdeal	Spot	symbols_607.txt
-BTR	Tabdeal	Spot	symbols_607.txt
-BERT	Tabdeal	Spot	symbols_607.txt
-PARTI	Tabdeal	Spot	symbols_607.txt
-SAPIEN	Tabdeal	Spot	symbols_607.txt
-ROAM	Tabdeal	Spot	symbols_607.txt
-DOLO	Tabdeal	Spot	symbols_607.txt
-WLFI	Tabdeal	Spot	symbols_607.txt
-SOMI	Tabdeal	Spot	symbols_607.txt
-JELLYJELLY	Tabdeal	Spot	symbols_607.txt
-BR	Tabdeal	Spot	symbols_607.txt
-CREPE	Tabdeal	Spot	symbols_607.txt
-FLOCK	Tabdeal	Spot	symbols_607.txt
-UB	Tabdeal	Spot	symbols_607.txt
-HOLO	Tabdeal	Spot	symbols_607.txt
-PTB	Tabdeal	Spot	symbols_607.txt
-AVNT	Tabdeal	Spot	symbols_607.txt
-F	Tabdeal	Spot	symbols_607.txt
-LINEA	Tabdeal	Spot	symbols_607.txt
-CRCLX	Tabdeal	Spot	symbols_607.txt
-COINX	Tabdeal	Spot	symbols_607.txt
-METAX	Tabdeal	Spot	symbols_607.txt
-ASTER	Tabdeal	Spot	symbols_607.txt
-SKY	Tabdeal	Spot	symbols_607.txt
-WOD	Tabdeal	Spot	symbols_607.txt
-OPEN	Tabdeal	Spot	symbols_607.txt
-BARD	Tabdeal	Spot	symbols_607.txt
-Q	Tabdeal	Spot	symbols_607.txt
-MIRA	Tabdeal	Spot	symbols_607.txt
-LIGHT	Tabdeal	Spot	symbols_607.txt
-EDEN	Tabdeal	Spot	symbols_607.txt
-STBL	Tabdeal	Spot	symbols_607.txt
-VFY	Tabdeal	Spot	symbols_607.txt
-HANA	Tabdeal	Spot	symbols_607.txt
-FF	Tabdeal	Spot	symbols_607.txt
-0G	Tabdeal	Spot	symbols_607.txt
-2Z	Tabdeal	Spot	symbols_607.txt
-DOOD	Tabdeal	Spot	symbols_607.txt
-XPL	Tabdeal	Spot	symbols_607.txt
-XAN	Tabdeal	Spot	symbols_607.txt
-KAITO	Tabdeal	Spot	symbols_607.txt
-KMNO	Tabdeal	Spot	symbols_607.txt
-NOM	Tabdeal	Spot	symbols_607.txt
-GIGGLE	Tabdeal	Spot	symbols_607.txt
-HEMI	Tabdeal	Spot	symbols_607.txt
-KGEN	Tabdeal	Spot	symbols_607.txt
-RECALL	Tabdeal	Spot	symbols_607.txt
-WAL	Tabdeal	Spot	symbols_607.txt
-YB	Tabdeal	Spot	symbols_607.txt
-HYPER	Tabdeal	Spot	symbols_607.txt
-ENSO	Tabdeal	Spot	symbols_607.txt
-LAB	Tabdeal	Spot	symbols_607.txt
-AVL	Tabdeal	Spot	symbols_607.txt
-ARIA	Tabdeal	Spot	symbols_607.txt
-CLANKER	Tabdeal	Spot	symbols_607.txt
-KITE	Tabdeal	Spot	symbols_607.txt
-TURTLE	Tabdeal	Spot	symbols_607.txt
-B2	Tabdeal	Spot	symbols_607.txt
-TRUST	Tabdeal	Spot	symbols_607.txt
-MMT	Tabdeal	Spot	symbols_607.txt
-NUMI	Tabdeal	Spot	symbols_607.txt
-UAI	Tabdeal	Spot	symbols_607.txt
-PIEVERSE	Tabdeal	Spot	symbols_607.txt
-ELIZAOS	Tabdeal	Spot	symbols_607.txt
-BANK	Tabdeal	Spot	symbols_607.txt
-ALLO	Tabdeal	Spot	symbols_607.txt
-AIO	Tabdeal	Spot	symbols_607.txt
-AIN	Tabdeal	Spot	symbols_607.txt
-AT	Tabdeal	Spot	symbols_607.txt
-NEIRO	Tabdeal	Spot	symbols_607.txt
-NIGHT	Tabdeal	Spot	symbols_607.txt
-VSN	Tabdeal	Spot	symbols_607.txt
-CYS	Tabdeal	Spot	symbols_607.txt
-IR	Tabdeal	Spot	symbols_607.txt
-THQ	Tabdeal	Spot	symbols_607.txt
-VOOI	Tabdeal	Spot	symbols_607.txt
-FUNTOKEN	Tabdeal	Spot	symbols_607.txt
-SENT	Tabdeal	Spot	symbols_607.txt
-ACU	Tabdeal	Spot	symbols_607.txt
-SLVON	Tabdeal	Spot	symbols_607.txt
-FIGHT	Tabdeal	Spot	symbols_607.txt
-FIXEDINCOME	Tabdeal	Spot	symbols_607.txt
-ZAMA	Tabdeal	Spot	symbols_607.txt
-INX	Tabdeal	Spot	symbols_607.txt
-FRAX	Tabdeal	Spot	symbols_607.txt
-ESP	Tabdeal	Spot	symbols_607.txt
-AZTEC	Tabdeal	Spot	symbols_607.txt
-MANTRA	Tabdeal	Spot	symbols_607.txt
-KAT	Tabdeal	Spot	symbols_607.txt
-ZBT	Tabdeal	Spot	symbols_607.txt
-SIGN	Tabdeal	Spot	symbols_607.txt
-GPS	Tabdeal	Spot	symbols_607.txt
-BREV	Tabdeal	Spot	symbols_607.txt
-MGO	Tabdeal	Spot	symbols_607.txt
-MET	Tabdeal	Spot	symbols_607.txt
-WET	Tabdeal	Spot	symbols_607.txt
-TNSR	Tabdeal	Spot	symbols_607.txt
-FOGO	Tabdeal	Spot	symbols_607.txt
-OPN	Tabdeal	Spot	symbols_607.txt
-SXT	Tabdeal	Spot	symbols_607.txt
-ROBO	Tabdeal	Spot	symbols_607.txt
-SONIC	Tabdeal	Spot	symbols_607.txt
-CC	Tabdeal	Spot	symbols_607.txt
-BRENTOIL	Tabdeal	Spot	symbols_607.txt
-WTIOIL	Tabdeal	Spot	symbols_607.txt
-USDS	Tabdeal	Spot	symbols_607.txt
-NAVX	Tabdeal	Spot	symbols_607.txt
-ZKC	Tabdeal	Spot	symbols_607.txt
-HAEDAL	Tabdeal	Spot	symbols_607.txt
-BASED	Tabdeal	Spot	symbols_607.txt
-MON	Tabdeal	Spot	symbols_607.txt
-ASTEROID	Tabdeal	Spot	symbols_607.txt
-ACN	Tabdeal	Spot	symbols_607.txt
-CHIP	Tabdeal	Spot	symbols_607.txt
-BLEND	Tabdeal	Spot	symbols_607.txt
-OPG	Tabdeal	Spot	symbols_607.txt
-BILL	Tabdeal	Spot	symbols_607.txt
-GENIUS	Tabdeal	Spot	symbols_607.txt
-BABYSHARK	Tabdeal	Spot	symbols_607.txt
-PROS	Tabdeal	Spot	symbols_607.txt
-TAC	Tabdeal	Spot	symbols_607.txt
-KAIO	Tabdeal	Spot	symbols_607.txt
-MEGA	Tabdeal	Spot	symbols_607.txt
-NATGAS	Tabdeal	Spot	symbols_607.txt
-COPPER	Tabdeal	Spot	symbols_607.txt
-SILVER	Tabdeal	Spot	symbols_607.txt
-TSLA	Tabdeal	Spot	symbols_607.txt
-SP500	Tabdeal	Spot	symbols_607.txt
-NVDA	Tabdeal	Spot	symbols_607.txt
-AKITA	Tabdeal	Spot	symbols_607.txt
-SPCXX	Tabdeal	Spot	symbols_607.txt
-GRAM	Tabdeal	Spot	symbols_607.txt
-RE	Tabdeal	Spot	symbols_607.txt
-VELVET	Tabdeal	Spot	symbols_607.txt
-ARX	Tabdeal	Spot	symbols_607.txt
-CAP	Tabdeal	Spot	symbols_607.txt
-VERONA	Tabdeal	Spot	symbols_607.txt
-WENSOL	Tabdeal	Spot	symbols_607.txt
-MARSCOIN	Tabdeal	Spot	symbols_607.txt
-0G	Kifpool	Unclassified	kifpool_symbols.txt
-1000CAT	Kifpool	Unclassified	kifpool_symbols.txt
-1000CHEEMS	Kifpool	Unclassified	kifpool_symbols.txt
-1000SATS	Kifpool	Unclassified	kifpool_symbols.txt
-1INCH	Kifpool	Unclassified	kifpool_symbols.txt
-1MBABYDOGE	Kifpool	Unclassified	kifpool_symbols.txt
-2Z	Kifpool	Unclassified	kifpool_symbols.txt
-AAOIB	Kifpool	Unclassified	kifpool_symbols.txt
-AAPLB	Kifpool	Unclassified	kifpool_symbols.txt
-AAVE	Kifpool	Unclassified	kifpool_symbols.txt
-ACE	Kifpool	Unclassified	kifpool_symbols.txt
-ACH	Kifpool	Unclassified	kifpool_symbols.txt
-ACM	Kifpool	Unclassified	kifpool_symbols.txt
-ACT	Kifpool	Unclassified	kifpool_symbols.txt
-ADA	Kifpool	Unclassified	kifpool_symbols.txt
-ADBEB	Kifpool	Unclassified	kifpool_symbols.txt
-ADX	Kifpool	Unclassified	kifpool_symbols.txt
-AERO	Kifpool	Unclassified	kifpool_symbols.txt
-AEVO	Kifpool	Unclassified	kifpool_symbols.txt
-AGLD	Kifpool	Unclassified	kifpool_symbols.txt
-AGPUB	Kifpool	Unclassified	kifpool_symbols.txt
-AIGENSYN	Kifpool	Unclassified	kifpool_symbols.txt
-AI	Kifpool	Unclassified	kifpool_symbols.txt
-AIXBT	Kifpool	Unclassified	kifpool_symbols.txt
-ALABB	Kifpool	Unclassified	kifpool_symbols.txt
-ALGO	Kifpool	Unclassified	kifpool_symbols.txt
-ALICE	Kifpool	Unclassified	kifpool_symbols.txt
-ALLO	Kifpool	Unclassified	kifpool_symbols.txt
-ALPINE	Kifpool	Unclassified	kifpool_symbols.txt
-ALT	Kifpool	Unclassified	kifpool_symbols.txt
-AMATB	Kifpool	Unclassified	kifpool_symbols.txt
-AMCB	Kifpool	Unclassified	kifpool_symbols.txt
-AMDB	Kifpool	Unclassified	kifpool_symbols.txt
-AMP	Kifpool	Unclassified	kifpool_symbols.txt
-AMZNB	Kifpool	Unclassified	kifpool_symbols.txt
-ANIME	Kifpool	Unclassified	kifpool_symbols.txt
-ANKR	Kifpool	Unclassified	kifpool_symbols.txt
-ANTB	Kifpool	Unclassified	kifpool_symbols.txt
-APE	Kifpool	Unclassified	kifpool_symbols.txt
-API3	Kifpool	Unclassified	kifpool_symbols.txt
-APPB	Kifpool	Unclassified	kifpool_symbols.txt
-APT	Kifpool	Unclassified	kifpool_symbols.txt
-ARB	Kifpool	Unclassified	kifpool_symbols.txt
-ARKM	Kifpool	Unclassified	kifpool_symbols.txt
-ARK	Kifpool	Unclassified	kifpool_symbols.txt
-ARMB	Kifpool	Unclassified	kifpool_symbols.txt
-ARPA	Kifpool	Unclassified	kifpool_symbols.txt
-ARTYB	Kifpool	Unclassified	kifpool_symbols.txt
-AR	Kifpool	Unclassified	kifpool_symbols.txt
-ASMLB	Kifpool	Unclassified	kifpool_symbols.txt
-ASR	Kifpool	Unclassified	kifpool_symbols.txt
-ASTER	Kifpool	Unclassified	kifpool_symbols.txt
-ASTR	Kifpool	Unclassified	kifpool_symbols.txt
-ASTSB	Kifpool	Unclassified	kifpool_symbols.txt
-ATM	Kifpool	Unclassified	kifpool_symbols.txt
-ATOM	Kifpool	Unclassified	kifpool_symbols.txt
-AT	Kifpool	Unclassified	kifpool_symbols.txt
-AUCTION	Kifpool	Unclassified	kifpool_symbols.txt
-AUDIO	Kifpool	Unclassified	kifpool_symbols.txt
-A	Kifpool	Unclassified	kifpool_symbols.txt
-AVA	Kifpool	Unclassified	kifpool_symbols.txt
-AVAX	Kifpool	Unclassified	kifpool_symbols.txt
-AVGOB	Kifpool	Unclassified	kifpool_symbols.txt
-AVNT	Kifpool	Unclassified	kifpool_symbols.txt
-AWE	Kifpool	Unclassified	kifpool_symbols.txt
-AXL	Kifpool	Unclassified	kifpool_symbols.txt
-AXS	Kifpool	Unclassified	kifpool_symbols.txt
-AXTIB	Kifpool	Unclassified	kifpool_symbols.txt
-BABAB	Kifpool	Unclassified	kifpool_symbols.txt
-BABY	Kifpool	Unclassified	kifpool_symbols.txt
-BANANAS31	Kifpool	Unclassified	kifpool_symbols.txt
-BANANA	Kifpool	Unclassified	kifpool_symbols.txt
-BAND	Kifpool	Unclassified	kifpool_symbols.txt
-BANK	Kifpool	Unclassified	kifpool_symbols.txt
-BARD	Kifpool	Unclassified	kifpool_symbols.txt
-BAR	Kifpool	Unclassified	kifpool_symbols.txt
-BAT	Kifpool	Unclassified	kifpool_symbols.txt
-BBB	Kifpool	Unclassified	kifpool_symbols.txt
-BB	Kifpool	Unclassified	kifpool_symbols.txt
-BCH	Kifpool	Unclassified	kifpool_symbols.txt
-BEAMX	Kifpool	Unclassified	kifpool_symbols.txt
-BEB	Kifpool	Unclassified	kifpool_symbols.txt
-BEL	Kifpool	Unclassified	kifpool_symbols.txt
-BERA	Kifpool	Unclassified	kifpool_symbols.txt
-BFUSD	Kifpool	Unclassified	kifpool_symbols.txt
-BICO	Kifpool	Unclassified	kifpool_symbols.txt
-BIGTIME	Kifpool	Unclassified	kifpool_symbols.txt
-BIO	Kifpool	Unclassified	kifpool_symbols.txt
-BLUR	Kifpool	Unclassified	kifpool_symbols.txt
-BMNRB	Kifpool	Unclassified	kifpool_symbols.txt
-BMT	Kifpool	Unclassified	kifpool_symbols.txt
-BNB	Kifpool	Unclassified	kifpool_symbols.txt
-BNCB	Kifpool	Unclassified	kifpool_symbols.txt
-BNSOL	Kifpool	Unclassified	kifpool_symbols.txt
-BNT	Kifpool	Unclassified	kifpool_symbols.txt
-BOME	Kifpool	Unclassified	kifpool_symbols.txt
-BONK	Kifpool	Unclassified	kifpool_symbols.txt
-BOTB	Kifpool	Unclassified	kifpool_symbols.txt
-BREV	Kifpool	Unclassified	kifpool_symbols.txt
-BRKBB	Kifpool	Unclassified	kifpool_symbols.txt
-BROCCOLI714	Kifpool	Unclassified	kifpool_symbols.txt
-BSPB	Kifpool	Unclassified	kifpool_symbols.txt
-BTC	Kifpool	Unclassified	kifpool_symbols.txt
-BTTC	Kifpool	Unclassified	kifpool_symbols.txt
-BYDB	Kifpool	Unclassified	kifpool_symbols.txt
-C98	Kifpool	Unclassified	kifpool_symbols.txt
-CAKE	Kifpool	Unclassified	kifpool_symbols.txt
-CATI	Kifpool	Unclassified	kifpool_symbols.txt
-CBRSB	Kifpool	Unclassified	kifpool_symbols.txt
-CELO	Kifpool	Unclassified	kifpool_symbols.txt
-CELR	Kifpool	Unclassified	kifpool_symbols.txt
-CETUS	Kifpool	Unclassified	kifpool_symbols.txt
-CFG	Kifpool	Unclassified	kifpool_symbols.txt
-CFX	Kifpool	Unclassified	kifpool_symbols.txt
-CGPT	Kifpool	Unclassified	kifpool_symbols.txt
-CHIP	Kifpool	Unclassified	kifpool_symbols.txt
-CHR	Kifpool	Unclassified	kifpool_symbols.txt
-CHZ	Kifpool	Unclassified	kifpool_symbols.txt
-CITY	Kifpool	Unclassified	kifpool_symbols.txt
-CKB	Kifpool	Unclassified	kifpool_symbols.txt
-COHRB	Kifpool	Unclassified	kifpool_symbols.txt
-COINB	Kifpool	Unclassified	kifpool_symbols.txt
-COMP	Kifpool	Unclassified	kifpool_symbols.txt
-COOKIE	Kifpool	Unclassified	kifpool_symbols.txt
-COSTB	Kifpool	Unclassified	kifpool_symbols.txt
-COTI	Kifpool	Unclassified	kifpool_symbols.txt
-COW	Kifpool	Unclassified	kifpool_symbols.txt
-CRCLB	Kifpool	Unclassified	kifpool_symbols.txt
-CRDOB	Kifpool	Unclassified	kifpool_symbols.txt
-CRMB	Kifpool	Unclassified	kifpool_symbols.txt
-CRV	Kifpool	Unclassified	kifpool_symbols.txt
-CRWDB	Kifpool	Unclassified	kifpool_symbols.txt
-CRWVB	Kifpool	Unclassified	kifpool_symbols.txt
-CTK	Kifpool	Unclassified	kifpool_symbols.txt
-CTSI	Kifpool	Unclassified	kifpool_symbols.txt
-C	Kifpool	Unclassified	kifpool_symbols.txt
-CVC	Kifpool	Unclassified	kifpool_symbols.txt
-CVX	Kifpool	Unclassified	kifpool_symbols.txt
-CYBER	Kifpool	Unclassified	kifpool_symbols.txt
-CYPHB	Kifpool	Unclassified	kifpool_symbols.txt
-DASH	Kifpool	Unclassified	kifpool_symbols.txt
-DCR	Kifpool	Unclassified	kifpool_symbols.txt
-DELLB	Kifpool	Unclassified	kifpool_symbols.txt
-DEXE	Kifpool	Unclassified	kifpool_symbols.txt
-DGB	Kifpool	Unclassified	kifpool_symbols.txt
-DIA	Kifpool	Unclassified	kifpool_symbols.txt
-DJTB	Kifpool	Unclassified	kifpool_symbols.txt
-DODO	Kifpool	Unclassified	kifpool_symbols.txt
-DOGE	Kifpool	Unclassified	kifpool_symbols.txt
-DOGS	Kifpool	Unclassified	kifpool_symbols.txt
-DOLO	Kifpool	Unclassified	kifpool_symbols.txt
-DOT	Kifpool	Unclassified	kifpool_symbols.txt
-DRAMB	Kifpool	Unclassified	kifpool_symbols.txt
-DUSK	Kifpool	Unclassified	kifpool_symbols.txt
-DYDX	Kifpool	Unclassified	kifpool_symbols.txt
-DYM	Kifpool	Unclassified	kifpool_symbols.txt
-EDEN	Kifpool	Unclassified	kifpool_symbols.txt
-EDU	Kifpool	Unclassified	kifpool_symbols.txt
-EGLD	Kifpool	Unclassified	kifpool_symbols.txt
-EIGEN	Kifpool	Unclassified	kifpool_symbols.txt
-ENA	Kifpool	Unclassified	kifpool_symbols.txt
-ENJ	Kifpool	Unclassified	kifpool_symbols.txt
-ENSO	Kifpool	Unclassified	kifpool_symbols.txt
-ENS	Kifpool	Unclassified	kifpool_symbols.txt
-ERA	Kifpool	Unclassified	kifpool_symbols.txt
-ESP	Kifpool	Unclassified	kifpool_symbols.txt
-ETC	Kifpool	Unclassified	kifpool_symbols.txt
-ETHFI	Kifpool	Unclassified	kifpool_symbols.txt
-ETH	Kifpool	Unclassified	kifpool_symbols.txt
-EUL	Kifpool	Unclassified	kifpool_symbols.txt
-EURI	Kifpool	Unclassified	kifpool_symbols.txt
-EUR	Kifpool	Unclassified	kifpool_symbols.txt
-EWJB	Kifpool	Unclassified	kifpool_symbols.txt
-EWTB	Kifpool	Unclassified	kifpool_symbols.txt
-EWYB	Kifpool	Unclassified	kifpool_symbols.txt
-EWZB	Kifpool	Unclassified	kifpool_symbols.txt
-EWZSB	Kifpool	Unclassified	kifpool_symbols.txt
-FDUSD	Kifpool	Unclassified	kifpool_symbols.txt
-FET	Kifpool	Unclassified	kifpool_symbols.txt
-FF	Kifpool	Unclassified	kifpool_symbols.txt
-FIDA	Kifpool	Unclassified	kifpool_symbols.txt
-FIL	Kifpool	Unclassified	kifpool_symbols.txt
-FLNCB	Kifpool	Unclassified	kifpool_symbols.txt
-FLOKI	Kifpool	Unclassified	kifpool_symbols.txt
-FLOW	Kifpool	Unclassified	kifpool_symbols.txt
-FLUX	Kifpool	Unclassified	kifpool_symbols.txt
-FOGO	Kifpool	Unclassified	kifpool_symbols.txt
-FORM	Kifpool	Unclassified	kifpool_symbols.txt
-FRAX	Kifpool	Unclassified	kifpool_symbols.txt
-FRHCB	Kifpool	Unclassified	kifpool_symbols.txt
-FTT	Kifpool	Unclassified	kifpool_symbols.txt
-F	Kifpool	Unclassified	kifpool_symbols.txt
-FWDIB	Kifpool	Unclassified	kifpool_symbols.txt
-GALA	Kifpool	Unclassified	kifpool_symbols.txt
-GAS	Kifpool	Unclassified	kifpool_symbols.txt
-GENIUS	Kifpool	Unclassified	kifpool_symbols.txt
-GEVB	Kifpool	Unclassified	kifpool_symbols.txt
-GIGADEVB	Kifpool	Unclassified	kifpool_symbols.txt
-GIGGLE	Kifpool	Unclassified	kifpool_symbols.txt
-GLMR	Kifpool	Unclassified	kifpool_symbols.txt
-GLM	Kifpool	Unclassified	kifpool_symbols.txt
-GLWB	Kifpool	Unclassified	kifpool_symbols.txt
-GMEB	Kifpool	Unclassified	kifpool_symbols.txt
-GMT	Kifpool	Unclassified	kifpool_symbols.txt
-GMX	Kifpool	Unclassified	kifpool_symbols.txt
-GNO	Kifpool	Unclassified	kifpool_symbols.txt
-GNS	Kifpool	Unclassified	kifpool_symbols.txt
-GOOGLB	Kifpool	Unclassified	kifpool_symbols.txt
-GPROB	Kifpool	Unclassified	kifpool_symbols.txt
-GPS	Kifpool	Unclassified	kifpool_symbols.txt
-GRAM	Kifpool	Unclassified	kifpool_symbols.txt
-GRT	Kifpool	Unclassified	kifpool_symbols.txt
-GSB	Kifpool	Unclassified	kifpool_symbols.txt
-GTC	Kifpool	Unclassified	kifpool_symbols.txt
-GUN	Kifpool	Unclassified	kifpool_symbols.txt
-G	Kifpool	Unclassified	kifpool_symbols.txt
-HAEDAL	Kifpool	Unclassified	kifpool_symbols.txt
-HBAR	Kifpool	Unclassified	kifpool_symbols.txt
-HEI	Kifpool	Unclassified	kifpool_symbols.txt
-HEMI	Kifpool	Unclassified	kifpool_symbols.txt
-HIMSB	Kifpool	Unclassified	kifpool_symbols.txt
-HIVE	Kifpool	Unclassified	kifpool_symbols.txt
-HMSTR	Kifpool	Unclassified	kifpool_symbols.txt
-HOLO	Kifpool	Unclassified	kifpool_symbols.txt
-HOME	Kifpool	Unclassified	kifpool_symbols.txt
-HOODB	Kifpool	Unclassified	kifpool_symbols.txt
-HOT	Kifpool	Unclassified	kifpool_symbols.txt
-HPEB	Kifpool	Unclassified	kifpool_symbols.txt
-HUMA	Kifpool	Unclassified	kifpool_symbols.txt
-HYPER	Kifpool	Unclassified	kifpool_symbols.txt
-HYPE	Kifpool	Unclassified	kifpool_symbols.txt
-IBITB	Kifpool	Unclassified	kifpool_symbols.txt
-IBMB	Kifpool	Unclassified	kifpool_symbols.txt
-ICP	Kifpool	Unclassified	kifpool_symbols.txt
-ID	Kifpool	Unclassified	kifpool_symbols.txt
-IGVB	Kifpool	Unclassified	kifpool_symbols.txt
-ILV	Kifpool	Unclassified	kifpool_symbols.txt
-IMX	Kifpool	Unclassified	kifpool_symbols.txt
-INIT	Kifpool	Unclassified	kifpool_symbols.txt
-INJ	Kifpool	Unclassified	kifpool_symbols.txt
-INTCB	Kifpool	Unclassified	kifpool_symbols.txt
-INTWB	Kifpool	Unclassified	kifpool_symbols.txt
-IOST	Kifpool	Unclassified	kifpool_symbols.txt
-IOTA	Kifpool	Unclassified	kifpool_symbols.txt
-IOTX	Kifpool	Unclassified	kifpool_symbols.txt
-IO	Kifpool	Unclassified	kifpool_symbols.txt
-IQ	Kifpool	Unclassified	kifpool_symbols.txt
-IRENB	Kifpool	Unclassified	kifpool_symbols.txt
-IWMB	Kifpool	Unclassified	kifpool_symbols.txt
-JASMY	Kifpool	Unclassified	kifpool_symbols.txt
-JOE	Kifpool	Unclassified	kifpool_symbols.txt
-JPMB	Kifpool	Unclassified	kifpool_symbols.txt
-JST	Kifpool	Unclassified	kifpool_symbols.txt
-JTO	Kifpool	Unclassified	kifpool_symbols.txt
-JUP	Kifpool	Unclassified	kifpool_symbols.txt
-JUV	Kifpool	Unclassified	kifpool_symbols.txt
-KAIA	Kifpool	Unclassified	kifpool_symbols.txt
-KAITO	Kifpool	Unclassified	kifpool_symbols.txt
-KAT	Kifpool	Unclassified	kifpool_symbols.txt
-KAVA	Kifpool	Unclassified	kifpool_symbols.txt
-KERNEL	Kifpool	Unclassified	kifpool_symbols.txt
-KGST	Kifpool	Unclassified	kifpool_symbols.txt
-KITE	Kifpool	Unclassified	kifpool_symbols.txt
-KMNO	Kifpool	Unclassified	kifpool_symbols.txt
-KNC	Kifpool	Unclassified	kifpool_symbols.txt
-KORUB	Kifpool	Unclassified	kifpool_symbols.txt
-KSM	Kifpool	Unclassified	kifpool_symbols.txt
-KSTRB	Kifpool	Unclassified	kifpool_symbols.txt
-LA	Kifpool	Unclassified	kifpool_symbols.txt
-LAYER	Kifpool	Unclassified	kifpool_symbols.txt
-LAZIO	Kifpool	Unclassified	kifpool_symbols.txt
-LDO	Kifpool	Unclassified	kifpool_symbols.txt
-LINEA	Kifpool	Unclassified	kifpool_symbols.txt
-LINK	Kifpool	Unclassified	kifpool_symbols.txt
-LISTA	Kifpool	Unclassified	kifpool_symbols.txt
-LITEB	Kifpool	Unclassified	kifpool_symbols.txt
-LLYB	Kifpool	Unclassified	kifpool_symbols.txt
-LPT	Kifpool	Unclassified	kifpool_symbols.txt
-LQTY	Kifpool	Unclassified	kifpool_symbols.txt
-LSK	Kifpool	Unclassified	kifpool_symbols.txt
-LTC	Kifpool	Unclassified	kifpool_symbols.txt
-LUMIA	Kifpool	Unclassified	kifpool_symbols.txt
-LUNA	Kifpool	Unclassified	kifpool_symbols.txt
-LUNC	Kifpool	Unclassified	kifpool_symbols.txt
-MAGIC	Kifpool	Unclassified	kifpool_symbols.txt
-MANA	Kifpool	Unclassified	kifpool_symbols.txt
-MANTA	Kifpool	Unclassified	kifpool_symbols.txt
-MANTRA	Kifpool	Unclassified	kifpool_symbols.txt
-MARSCOIN	Kifpool	Unclassified	kifpool_symbols.txt
-MASK	Kifpool	Unclassified	kifpool_symbols.txt
-MAV	Kifpool	Unclassified	kifpool_symbols.txt
-MBL	Kifpool	Unclassified	kifpool_symbols.txt
-MDBB	Kifpool	Unclassified	kifpool_symbols.txt
-MEGA	Kifpool	Unclassified	kifpool_symbols.txt
-MELIB	Kifpool	Unclassified	kifpool_symbols.txt
-MEME	Kifpool	Unclassified	kifpool_symbols.txt
-METAB	Kifpool	Unclassified	kifpool_symbols.txt
-METIS	Kifpool	Unclassified	kifpool_symbols.txt
-MET	Kifpool	Unclassified	kifpool_symbols.txt
-ME	Kifpool	Unclassified	kifpool_symbols.txt
-MINA	Kifpool	Unclassified	kifpool_symbols.txt
-MINIMAXB	Kifpool	Unclassified	kifpool_symbols.txt
-MIRA	Kifpool	Unclassified	kifpool_symbols.txt
-MITO	Kifpool	Unclassified	kifpool_symbols.txt
-MMT	Kifpool	Unclassified	kifpool_symbols.txt
-MON	Kifpool	Unclassified	kifpool_symbols.txt
-MORPHO	Kifpool	Unclassified	kifpool_symbols.txt
-MOVE	Kifpool	Unclassified	kifpool_symbols.txt
-MOVR	Kifpool	Unclassified	kifpool_symbols.txt
-MRNAB	Kifpool	Unclassified	kifpool_symbols.txt
-MRVLB	Kifpool	Unclassified	kifpool_symbols.txt
-MSFTB	Kifpool	Unclassified	kifpool_symbols.txt
-MSTRB	Kifpool	Unclassified	kifpool_symbols.txt
-MTL	Kifpool	Unclassified	kifpool_symbols.txt
-MUBARAK	Kifpool	Unclassified	kifpool_symbols.txt
-MUB	Kifpool	Unclassified	kifpool_symbols.txt
-MUUB	Kifpool	Unclassified	kifpool_symbols.txt
-MVLLB	Kifpool	Unclassified	kifpool_symbols.txt
-NBISB	Kifpool	Unclassified	kifpool_symbols.txt
-NEAR	Kifpool	Unclassified	kifpool_symbols.txt
-NEIRO	Kifpool	Unclassified	kifpool_symbols.txt
-NEO	Kifpool	Unclassified	kifpool_symbols.txt
-NEWT	Kifpool	Unclassified	kifpool_symbols.txt
-NEXO	Kifpool	Unclassified	kifpool_symbols.txt
-NFLXB	Kifpool	Unclassified	kifpool_symbols.txt
-NIGHT	Kifpool	Unclassified	kifpool_symbols.txt
-NIL	Kifpool	Unclassified	kifpool_symbols.txt
-NMR	Kifpool	Unclassified	kifpool_symbols.txt
-NOKB	Kifpool	Unclassified	kifpool_symbols.txt
-NOM	Kifpool	Unclassified	kifpool_symbols.txt
-NOT	Kifpool	Unclassified	kifpool_symbols.txt
-NUB	Kifpool	Unclassified	kifpool_symbols.txt
-NVDAB	Kifpool	Unclassified	kifpool_symbols.txt
-NXPC	Kifpool	Unclassified	kifpool_symbols.txt
-OGN	Kifpool	Unclassified	kifpool_symbols.txt
-OG	Kifpool	Unclassified	kifpool_symbols.txt
-ONDO	Kifpool	Unclassified	kifpool_symbols.txt
-ONE	Kifpool	Unclassified	kifpool_symbols.txt
-ONG	Kifpool	Unclassified	kifpool_symbols.txt
-ONT	Kifpool	Unclassified	kifpool_symbols.txt
-OPEN	Kifpool	Unclassified	kifpool_symbols.txt
-OPG	Kifpool	Unclassified	kifpool_symbols.txt
-OPN	Kifpool	Unclassified	kifpool_symbols.txt
-OP	Kifpool	Unclassified	kifpool_symbols.txt
-ORCA	Kifpool	Unclassified	kifpool_symbols.txt
-ORCLB	Kifpool	Unclassified	kifpool_symbols.txt
-ORDI	Kifpool	Unclassified	kifpool_symbols.txt
-OSMO	Kifpool	Unclassified	kifpool_symbols.txt
-PARTI	Kifpool	Unclassified	kifpool_symbols.txt
-PAXG	Kifpool	Unclassified	kifpool_symbols.txt
-PDDB	Kifpool	Unclassified	kifpool_symbols.txt
-PENDLE	Kifpool	Unclassified	kifpool_symbols.txt
-PENGB	Kifpool	Unclassified	kifpool_symbols.txt
-PENGU	Kifpool	Unclassified	kifpool_symbols.txt
-PEOPLE	Kifpool	Unclassified	kifpool_symbols.txt
-PEPE	Kifpool	Unclassified	kifpool_symbols.txt
-PHA	Kifpool	Unclassified	kifpool_symbols.txt
-PIXEL	Kifpool	Unclassified	kifpool_symbols.txt
-PLTRB	Kifpool	Unclassified	kifpool_symbols.txt
-PLUME	Kifpool	Unclassified	kifpool_symbols.txt
-POL	Kifpool	Unclassified	kifpool_symbols.txt
-POLYX	Kifpool	Unclassified	kifpool_symbols.txt
-POPMARTB	Kifpool	Unclassified	kifpool_symbols.txt
-PORTAL	Kifpool	Unclassified	kifpool_symbols.txt
-PORTO	Kifpool	Unclassified	kifpool_symbols.txt
-POWR	Kifpool	Unclassified	kifpool_symbols.txt
-PREDICT	Kifpool	Unclassified	kifpool_symbols.txt
-PROM	Kifpool	Unclassified	kifpool_symbols.txt
-PROVE	Kifpool	Unclassified	kifpool_symbols.txt
-PSG	Kifpool	Unclassified	kifpool_symbols.txt
-PUMP	Kifpool	Unclassified	kifpool_symbols.txt
-PUNDIX	Kifpool	Unclassified	kifpool_symbols.txt
-PYPLB	Kifpool	Unclassified	kifpool_symbols.txt
-PYTH	Kifpool	Unclassified	kifpool_symbols.txt
-QCOMB	Kifpool	Unclassified	kifpool_symbols.txt
-QI	Kifpool	Unclassified	kifpool_symbols.txt
-QKC	Kifpool	Unclassified	kifpool_symbols.txt
-QNTB	Kifpool	Unclassified	kifpool_symbols.txt
-QNT	Kifpool	Unclassified	kifpool_symbols.txt
-QQQB	Kifpool	Unclassified	kifpool_symbols.txt
-QTUM	Kifpool	Unclassified	kifpool_symbols.txt
-RAD	Kifpool	Unclassified	kifpool_symbols.txt
-RARE	Kifpool	Unclassified	kifpool_symbols.txt
-RAY	Kifpool	Unclassified	kifpool_symbols.txt
-RDDTB	Kifpool	Unclassified	kifpool_symbols.txt
-RED	Kifpool	Unclassified	kifpool_symbols.txt
-RENDER	Kifpool	Unclassified	kifpool_symbols.txt
-REQ	Kifpool	Unclassified	kifpool_symbols.txt
-RESOLV	Kifpool	Unclassified	kifpool_symbols.txt
-RE	Kifpool	Unclassified	kifpool_symbols.txt
-REZ	Kifpool	Unclassified	kifpool_symbols.txt
-RIF	Kifpool	Unclassified	kifpool_symbols.txt
-RKLBB	Kifpool	Unclassified	kifpool_symbols.txt
-RLC	Kifpool	Unclassified	kifpool_symbols.txt
-RLUSD	Kifpool	Unclassified	kifpool_symbols.txt
-ROBO	Kifpool	Unclassified	kifpool_symbols.txt
-RONIN	Kifpool	Unclassified	kifpool_symbols.txt
-ROSE	Kifpool	Unclassified	kifpool_symbols.txt
-RPL	Kifpool	Unclassified	kifpool_symbols.txt
-RSR	Kifpool	Unclassified	kifpool_symbols.txt
-RUNE	Kifpool	Unclassified	kifpool_symbols.txt
-RVN	Kifpool	Unclassified	kifpool_symbols.txt
-RWUSD	Kifpool	Unclassified	kifpool_symbols.txt
-SAGA	Kifpool	Unclassified	kifpool_symbols.txt
-SAHARA	Kifpool	Unclassified	kifpool_symbols.txt
-SAND	Kifpool	Unclassified	kifpool_symbols.txt
-SANTOS	Kifpool	Unclassified	kifpool_symbols.txt
-SAPIEN	Kifpool	Unclassified	kifpool_symbols.txt
-SCR	Kifpool	Unclassified	kifpool_symbols.txt
-SC	Kifpool	Unclassified	kifpool_symbols.txt
-SECZB	Kifpool	Unclassified	kifpool_symbols.txt
-SEI	Kifpool	Unclassified	kifpool_symbols.txt
-SENT	Kifpool	Unclassified	kifpool_symbols.txt
-SFP	Kifpool	Unclassified	kifpool_symbols.txt
-SHAZB	Kifpool	Unclassified	kifpool_symbols.txt
-SHELL	Kifpool	Unclassified	kifpool_symbols.txt
-SHIB	Kifpool	Unclassified	kifpool_symbols.txt
-SIGN	Kifpool	Unclassified	kifpool_symbols.txt
-SKDDB	Kifpool	Unclassified	kifpool_symbols.txt
-SKHYB	Kifpool	Unclassified	kifpool_symbols.txt
-SKL	Kifpool	Unclassified	kifpool_symbols.txt
-SKUUB	Kifpool	Unclassified	kifpool_symbols.txt
-SKY	Kifpool	Unclassified	kifpool_symbols.txt
-SLP	Kifpool	Unclassified	kifpool_symbols.txt
-SMCIB	Kifpool	Unclassified	kifpool_symbols.txt
-SMHB	Kifpool	Unclassified	kifpool_symbols.txt
-SNDKB	Kifpool	Unclassified	kifpool_symbols.txt
-SNX	Kifpool	Unclassified	kifpool_symbols.txt
-SNXXB	Kifpool	Unclassified	kifpool_symbols.txt
-SOL	Kifpool	Unclassified	kifpool_symbols.txt
-SOLV	Kifpool	Unclassified	kifpool_symbols.txt
-SOMI	Kifpool	Unclassified	kifpool_symbols.txt
-SOPH	Kifpool	Unclassified	kifpool_symbols.txt
-SOXLB	Kifpool	Unclassified	kifpool_symbols.txt
-SOXSB	Kifpool	Unclassified	kifpool_symbols.txt
-SOXXB	Kifpool	Unclassified	kifpool_symbols.txt
-SPCXB	Kifpool	Unclassified	kifpool_symbols.txt
-SPELL	Kifpool	Unclassified	kifpool_symbols.txt
-SPK	Kifpool	Unclassified	kifpool_symbols.txt
-SPYB	Kifpool	Unclassified	kifpool_symbols.txt
-SQQQB	Kifpool	Unclassified	kifpool_symbols.txt
-SSV	Kifpool	Unclassified	kifpool_symbols.txt
-STEEM	Kifpool	Unclassified	kifpool_symbols.txt
-STO	Kifpool	Unclassified	kifpool_symbols.txt
-STRAX	Kifpool	Unclassified	kifpool_symbols.txt
-STRK	Kifpool	Unclassified	kifpool_symbols.txt
-STXB	Kifpool	Unclassified	kifpool_symbols.txt
-STX	Kifpool	Unclassified	kifpool_symbols.txt
-SUI	Kifpool	Unclassified	kifpool_symbols.txt
-SUN	Kifpool	Unclassified	kifpool_symbols.txt
-SUPER	Kifpool	Unclassified	kifpool_symbols.txt
-S	Kifpool	Unclassified	kifpool_symbols.txt
-SUSHI	Kifpool	Unclassified	kifpool_symbols.txt
-SXT	Kifpool	Unclassified	kifpool_symbols.txt
-SYN	Kifpool	Unclassified	kifpool_symbols.txt
-SYRUP	Kifpool	Unclassified	kifpool_symbols.txt
-TAO	Kifpool	Unclassified	kifpool_symbols.txt
-TENCENTB	Kifpool	Unclassified	kifpool_symbols.txt
-TFUEL	Kifpool	Unclassified	kifpool_symbols.txt
-THETA	Kifpool	Unclassified	kifpool_symbols.txt
-THE	Kifpool	Unclassified	kifpool_symbols.txt
-TIA	Kifpool	Unclassified	kifpool_symbols.txt
-TKO	Kifpool	Unclassified	kifpool_symbols.txt
-TLM	Kifpool	Unclassified	kifpool_symbols.txt
-TMFB	Kifpool	Unclassified	kifpool_symbols.txt
-TNSR	Kifpool	Unclassified	kifpool_symbols.txt
-TOWNS	Kifpool	Unclassified	kifpool_symbols.txt
-TQQQB	Kifpool	Unclassified	kifpool_symbols.txt
-TRB	Kifpool	Unclassified	kifpool_symbols.txt
-TREE	Kifpool	Unclassified	kifpool_symbols.txt
-TRUMP	Kifpool	Unclassified	kifpool_symbols.txt
-TRX	Kifpool	Unclassified	kifpool_symbols.txt
-TSLAB	Kifpool	Unclassified	kifpool_symbols.txt
-TSMB	Kifpool	Unclassified	kifpool_symbols.txt
-TST	Kifpool	Unclassified	kifpool_symbols.txt
-TTWOB	Kifpool	Unclassified	kifpool_symbols.txt
-TURBO	Kifpool	Unclassified	kifpool_symbols.txt
-TURTLE	Kifpool	Unclassified	kifpool_symbols.txt
-T	Kifpool	Unclassified	kifpool_symbols.txt
-TUSD	Kifpool	Unclassified	kifpool_symbols.txt
-TUT	Kifpool	Unclassified	kifpool_symbols.txt
-TWT	Kifpool	Unclassified	kifpool_symbols.txt
-UMA	Kifpool	Unclassified	kifpool_symbols.txt
-UNI	Kifpool	Unclassified	kifpool_symbols.txt
-USARB	Kifpool	Unclassified	kifpool_symbols.txt
-USD1	Kifpool	Unclassified	kifpool_symbols.txt
-USDC	Kifpool	Unclassified	kifpool_symbols.txt
-USDEB	Kifpool	Unclassified	kifpool_symbols.txt
-USDE	Kifpool	Unclassified	kifpool_symbols.txt
-USDS	Kifpool	Unclassified	kifpool_symbols.txt
-USTC	Kifpool	Unclassified	kifpool_symbols.txt
-USUAL	Kifpool	Unclassified	kifpool_symbols.txt
-U	Kifpool	Unclassified	kifpool_symbols.txt
-UVXYB	Kifpool	Unclassified	kifpool_symbols.txt
-VANA	Kifpool	Unclassified	kifpool_symbols.txt
-VET	Kifpool	Unclassified	kifpool_symbols.txt
-VIRTUAL	Kifpool	Unclassified	kifpool_symbols.txt
-VSTB	Kifpool	Unclassified	kifpool_symbols.txt
-VTHO	Kifpool	Unclassified	kifpool_symbols.txt
-WAL	Kifpool	Unclassified	kifpool_symbols.txt
-WAXP	Kifpool	Unclassified	kifpool_symbols.txt
-WBETH	Kifpool	Unclassified	kifpool_symbols.txt
-WBTC	Kifpool	Unclassified	kifpool_symbols.txt
-WCT	Kifpool	Unclassified	kifpool_symbols.txt
-WDCB	Kifpool	Unclassified	kifpool_symbols.txt
-WENB	Kifpool	Unclassified	kifpool_symbols.txt
-WIF	Kifpool	Unclassified	kifpool_symbols.txt
-WIN	Kifpool	Unclassified	kifpool_symbols.txt
-WLD	Kifpool	Unclassified	kifpool_symbols.txt
-WLFI	Kifpool	Unclassified	kifpool_symbols.txt
-WOO	Kifpool	Unclassified	kifpool_symbols.txt
-W	Kifpool	Unclassified	kifpool_symbols.txt
-XAI	Kifpool	Unclassified	kifpool_symbols.txt
-XAUT	Kifpool	Unclassified	kifpool_symbols.txt
-XEC	Kifpool	Unclassified	kifpool_symbols.txt
-XIAOMIB	Kifpool	Unclassified	kifpool_symbols.txt
-XLM	Kifpool	Unclassified	kifpool_symbols.txt
-XNO	Kifpool	Unclassified	kifpool_symbols.txt
-XPL	Kifpool	Unclassified	kifpool_symbols.txt
-XRP	Kifpool	Unclassified	kifpool_symbols.txt
-XTZ	Kifpool	Unclassified	kifpool_symbols.txt
-XUSD	Kifpool	Unclassified	kifpool_symbols.txt
-XVG	Kifpool	Unclassified	kifpool_symbols.txt
-XVS	Kifpool	Unclassified	kifpool_symbols.txt
-YB	Kifpool	Unclassified	kifpool_symbols.txt
-YFI	Kifpool	Unclassified	kifpool_symbols.txt
-YGG	Kifpool	Unclassified	kifpool_symbols.txt
-ZAMA	Kifpool	Unclassified	kifpool_symbols.txt
-ZBT	Kifpool	Unclassified	kifpool_symbols.txt
-ZEC	Kifpool	Unclassified	kifpool_symbols.txt
-ZEN	Kifpool	Unclassified	kifpool_symbols.txt
-ZHIPUB	Kifpool	Unclassified	kifpool_symbols.txt
-ZHONGJIB	Kifpool	Unclassified	kifpool_symbols.txt
-ZIL	Kifpool	Unclassified	kifpool_symbols.txt
-ZKC	Kifpool	Unclassified	kifpool_symbols.txt
-ZKP	Kifpool	Unclassified	kifpool_symbols.txt
-ZK	Kifpool	Unclassified	kifpool_symbols.txt
-ZMB	Kifpool	Unclassified	kifpool_symbols.txt
-ZRO	Kifpool	Unclassified	kifpool_symbols.txt
-ZRX	Kifpool	Unclassified	kifpool_symbols.txt
-币安人生	Kifpool	Unclassified	kifpool_symbols.txt
-牛来	Kifpool	Unclassified	kifpool_symbols.txt
-AAVE	Tabdeal	Leveraged	tabdil_leverag100.txt
-ACE	Tabdeal	Leveraged	tabdil_leverag100.txt
-ADA	Tabdeal	Leveraged	tabdil_leverag100.txt
-AERO	Tabdeal	Leveraged	tabdil_leverag100.txt
-AEVO	Tabdeal	Leveraged	tabdil_leverag100.txt
-AIN	Tabdeal	Leveraged	tabdil_leverag100.txt
-AIO	Tabdeal	Leveraged	tabdil_leverag100.txt
-ALGO	Tabdeal	Leveraged	tabdil_leverag100.txt
-ALLO	Tabdeal	Leveraged	tabdil_leverag100.txt
-APT	Tabdeal	Leveraged	tabdil_leverag100.txt
-ARB	Tabdeal	Leveraged	tabdil_leverag100.txt
-ARIA	Tabdeal	Leveraged	tabdil_leverag100.txt
-ASTER	Tabdeal	Leveraged	tabdil_leverag100.txt
-ATOM	Tabdeal	Leveraged	tabdil_leverag100.txt
-AVAX	Tabdeal	Leveraged	tabdil_leverag100.txt
-AVNT	Tabdeal	Leveraged	tabdil_leverag100.txt
-BCH	Tabdeal	Leveraged	tabdil_leverag100.txt
-BMT	Tabdeal	Leveraged	tabdil_leverag100.txt
-BNB	Tabdeal	Leveraged	tabdil_leverag100.txt
-BOME	Tabdeal	Leveraged	tabdil_leverag100.txt
-BONK	Tabdeal	Leveraged	tabdil_leverag100.txt
-BTC	Tabdeal	Leveraged	tabdil_leverag100.txt
-CAKE	Tabdeal	Leveraged	tabdil_leverag100.txt
-CC	Tabdeal	Leveraged	tabdil_leverag100.txt
-CHIP	Tabdeal	Leveraged	tabdil_leverag100.txt
-CLANKER	Tabdeal	Leveraged	tabdil_leverag100.txt
-CRV	Tabdeal	Leveraged	tabdil_leverag100.txt
-DASH	Tabdeal	Leveraged	tabdil_leverag100.txt
-DOGE	Tabdeal	Leveraged	tabdil_leverag100.txt
-DOT	Tabdeal	Leveraged	tabdil_leverag100.txt
-DRIFT	Tabdeal	Leveraged	tabdil_leverag100.txt
-DYDX	Tabdeal	Leveraged	tabdil_leverag100.txt
-EIGEN	Tabdeal	Leveraged	tabdil_leverag100.txt
-ENA	Tabdeal	Leveraged	tabdil_leverag100.txt
-ETC	Tabdeal	Leveraged	tabdil_leverag100.txt
-ETH	Tabdeal	Leveraged	tabdil_leverag100.txt
-ETHFI	Tabdeal	Leveraged	tabdil_leverag100.txt
-FARTCOIN	Tabdeal	Leveraged	tabdil_leverag100.txt
-FET	Tabdeal	Leveraged	tabdil_leverag100.txt
-FIL	Tabdeal	Leveraged	tabdil_leverag100.txt
-FLOKI	Tabdeal	Leveraged	tabdil_leverag100.txt
-GALA	Tabdeal	Leveraged	tabdil_leverag100.txt
-GIGGLE	Tabdeal	Leveraged	tabdil_leverag100.txt
-GMX	Tabdeal	Leveraged	tabdil_leverag100.txt
-GRAM	Tabdeal	Leveraged	tabdil_leverag100.txt
-GRASS	Tabdeal	Leveraged	tabdil_leverag100.txt
-GRT	Tabdeal	Leveraged	tabdil_leverag100.txt
-HBAR	Tabdeal	Leveraged	tabdil_leverag100.txt
-HEMI	Tabdeal	Leveraged	tabdil_leverag100.txt
-HMSTR	Tabdeal	Leveraged	tabdil_leverag100.txt
-HOME	Tabdeal	Leveraged	tabdil_leverag100.txt
-HYPE	Tabdeal	Leveraged	tabdil_leverag100.txt
-ICP	Tabdeal	Leveraged	tabdil_leverag100.txt
-IMX	Tabdeal	Leveraged	tabdil_leverag100.txt
-INJ	Tabdeal	Leveraged	tabdil_leverag100.txt
-JASMY	Tabdeal	Leveraged	tabdil_leverag100.txt
-JTO	Tabdeal	Leveraged	tabdil_leverag100.txt
-JUP	Tabdeal	Leveraged	tabdil_leverag100.txt
-KAITO	Tabdeal	Leveraged	tabdil_leverag100.txt
-KAS	Tabdeal	Leveraged	tabdil_leverag100.txt
-LAB	Tabdeal	Leveraged	tabdil_leverag100.txt
-LDO	Tabdeal	Leveraged	tabdil_leverag100.txt
-LINK	Tabdeal	Leveraged	tabdil_leverag100.txt
-LTC	Tabdeal	Leveraged	tabdil_leverag100.txt
-LUNC	Tabdeal	Leveraged	tabdil_leverag100.txt
-MEGA	Tabdeal	Leveraged	tabdil_leverag100.txt
-MERL	Tabdeal	Leveraged	tabdil_leverag100.txt
-MET	Tabdeal	Leveraged	tabdil_leverag100.txt
-MORPHO	Tabdeal	Leveraged	tabdil_leverag100.txt
-NEAR	Tabdeal	Leveraged	tabdil_leverag100.txt
-NOT	Tabdeal	Leveraged	tabdil_leverag100.txt
-ONDO	Tabdeal	Leveraged	tabdil_leverag100.txt
-OP	Tabdeal	Leveraged	tabdil_leverag100.txt
-ORDER	Tabdeal	Leveraged	tabdil_leverag100.txt
-ORDI	Tabdeal	Leveraged	tabdil_leverag100.txt
-PAXG	Tabdeal	Leveraged	tabdil_leverag100.txt
-PENDLE	Tabdeal	Leveraged	tabdil_leverag100.txt
-PENGU	Tabdeal	Leveraged	tabdil_leverag100.txt
-PEPE	Tabdeal	Leveraged	tabdil_leverag100.txt
-POL	Tabdeal	Leveraged	tabdil_leverag100.txt
-PROM	Tabdeal	Leveraged	tabdil_leverag100.txt
-PUMP	Tabdeal	Leveraged	tabdil_leverag100.txt
-PYTH	Tabdeal	Leveraged	tabdil_leverag100.txt
-Q	Tabdeal	Leveraged	tabdil_leverag100.txt
-QNT	Tabdeal	Leveraged	tabdil_leverag100.txt
-RENDER	Tabdeal	Leveraged	tabdil_leverag100.txt
-RSR	Tabdeal	Leveraged	tabdil_leverag100.txt
-RUNE	Tabdeal	Leveraged	tabdil_leverag100.txt
-S	Tabdeal	Leveraged	tabdil_leverag100.txt
-SAND	Tabdeal	Leveraged	tabdil_leverag100.txt
-SEI	Tabdeal	Leveraged	tabdil_leverag100.txt
-SHIB	Tabdeal	Leveraged	tabdil_leverag100.txt
-SOL	Tabdeal	Leveraged	tabdil_leverag100.txt
-STRK	Tabdeal	Leveraged	tabdil_leverag100.txt
-STX	Tabdeal	Leveraged	tabdil_leverag100.txt
-SUI	Tabdeal	Leveraged	tabdil_leverag100.txt
-TAO	Tabdeal	Leveraged	tabdil_leverag100.txt
-TIA	Tabdeal	Leveraged	tabdil_leverag100.txt
-TRX	Tabdeal	Leveraged	tabdil_leverag100.txt
-TUT	Tabdeal	Leveraged	tabdil_leverag100.txt
-UAI	Tabdeal	Leveraged	tabdil_leverag100.txt
-UNI	Tabdeal	Leveraged	tabdil_leverag100.txt
-USELESS	Tabdeal	Leveraged	tabdil_leverag100.txt
-VIRTUAL	Tabdeal	Leveraged	tabdil_leverag100.txt
-WIF	Tabdeal	Leveraged	tabdil_leverag100.txt
-WLD	Tabdeal	Leveraged	tabdil_leverag100.txt
-WLFI	Tabdeal	Leveraged	tabdil_leverag100.txt
-XAUT	Tabdeal	Leveraged	tabdil_leverag100.txt
-XLM	Tabdeal	Leveraged	tabdil_leverag100.txt
-XPL	Tabdeal	Leveraged	tabdil_leverag100.txt
-XRP	Tabdeal	Leveraged	tabdil_leverag100.txt
-ZEC	Tabdeal	Leveraged	tabdil_leverag100.txt
-ZRO	Tabdeal	Leveraged	tabdil_leverag100.txt
+symbol	exchange
+AAVE	tabdil
+ACE	tabdil
+ADA	tabdil
+AERO	tabdil
+AEVO	tabdil
+AIN	tabdil
+AIO	tabdil
+ALGO	tabdil
+ALLO	tabdil
+APT	tabdil
+ARB	tabdil
+ARIA	tabdil
+ASTER	tabdil
+ATOM	tabdil
+AVAX	tabdil
+AVNT	tabdil
+BCH	tabdil
+BMT	tabdil
+BNB	tabdil
+BOME	tabdil
+BONK	tabdil
+BTC	tabdil
+CAKE	tabdil
+CC	tabdil
+CHIP	tabdil
+CLANKER	tabdil
+CRV	tabdil
+DASH	tabdil
+DOGE	tabdil
+DOT	tabdil
+DRIFT	tabdil
+DYDX	tabdil
+EIGEN	tabdil
+ENA	tabdil
+ETC	tabdil
+ETH	tabdil
+ETHFI	tabdil
+FARTCOIN	tabdil
+FET	tabdil
+FIL	tabdil
+FLOKI	tabdil
+GALA	tabdil
+GIGGLE	tabdil
+GMX	tabdil
+GRAM(prev. Toncoin)	tabdil
+GRASS	tabdil
+GRT	tabdil
+HBAR	tabdil
+HEMI	tabdil
+HMSTR	tabdil
+HOME	tabdil
+HYPE	tabdil
+ICP	tabdil
+IMX	tabdil
+INJ	tabdil
+JASMY	tabdil
+JTO	tabdil
+JUP	tabdil
+KAITO	tabdil
+KAS	tabdil
+LAB	tabdil
+LDO	tabdil
+LINK	tabdil
+LTC	tabdil
+LUNC	tabdil
+MEGA	tabdil
+MERL	tabdil
+MET	tabdil
+MORPHO	tabdil
+NEAR	tabdil
+NOT	tabdil
+ONDO	tabdil
+OP	tabdil
+ORDER	tabdil
+ORDI	tabdil
+PAXG	tabdil
+PENDLE	tabdil
+PENGU	tabdil
+PEPE	tabdil
+POL	tabdil
+PROM	tabdil
+PUMP	tabdil
+PYTH	tabdil
+Q	tabdil
+QNT	tabdil
+RENDER	tabdil
+RSR	tabdil
+RUNE	tabdil
+S	tabdil
+SAND	tabdil
+SEI	tabdil
+SHIB	tabdil
+SOL	tabdil
+STRK	tabdil
+STX	tabdil
+SUI	tabdil
+TAO	tabdil
+TIA	tabdil
+TRX	tabdil
+TUT	tabdil
+UAI	tabdil
+UNI	tabdil
+USELESS	tabdil
+VIRTUAL	tabdil
+WIF	tabdil
+WLD	tabdil
+WLFI	tabdil
+XAUT	tabdil
+XLM	tabdil
+XPL	tabdil
+XRP	tabdil
+ZEC	tabdil
+ZRO	tabdil
+A	Kif pol
+A2Z	Kif pol
+A47	Kif pol
+A8	Kif pol
+AALON	Kif pol
+AAPLX	Kif pol
+AARK	Kif pol
+AART	Kif pol
+AB	Kif pol
+ABT	Kif pol
+ABTON	Kif pol
+ACH	Kif pol
+ACHRON	Kif pol
+ACM	Kif pol
+ACN	Kif pol
+ACNON	Kif pol
+ACP	Kif pol
+ACS	Kif pol
+ACT	Kif pol
+ADAPAD	Kif pol
+ADP	Kif pol
+ADX	Kif pol
+AE	Kif pol
+AEON	Kif pol
+AFC	Kif pol
+AGGON	Kif pol
+AGI	Kif pol
+AGLD	Kif pol
+AGT	Kif pol
+AI	Kif pol
+AIA	Kif pol
+AIC	Kif pol
+AIOZ	Kif pol
+AIRDROP	Kif pol
+AIV	Kif pol
+AIXBT	Kif pol
+AKE	Kif pol
+AKT	Kif pol
+ALA	Kif pol
+ALCX	Kif pol
+ALEO	Kif pol
+ALEPH	Kif pol
+ALEX	Kif pol
+ALICE	Kif pol
+ALIGN	Kif pol
+ALKIMI	Kif pol
+ALPA	Kif pol
+ALPH	Kif pol
+ALPINE	Kif pol
+ALT	Kif pol
+ALU	Kif pol
+AMATON	Kif pol
+AMDON	Kif pol
+AMP	Kif pol
+AMZNX	Kif pol
+ANAVI	Kif pol
+ANDYETH	Kif pol
+ANETON	Kif pol
+ANIME	Kif pol
+ANKR	Kif pol
+ANON	Kif pol
+ANSEM	Kif pol
+ANTX	Kif pol
+AOG	Kif pol
+APE	Kif pol
+APEPE	Kif pol
+API3	Kif pol
+APR	Kif pol
+AR	Kif pol
+ARC	Kif pol
+ARG	Kif pol
+ARK	Kif pol
+ARKM	Kif pol
+ARMON	Kif pol
+ARPA	Kif pol
+ARRR	Kif pol
+ARTFI	Kif pol
+ARW	Kif pol
+ARX	Kif pol
+ASK	Kif pol
+ASM	Kif pol
+ASR	Kif pol
+ASTR	Kif pol
+ASTSON	Kif pol
+AT	Kif pol
+ATA	Kif pol
+ATEAM	Kif pol
+ATH	Kif pol
+ATM	Kif pol
+ATS	Kif pol
+AUCTION	Kif pol
+AUDIO	Kif pol
+AURA	Kif pol
+AURORA	Kif pol
+AVA	Kif pol
+AVAAI	Kif pol
+AVAIL	Kif pol
+AVGOON	Kif pol
+AVL	Kif pol
+AVT	Kif pol
+AWE	Kif pol
+AXS	Kif pol
+AZTEC	Kif pol
+AZUR	Kif pol
+B	Kif pol
+B2	Kif pol
+B3	Kif pol
+B3X	Kif pol
+BABAON	Kif pol
+BABY	Kif pol
+BABYDOGE	Kif pol
+BANANA	Kif pol
+BANANAS31	Kif pol
+BAND	Kif pol
+BANK	Kif pol
+BAON	Kif pol
+BAR	Kif pol
+BARD	Kif pol
+BAS	Kif pol
+BASISCASH	Kif pol
+BAT	Kif pol
+BATCH	Kif pol
+BB	Kif pol
+BCCOIN	Kif pol
+BCUT	Kif pol
+BDG	Kif pol
+BDT	Kif pol
+BDX	Kif pol
+BDXN	Kif pol
+BEAMX	Kif pol
+BEAT	Kif pol
+BEEFI	Kif pol
+BEL	Kif pol
+BELIEVE	Kif pol
+BELLS	Kif pol
+BELONG	Kif pol
+BENJI	Kif pol
+BENQI	Kif pol
+BERA	Kif pol
+BERT	Kif pol
+BFC	Kif pol
+BGSC	Kif pol
+BICO	Kif pol
+BID	Kif pol
+BIFI	Kif pol
+BIGTIME	Kif pol
+BILL	Kif pol
+BIO	Kif pol
+BIRB	Kif pol
+BITBOARD	Kif pol
+BLD	Kif pol
+BLEND	Kif pol
+BLESS	Kif pol
+BLUAI	Kif pol
+BLUE	Kif pol
+BLUR	Kif pol
+BMNRON	Kif pol
+BNC	Kif pol
+BNKR	Kif pol
+BNT	Kif pol
+BOB	Kif pol
+BONE	Kif pol
+BOOP	Kif pol
+BORA	Kif pol
+BOS	Kif pol
+BOSON	Kif pol
+BPT	Kif pol
+BRETT	Kif pol
+BREV	Kif pol
+BRIC	Kif pol
+BRISE	Kif pol
+BRKL	Kif pol
+BRN	Kif pol
+BROCCOLI	Kif pol
+BSB	Kif pol
+BST	Kif pol
+BTRST	Kif pol
+BTTC	Kif pol
+BTW	Kif pol
+BUCK	Kif pol
+BUSY	Kif pol
+BUY	Kif pol
+BXN	Kif pol
+BYN	Kif pol
+BZZ	Kif pol
+C	Kif pol
+C98	Kif pol
+CAD	Kif pol
+CARAT	Kif pol
+CARDS	Kif pol
+CARV	Kif pol
+CASHCAT	Kif pol
+CAT	Kif pol
+CATECOIN	Kif pol
+CATI	Kif pol
+CBK	Kif pol
+CCD	Kif pol
+CEGON	Kif pol
+CEL	Kif pol
+CELL	Kif pol
+CELO	Kif pol
+CELR	Kif pol
+CENT	Kif pol
+CERE	Kif pol
+CESS	Kif pol
+CETUS	Kif pol
+CFG	Kif pol
+CFX	Kif pol
+CGN	Kif pol
+CGPT	Kif pol
+CHATAI	Kif pol
+CHECK	Kif pol
+CHEEL	Kif pol
+CHEEMS	Kif pol
+CHEQ	Kif pol
+CHILLGUY	Kif pol
+CHIRP	Kif pol
+CHR	Kif pol
+CHZ	Kif pol
+CITY	Kif pol
+CKB	Kif pol
+CLEAR	Kif pol
+CLND	Kif pol
+CLORE	Kif pol
+CNPY	Kif pol
+COAI	Kif pol
+COHRON	Kif pol
+COINX	Kif pol
+COMMON	Kif pol
+COMP	Kif pol
+COOKIE	Kif pol
+COPON	Kif pol
+COPXON	Kif pol
+CORE	Kif pol
+COTI	Kif pol
+COW	Kif pol
+CPNGON	Kif pol
+CRCLX	Kif pol
+CRE	Kif pol
+CREDI	Kif pol
+CREO	Kif pol
+CRO	Kif pol
+CROSS	Kif pol
+CROWN	Kif pol
+CRTS	Kif pol
+CRU	Kif pol
+CRWVON	Kif pol
+CSCOON	Kif pol
+CSPR	Kif pol
+CT	Kif pol
+CTC	Kif pol
+CTK	Kif pol
+CTP	Kif pol
+CTR	Kif pol
+CTSI	Kif pol
+CVAULTCORE	Kif pol
+CVC	Kif pol
+CVX	Kif pol
+CVXON	Kif pol
+CWAR	Kif pol
+CWEB	Kif pol
+CWIF	Kif pol
+CXT	Kif pol
+CYBER	Kif pol
+CYRUS	Kif pol
+D2T	Kif pol
+DAG	Kif pol
+DATA	Kif pol
+DBC	Kif pol
+DBR	Kif pol
+DCR	Kif pol
+DEEP	Kif pol
+DEEPSEEK	Kif pol
+DEGEN	Kif pol
+DELABS	Kif pol
+DENT	Kif pol
+DESO	Kif pol
+DEXE	Kif pol
+DFDVX	Kif pol
+DGB	Kif pol
+DHV	Kif pol
+DIA	Kif pol
+DIAM	Kif pol
+DIMO	Kif pol
+DIN	Kif pol
+DKA	Kif pol
+DL	Kif pol
+DMC	Kif pol
+DMTR	Kif pol
+DNA	Kif pol
+DNX	Kif pol
+DODO	Kif pol
+DOG	Kif pol
+DOGS	Kif pol
+DOLO	Kif pol
+DOME	Kif pol
+DOOD	Kif pol
+DOS	Kif pol
+DPR	Kif pol
+DRV	Kif pol
+DSYNC	Kif pol
+DTEC	Kif pol
+DUCK	Kif pol
+DUREV	Kif pol
+DUSK	Kif pol
+DYM	Kif pol
+DYOR	Kif pol
+EDEN	Kif pol
+EDGE	Kif pol
+EDGEX	Kif pol
+EGAME	Kif pol
+EGL1	Kif pol
+EGLD	Kif pol
+EL	Kif pol
+ELA	Kif pol
+ELF	Kif pol
+ELON	Kif pol
+ELSA	Kif pol
+EMC	Kif pol
+EMT	Kif pol
+ENJ	Kif pol
+ENS	Kif pol
+ENSO	Kif pol
+EPIC	Kif pol
+EQTY	Kif pol
+ERA	Kif pol
+ERG	Kif pol
+ES	Kif pol
+ESE	Kif pol
+ESP	Kif pol
+ESPORTS	Kif pol
+ETHW	Kif pol
+ETNM	Kif pol
+EUL	Kif pol
+EVAA	Kif pol
+EVER	Kif pol
+EWYON	Kif pol
+EZSWAP	Kif pol
+F	Kif pol
+FA	Kif pol
+FAR	Kif pol
+FARM	Kif pol
+FB	Kif pol
+FDUSD	Kif pol
+FEARNOT	Kif pol
+FEG	Kif pol
+FF	Kif pol
+FHE	Kif pol
+FIDA	Kif pol
+FIGHT	Kif pol
+FIO	Kif pol
+FIRE	Kif pol
+FIS	Kif pol
+FLIP	Kif pol
+FLOCK	Kif pol
+FLOW	Kif pol
+FLR	Kif pol
+FLT	Kif pol
+FLUID	Kif pol
+FLUX	Kif pol
+FLY	Kif pol
+FOGO	Kif pol
+FOREST	Kif pol
+FOREX	Kif pol
+FORM	Kif pol
+FOURCOIN	Kif pol
+FOXSY	Kif pol
+FOXY	Kif pol
+FRAX	Kif pol
+FTRB	Kif pol
+FTT	Kif pol
+FUEL	Kif pol
+FUN	Kif pol
+FUNTOKEN	Kif pol
+FUSE	Kif pol
+FUTUON	Kif pol
+FYN	Kif pol
+G	Kif pol
+GALFAN	Kif pol
+GAME2	Kif pol
+GAMES	Kif pol
+GAS	Kif pol
+GAT	Kif pol
+GATA	Kif pol
+GENIUS	Kif pol
+GEOD	Kif pol
+GEVON	Kif pol
+GFI	Kif pol
+GHST	Kif pol
+GHX	Kif pol
+GIGA	Kif pol
+GITCOIN	Kif pol
+GLM	Kif pol
+GLMR	Kif pol
+GMEE	Kif pol
+GMRX	Kif pol
+GMT	Kif pol
+GNC	Kif pol
+GNO	Kif pol
+GNS	Kif pol
+GO4	Kif pol
+GOAT	Kif pol
+GOG	Kif pol
+GOHOME	Kif pol
+GOOGLX	Kif pol
+GPS	Kif pol
+GRAM	Kif pol
+GRIFFAIN	Kif pol
+GRIN	Kif pol
+GRND	Kif pol
+GROK	Kif pol
+GT	Kif pol
+GTAI	Kif pol
+GTC	Kif pol
+GUN	Kif pol
+GWEI	Kif pol
+GXE	Kif pol
+H	Kif pol
+HAEDAL	Kif pol
+HAHA	Kif pol
+HAI	Kif pol
+HAMSTER	Kif pol
+HEI	Kif pol
+HFT	Kif pol
+HGET	Kif pol
+HGPT	Kif pol
+HIBS	Kif pol
+HIMSON	Kif pol
+HINT	Kif pol
+HIVE	Kif pol
+HLN	Kif pol
+HNB	Kif pol
+HNT	Kif pol
+HOD	Kif pol
+HOLD	Kif pol
+HOLDSTATION	Kif pol
+HOLO	Kif pol
+HONEY	Kif pol
+HOODX	Kif pol
+HORD	Kif pol
+HOT	Kif pol
+HPOS10I	Kif pol
+HPP	Kif pol
+HSK	Kif pol
+HT	Kif pol
+HTM	Kif pol
+HTR	Kif pol
+HTX	Kif pol
+HUMA	Kif pol
+HVLO	Kif pol
+HYPER	Kif pol
+IAG	Kif pol
+IAUON	Kif pol
+IBMON	Kif pol
+ICNT	Kif pol
+ID	Kif pol
+IDEX	Kif pol
+IEFAON	Kif pol
+ILV	Kif pol
+IMO	Kif pol
+IN	Kif pol
+INIT	Kif pol
+INTCON	Kif pol
+INTER	Kif pol
+INX	Kif pol
+IO	Kif pol
+IONQON	Kif pol
+IOST	Kif pol
+IOTA	Kif pol
+IOTX	Kif pol
+IQ	Kif pol
+IRENON	Kif pol
+IRYS	Kif pol
+ISK	Kif pol
+ITHACA	Kif pol
+IZI	Kif pol
+JANET	Kif pol
+JCT	Kif pol
+JELLYJELLY	Kif pol
+JFI	Kif pol
+JOC	Kif pol
+JOE	Kif pol
+JPMON	Kif pol
+JST	Kif pol
+JUC	Kif pol
+JUV	Kif pol
+KAIA	Kif pol
+KAIO	Kif pol
+KAT	Kif pol
+KAVA	Kif pol
+KCT	Kif pol
+KDA	Kif pol
+KEKIUS	Kif pol
+KERNEL	Kif pol
+KGEN	Kif pol
+KII	Kif pol
+KILO	Kif pol
+KITE	Kif pol
+KITEAI	Kif pol
+KLV	Kif pol
+KMNO	Kif pol
+KNC	Kif pol
+KONET	Kif pol
+KOON	Kif pol
+KRL	Kif pol
+KSM	Kif pol
+KUB	Kif pol
+KYVE	Kif pol
+KZEN	Kif pol
+LA	Kif pol
+LABUBU	Kif pol
+LADYS	Kif pol
+LAVA	Kif pol
+LAYER	Kif pol
+LAZIO	Kif pol
+LEO	Kif pol
+LF	Kif pol
+LIGO	Kif pol
+LIKE	Kif pol
+LIME	Kif pol
+LINEA	Kif pol
+LINGO	Kif pol
+LIQUIDIUM	Kif pol
+LIT	Kif pol
+LL	Kif pol
+LLYON	Kif pol
+LMTON	Kif pol
+LMTS	Kif pol
+LMWR	Kif pol
+LOA	Kif pol
+LOBO	Kif pol
+LOFI	Kif pol
+LOGT	Kif pol
+LOGX	Kif pol
+LOT	Kif pol
+LOULOU	Kif pol
+LPT	Kif pol
+LQTY	Kif pol
+LRC	Kif pol
+LRCXON	Kif pol
+LRDS	Kif pol
+LSK	Kif pol
+LUMIA	Kif pol
+LUNA	Kif pol
+LUNRON	Kif pol
+LVLY	Kif pol
+LWP	Kif pol
+LYN	Kif pol
+LYP	Kif pol
+M	Kif pol
+MAG7SSI	Kif pol
+MAGIC	Kif pol
+MAGMA	Kif pol
+MAK	Kif pol
+MAN	Kif pol
+MANA	Kif pol
+MANTA	Kif pol
+MANTRA	Kif pol
+MANYU	Kif pol
+MARAON	Kif pol
+MARSCOIN	Kif pol
+MASK	Kif pol
+MATCH	Kif pol
+MATH	Kif pol
+MAV	Kif pol
+MAVIA	Kif pol
+MBL	Kif pol
+MBX	Kif pol
+MCDX	Kif pol
+MCTP	Kif pol
+MDF	Kif pol
+ME	Kif pol
+MELANIA	Kif pol
+METAX	Kif pol
+METIS	Kif pol
+METO	Kif pol
+MEW	Kif pol
+MEZO	Kif pol
+MGO	Kif pol
+MILO	Kif pol
+MINA	Kif pol
+MIRA	Kif pol
+MITO	Kif pol
+MLK	Kif pol
+MLN	Kif pol
+MMPRO	Kif pol
+MMT	Kif pol
+MNDE	Kif pol
+MNT	Kif pol
+MOB	Kif pol
+MOCA	Kif pol
+MODE	Kif pol
+MOG	Kif pol
+MON	Kif pol
+MOODENG	Kif pol
+MOOV	Kif pol
+MOVE	Kif pol
+MOVR	Kif pol
+MPLX	Kif pol
+MPON	Kif pol
+MRVLON	Kif pol
+MSFTON	Kif pol
+MSOL	Kif pol
+MSQ	Kif pol
+MSTRX	Kif pol
+MTL	Kif pol
+MTOS	Kif pol
+MTV	Kif pol
+MUBARAK	Kif pol
+MUON	Kif pol
+MVL	Kif pol
+MVRK	Kif pol
+MX	Kif pol
+MYX	Kif pol
+NAORIS	Kif pol
+NAP	Kif pol
+NATIX	Kif pol
+NAVX	Kif pol
+NAWS	Kif pol
+NBISON	Kif pol
+NBOT	Kif pol
+NC	Kif pol
+NCN	Kif pol
+NEIRO	Kif pol
+NEIROCTO	Kif pol
+NEKO	Kif pol
+NEO	Kif pol
+NEON	Kif pol
+NES	Kif pol
+NETT	Kif pol
+NETX	Kif pol
+NEURO	Kif pol
+NEWT	Kif pol
+NEX	Kif pol
+NEXO	Kif pol
+NFE	Kif pol
+NFT	Kif pol
+NIKO	Kif pol
+NIL	Kif pol
+NIM	Kif pol
+NKN	Kif pol
+NMR	Kif pol
+NODL	Kif pol
+NOM	Kif pol
+NOOT	Kif pol
+NOS	Kif pol
+NOWON	Kif pol
+NPC	Kif pol
+NSDX	Kif pol
+NUTS	Kif pol
+NUX	Kif pol
+NVDAX	Kif pol
+NVOON	Kif pol
+NXPC	Kif pol
+NYAN	Kif pol
+NYM	Kif pol
+O	Kif pol
+O4DX	Kif pol
+OAS	Kif pol
+OCTA	Kif pol
+OFC	Kif pol
+OG	Kif pol
+OGN	Kif pol
+OGPU	Kif pol
+OIL(USOON)	Kif pol
+OKLOON	Kif pol
+OL	Kif pol
+OMI	Kif pol
+ONE	Kif pol
+ONG	Kif pol
+ONT	Kif pol
+OORT	Kif pol
+OPEN	Kif pol
+OPG	Kif pol
+OPN	Kif pol
+ORAI	Kif pol
+ORBR	Kif pol
+ORBS	Kif pol
+ORCA	Kif pol
+ORO	Kif pol
+ORT	Kif pol
+OSMO	Kif pol
+OVO	Kif pol
+OVR	Kif pol
+OWN	Kif pol
+OXT	Kif pol
+P00LS	Kif pol
+PAAL	Kif pol
+PACE	Kif pol
+PACK	Kif pol
+PANDO	Kif pol
+PARTI	Kif pol
+PDDON	Kif pol
+PEAQ	Kif pol
+PEOPLE	Kif pol
+PEPON	Kif pol
+PGON	Kif pol
+PHA	Kif pol
+PI	Kif pol
+PIEVERSE	Kif pol
+PIN	Kif pol
+PINE	Kif pol
+PINGO	Kif pol
+PIPE	Kif pol
+PIPPIN	Kif pol
+PIT	Kif pol
+PIXEL	Kif pol
+PLANET	Kif pol
+PLIAN	Kif pol
+PLTRON	Kif pol
+PLUGON	Kif pol
+PLUME	Kif pol
+PNUT	Kif pol
+POKT	Kif pol
+POLS	Kif pol
+POLYX	Kif pol
+PONKE	Kif pol
+PONS	Kif pol
+POOL	Kif pol
+POPCAT	Kif pol
+POR	Kif pol
+PORTAL	Kif pol
+PORTO	Kif pol
+POWER	Kif pol
+POWR	Kif pol
+PRAI	Kif pol
+PRIME	Kif pol
+PRL	Kif pol
+PROMPT	Kif pol
+PROPC	Kif pol
+PROPS	Kif pol
+PROS	Kif pol
+PROSPER	Kif pol
+PROVE	Kif pol
+PSG	Kif pol
+PSI	Kif pol
+PTB	Kif pol
+PUFFER	Kif pol
+PUNDIX	Kif pol
+PYBOBO	Kif pol
+PYM	Kif pol
+PYPLON	Kif pol
+PYR	Kif pol
+PYUSD	Kif pol
+QBTSON	Kif pol
+QBX	Kif pol
+QCOMON	Kif pol
+QKA	Kif pol
+QKC	Kif pol
+QQQX	Kif pol
+QTUM	Kif pol
+QUBIC	Kif pol
+RAD	Kif pol
+RAI	Kif pol
+RAIN	Kif pol
+RARE	Kif pol
+RATS	Kif pol
+RAVE	Kif pol
+RAY	Kif pol
+RBC	Kif pol
+RBNT	Kif pol
+RDDTON	Kif pol
+RDWON	Kif pol
+RE	Kif pol
+REACT	Kif pol
+READY	Kif pol
+RECT	Kif pol
+RED	Kif pol
+REEF	Kif pol
+REIGN	Kif pol
+REKTCOIN	Kif pol
+REN	Kif pol
+REQ	Kif pol
+RESOLV	Kif pol
+REVU	Kif pol
+REZ	Kif pol
+RFRM	Kif pol
+RGTION	Kif pol
+RHEA	Kif pol
+RIF	Kif pol
+RING	Kif pol
+RION	Kif pol
+RIOTON	Kif pol
+RITUAL	Kif pol
+RIVER	Kif pol
+RLC	Kif pol
+ROA	Kif pol
+ROAM	Kif pol
+ROBO	Kif pol
+RON	Kif pol
+ROOBEE	Kif pol
+ROSE	Kif pol
+RPL	Kif pol
+RSC	Kif pol
+RSS3	Kif pol
+RTF	Kif pol
+RVN	Kif pol
+RVV	Kif pol
+RWA	Kif pol
+RWAINC	Kif pol
+RZTO	Kif pol
+SAFE	Kif pol
+SAFFRONFI	Kif pol
+SAGA	Kif pol
+SAHARA	Kif pol
+SAI	Kif pol
+SAITO	Kif pol
+SANTOS	Kif pol
+SAPIEN	Kif pol
+SATS	Kif pol
+SAUBER	Kif pol
+SAUCE	Kif pol
+SBETON	Kif pol
+SBUXON	Kif pol
+SC	Kif pol
+SCARCITY	Kif pol
+SCR	Kif pol
+SENSO	Kif pol
+SENT	Kif pol
+SFP	Kif pol
+SGR	Kif pol
+SHELL	Kif pol
+SHFT	Kif pol
+SHIB2	Kif pol
+SHM	Kif pol
+SHOPON	Kif pol
+SHPING	Kif pol
+SI	Kif pol
+SIGN	Kif pol
+SIN	Kif pol
+SIREN	Kif pol
+SIS	Kif pol
+SIX	Kif pol
+SKATE	Kif pol
+SKL	Kif pol
+SKOP	Kif pol
+SKR	Kif pol
+SKY	Kif pol
+SKYA	Kif pol
+SKYAI	Kif pol
+SLC	Kif pol
+SLP	Kif pol
+SLRS	Kif pol
+SLVON	Kif pol
+SLX	Kif pol
+SMCION	Kif pol
+SMX	Kif pol
+SNDKON	Kif pol
+SNEK	Kif pol
+SNOWON	Kif pol
+SNPT	Kif pol
+SNTR	Kif pol
+SNX	Kif pol
+SOFION	Kif pol
+SOMI	Kif pol
+SONIC	Kif pol
+SOON	Kif pol
+SOPH	Kif pol
+SOSO	Kif pol
+SOUL	Kif pol
+SOUNON	Kif pol
+SPA	Kif pol
+SPACE	Kif pol
+SPARKLET	Kif pol
+SPCXON	Kif pol
+SPELLFIRE	Kif pol
+SPK	Kif pol
+SPO	Kif pol
+SPURS	Kif pol
+SPX	Kif pol
+SPYX	Kif pol
+SQD	Kif pol
+SQR	Kif pol
+SSG	Kif pol
+SSV	Kif pol
+ST	Kif pol
+STABLE	Kif pol
+STAR	Kif pol
+STBL	Kif pol
+STEEM	Kif pol
+STIK	Kif pol
+STIX	Kif pol
+STO	Kif pol
+STONK	Kif pol
+STONKBROKER	Kif pol
+STORJ	Kif pol
+STORM	Kif pol
+STREAM	Kif pol
+STRM	Kif pol
+STT	Kif pol
+STXON	Kif pol
+SUKU	Kif pol
+SUN	Kif pol
+SUPE	Kif pol
+SUPER	Kif pol
+SUPERFORM	Kif pol
+SUPRA	Kif pol
+SUSHI	Kif pol
+SUT	Kif pol
+SVL	Kif pol
+SWAN	Kif pol
+SWARMS	Kif pol
+SWASH	Kif pol
+SWAY	Kif pol
+SWCH	Kif pol
+SWELL	Kif pol
+SWGT	Kif pol
+SXT	Kif pol
+SYN	Kif pol
+SYRUP	Kif pol
+T	Kif pol
+TA	Kif pol
+TAG	Kif pol
+TAIKO	Kif pol
+TAKE	Kif pol
+TAPPROTOCOL	Kif pol
+TCOM	Kif pol
+TDROP	Kif pol
+TET	Kif pol
+TEVA	Kif pol
+TFUEL	Kif pol
+THE	Kif pol
+THETA	Kif pol
+TITN	Kif pol
+TKO	Kif pol
+TLM	Kif pol
+TLOS	Kif pol
+TNK	Kif pol
+TNSR	Kif pol
+TOKEN	Kif pol
+TOSHI	Kif pol
+TOWNS	Kif pol
+TQQQON	Kif pol
+TRA	Kif pol
+TRAC	Kif pol
+TRADE	Kif pol
+TRADOOR	Kif pol
+TRB	Kif pol
+TRCL	Kif pol
+TRIA	Kif pol
+TRIO	Kif pol
+TRUMP	Kif pol
+TRUST	Kif pol
+TRVL	Kif pol
+TRWA	Kif pol
+TSLAX	Kif pol
+TSMON	Kif pol
+TSTBSC	Kif pol
+TT	Kif pol
+TURBO	Kif pol
+TURBOS	Kif pol
+TURT	Kif pol
+TURTLE	Kif pol
+TWT	Kif pol
+TX	Kif pol
+TYCOON	Kif pol
+UB	Kif pol
+UBERON	Kif pol
+UDAO	Kif pol
+ULTIMA	Kif pol
+UMA	Kif pol
+UNHON	Kif pol
+UNION	Kif pol
+UNIT0	Kif pol
+UOS	Kif pol
+UP	Kif pol
+URAON	Kif pol
+USDC	Kif pol
+USDS	Kif pol
+USDT	Kif pol
+USTC	Kif pol
+USUAL	Kif pol
+VAI	Kif pol
+VANA	Kif pol
+VARA	Kif pol
+VELO	Kif pol
+VELVET	Kif pol
+VERONA	Kif pol
+VERT	Kif pol
+VET	Kif pol
+VINE	Kif pol
+VMT	Kif pol
+VON	Kif pol
+VPR	Kif pol
+VR	Kif pol
+VRTON	Kif pol
+VSN	Kif pol
+VSTON	Kif pol
+VT	Kif pol
+VTHO	Kif pol
+VVV	Kif pol
+VXT	Kif pol
+W	Kif pol
+W3GG	Kif pol
+WAI	Kif pol
+WAL	Kif pol
+WALLET	Kif pol
+WAM	Kif pol
+WAN	Kif pol
+WARD	Kif pol
+WAVES	Kif pol
+WAXL	Kif pol
+WAXP	Kif pol
+WBTC	Kif pol
+WCT	Kif pol
+WDCON	Kif pol
+WEETH	Kif pol
+WELL	Kif pol
+WELL3	Kif pol
+WEMIX	Kif pol
+WEN	Kif pol
+WET	Kif pol
+WHYPAD	Kif pol
+WIN	Kif pol
+WKC	Kif pol
+WL	Kif pol
+WMTX	Kif pol
+WNCG	Kif pol
+WOD	Kif pol
+WOJAK	Kif pol
+WOLF	Kif pol
+WOO	Kif pol
+WPAY	Kif pol
+WRX	Kif pol
+WSB	Kif pol
+WXT	Kif pol
+WZRD	Kif pol
+XAI	Kif pol
+XAN	Kif pol
+XAVA	Kif pol
+XCN	Kif pol
+XCV	Kif pol
+XDC	Kif pol
+XDP	Kif pol
+XEC	Kif pol
+XELS	Kif pol
+XEM	Kif pol
+XGN	Kif pol
+XGZ	Kif pol
+XNA	Kif pol
+XNL	Kif pol
+XOMON	Kif pol
+XP	Kif pol
+XPIN	Kif pol
+XPLA	Kif pol
+XPR	Kif pol
+XPRT	Kif pol
+XR	Kif pol
+XRD	Kif pol
+XRWA	Kif pol
+XSEED	Kif pol
+XSWAP	Kif pol
+XT	Kif pol
+XTAG	Kif pol
+XTER	Kif pol
+XTTA	Kif pol
+XTZ	Kif pol
+XU3O8	Kif pol
+XVG	Kif pol
+XVS	Kif pol
+XYM	Kif pol
+XYO	Kif pol
+YB	Kif pol
+YCT	Kif pol
+YFI	Kif pol
+YFII	Kif pol
+YGG	Kif pol
+ZAMA	Kif pol
+ZBT	Kif pol
+ZCAT	Kif pol
+ZEN	Kif pol
+ZEREBRO	Kif pol
+ZEST	Kif pol
+ZETA	Kif pol
+ZIG	Kif pol
+ZIL	Kif pol
+ZK	Kif pol
+ZKC	Kif pol
+ZKJ	Kif pol
+ZKL	Kif pol
+ZKP	Kif pol
+ZLW	Kif pol
+ZOON	Kif pol
+ZORA	Kif pol
+ZRC	Kif pol
+ZRX	Kif pol
+ZSC	Kif pol
+ZULU	Kif pol
+ZYRA	Kif pol
+0G	Aban Teter
+1INCH	Aban Teter
+2Z	Aban Teter
+9BIT	Aban Teter
+AAOIB	Aban Teter
+AAPLON	Aban Teter
+ABTX	Aban Teter
+ACU	Aban Teter
+ACX	Aban Teter
+ADI	Aban Teter
+AIDOGE	Aban Teter
+AIGENSYN	Aban Teter
+AIOT	Aban Teter
+ALCH	Aban Teter
+ALE	Aban Teter
+ALI	Aban Teter
+AMDB	Aban Teter
+AMZNON	Aban Teter
+ANTFUN	Aban Teter
+ANYONE	Aban Teter
+ARASHSP	Aban Teter
+ARMB	Aban Teter
+ARTX	Aban Teter
+ASP	Aban Teter
+ASSET	Aban Teter
+AVGOB	Aban Teter
+AXTIB	Aban Teter
+AZNX	Aban Teter
+BABAB	Aban Teter
+BABYSHARK	Aban Teter
+BAN	Aban Teter
+BASED	Aban Teter
+BAY	Aban Teter
+BGB	Aban Teter
+BLZ	Aban Teter
+BOBA	Aban Teter
+BR	Aban Teter
+BSV	Aban Teter
+BTR	Aban Teter
+CAP	Aban Teter
+CBRSB	Aban Teter
+CLO	Aban Teter
+CLOUD	Aban Teter
+COINON	Aban Teter
+COLLECT	Aban Teter
+COQ	Aban Teter
+CORN	Aban Teter
+CRCLB	Aban Teter
+CRCLON	Aban Teter
+CRWVB	Aban Teter
+CYS	Aban Teter
+DAO	Aban Teter
+DEP	Aban Teter
+DRAMB	Aban Teter
+EDU	Aban Teter
+ELIZAOS	Aban Teter
+EPT	Aban Teter
+EUR	Aban Teter
+EURI	Aban Teter
+EWT	Aban Teter
+EWYB	Aban Teter
+FOLKS	Aban Teter
+FORT	Aban Teter
+FROGGIE	Aban Teter
+GAIA	Aban Teter
+GEMS	Aban Teter
+GLDX	Aban Teter
+GLWB	Aban Teter
+GODS	Aban Teter
+GOMINING	Aban Teter
+GOOGLB	Aban Teter
+GOOGLON	Aban Teter
+HANA	Aban Teter
+HDX	Aban Teter
+HEART	Aban Teter
+HMND	Aban Teter
+HOODB	Aban Teter
+HOODON	Aban Teter
+IBMB	Aban Teter
+ICE	Aban Teter
+IDOL	Aban Teter
+IMU	Aban Teter
+INTCB	Aban Teter
+INTWB	Aban Teter
+IR	Aban Teter
+KCS	Aban Teter
+KOMA	Aban Teter
+KORUB	Aban Teter
+L3	Aban Teter
+LAT	Aban Teter
+LIGHT	Aban Teter
+LISTA	Aban Teter
+LNQ	Aban Teter
+LYX	Aban Teter
+MAJOR	Aban Teter
+MAPO	Aban Teter
+MAT	Aban Teter
+MBG	Aban Teter
+MEME	Aban Teter
+METAON	Aban Teter
+ML	Aban Teter
+MRVLB	Aban Teter
+MSTRON	Aban Teter
+MUB	Aban Teter
+MUUB	Aban Teter
+MVLLB	Aban Teter
+MY	Aban Teter
+NAKA	Aban Teter
+NBISB	Aban Teter
+NIBI	Aban Teter
+NOKB	Aban Teter
+NS	Aban Teter
+NVDAB	Aban Teter
+NVDAON	Aban Teter
+OBI	Aban Teter
+OBOL	Aban Teter
+OBT	Aban Teter
+ON	Aban Teter
+ORCLB	Aban Teter
+PERP	Aban Teter
+POND	Aban Teter
+PRCL	Aban Teter
+PRO	Aban Teter
+QAIT	Aban Teter
+QCOMB	Aban Teter
+QI	Aban Teter
+QNTB	Aban Teter
+QORPO	Aban Teter
+QQQB	Aban Teter
+QQQON	Aban Teter
+RACA	Aban Teter
+RARI	Aban Teter
+RECALL	Aban Teter
+REKT	Aban Teter
+RIO	Aban Teter
+RKLBB	Aban Teter
+RLS	Aban Teter
+RLUSD	Aban Teter
+ROLL	Aban Teter
+SCRT	Aban Teter
+SD	Aban Teter
+SHARE	Aban Teter
+SHX	Aban Teter
+SMART	Aban Teter
+SNDKB	Aban Teter
+SNT	Aban Teter
+SNXXB	Aban Teter
+SOLV	Aban Teter
+SOXLB	Aban Teter
+SPCXB	Aban Teter
+SPELL	Aban Teter
+SPORTFUN	Aban Teter
+SPYON	Aban Teter
+STRAX	Aban Teter
+TAC	Aban Teter
+TEL	Aban Teter
+TLTON	Aban Teter
+TOMI	Aban Teter
+TQQQB	Aban Teter
+TREE	Aban Teter
+TROLL	Aban Teter
+TRUF	Aban Teter
+TRUTH	Aban Teter
+TSLAB	Aban Teter
+TSLAON	Aban Teter
+TSMB	Aban Teter
+TST	Aban Teter
+TUSD	Aban Teter
+UMXM	Aban Teter
+US	Aban Teter
+USAT	Aban Teter
+USDD	Aban Teter
+USDE	Aban Teter
+VELODROME	Aban Teter
+VINU	Aban Teter
+VOOI	Aban Teter
+WDCB	Aban Teter
+WILD	Aban Teter
+XCH	Aban Teter
+XL1	Aban Teter
+XNO	Aban Teter
+XNY	Aban Teter
+ZBCN	Aban Teter
+ZEUS	Aban Teter
+ZTC	Aban Teter
