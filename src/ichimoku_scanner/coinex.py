@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import json
+import urllib.error
 import urllib.parse
 import urllib.request
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -12,18 +14,35 @@ from . import scanner
 BASE_URL = "https://api.coinex.com/v2"
 
 
-def coinex_http_json(path, params=None):
+def coinex_http_json(path, params=None, max_attempts=4):
     url = BASE_URL + path
     if params:
         url += "?" + urllib.parse.urlencode(params)
     request = urllib.request.Request(
         url, headers={"User-Agent": "MEVERD-CoinEx-Spot-Diagnostics/1.0"}
     )
-    with urllib.request.urlopen(request, timeout=25) as response:
-        payload = json.loads(response.read().decode("utf-8"))
-    if not isinstance(payload, dict) or payload.get("code") != 0:
-        raise RuntimeError(f"CoinEx API returned an unsuccessful response: {payload!r}")
-    return payload.get("data")
+    retryable_statuses = {429, 500, 502, 503, 504}
+    last_error = None
+    for attempt in range(max_attempts):
+        try:
+            with urllib.request.urlopen(request, timeout=25) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            if not isinstance(payload, dict) or payload.get("code") != 0:
+                raise RuntimeError(f"CoinEx API returned an unsuccessful response: {payload!r}")
+            return payload.get("data")
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="replace")[:500]
+            last_error = RuntimeError(
+                f"CoinEx HTTP {exc.code} for {path}; response body: {body!r}"
+            )
+            if exc.code not in retryable_statuses or attempt + 1 >= max_attempts:
+                raise last_error from exc
+        except (urllib.error.URLError, TimeoutError) as exc:
+            last_error = RuntimeError(f"CoinEx request failed for {path}: {exc}")
+            if attempt + 1 >= max_attempts:
+                raise last_error from exc
+        time.sleep(2 ** attempt)
+    raise last_error or RuntimeError(f"CoinEx request failed for {path}")
 
 
 def is_active_spot_market(item):
