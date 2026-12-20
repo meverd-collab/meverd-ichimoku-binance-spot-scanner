@@ -40,6 +40,12 @@ def read_symbol_records():
         if not raw or raw.startswith("#"):
             continue
         parts=raw.split("\t",1)
+        # Ignore a real TSV header, regardless of capitalization or UTF-8 BOM.
+        # Headerless legacy symbol lists continue through the normal parser.
+        if (len(parts)>1
+            and parts[0].strip().casefold()=="symbol"
+            and parts[1].strip().casefold()=="exchange"):
+            continue
         symbol=parts[0].strip().upper()
         exchange=parts[1].strip() if len(parts)>1 else ""
         if not symbol:
