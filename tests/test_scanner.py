@@ -22,6 +22,13 @@ class ReadBasesTests(unittest.TestCase):
                 self.assertEqual(scanner.read_bases(),["BTC","ETH"])
 
 
+    def test_reads_total_list_with_exchange_and_filters_invalid_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"total_symbols.txt"
+            path.write_text("BTC\\tKif pol\\nETH\\ttabdil\\nAAVEicon\\ttabdil\\nBAD\\tbit 117\\n",encoding="utf-8")
+            with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
+                self.assertEqual(scanner.read_symbol_records(),[("BTC","Kif pol"),("ETH","tabdil")])
+
     def test_tabdil_leverag100_universe_is_clean_and_unique(self):
         path = scanner.ROOT / "data/input/tabdil_leverag100.txt"
         with patch.dict(scanner.os.environ, {"SYMBOL_FILE":str(path)}):
@@ -122,7 +129,7 @@ class WorkbookTests(unittest.TestCase):
                 "latest_traded_signal": latest, "qualified": i == 0,
             })
         result = {
-            "symbol": "TESTUSDT", "data_status": "ANALYZED",
+            "symbol": "TESTUSDT", "exchange": "Kif pol", "data_status": "ANALYZED",
             "closed_bars_available": 300, "closed_bars_used": 300,
             "current_bar_available": True, "history_capped_at_requested_limit": False,
             "categories": categories,
@@ -155,7 +162,7 @@ class WorkbookTests(unittest.TestCase):
                 self.assertGreaterEqual(ws.max_row, 2, sheet)
             self.assertEqual(wb["All_Symbol_Stats"].max_row, 29)
             qualified_headers=[cell.value for cell in wb["Qualified_Signals"][1]]
-            self.assertIn("All_Win_Rate_At_Signal_%", qualified_headers)
+            self.assertIn("Exchange", qualified_headers)\n            self.assertEqual(wb["Qualified_Signals"].cell(2, 2).value, "Kif pol")\n            self.assertIn("All_Win_Rate_At_Signal_%", qualified_headers)
             self.assertIn("Traded_Win_Rate_At_Signal_%", qualified_headers)
             self.assertEqual(wb["Symbol_Mapping"].cell(2, 1).value, "TEST")
             self.assertEqual(wb["Run_Summary"].cell(3, 1).value, "orders_placed")
