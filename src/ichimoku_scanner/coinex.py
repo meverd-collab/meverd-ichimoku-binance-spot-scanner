@@ -12,10 +12,11 @@ from pathlib import Path
 from . import scanner
 
 BASE_URL = "https://api.coinex.com/v2"
+BASE_URL_V1 = "https://api.coinex.com/v1"
 
 
-def coinex_http_json(path, params=None, max_attempts=4):
-    url = BASE_URL + path
+def coinex_http_json(path, params=None, max_attempts=4, base_url=None):
+    url = (base_url or BASE_URL) + path
     if params:
         url += "?" + urllib.parse.urlencode(params)
     request = urllib.request.Request(
@@ -85,6 +86,9 @@ def build_market_diagnostics(records, market_data):
         if chosen:
             diagnosis = "ACTIVE_SPOT_FOUND"
             reason = "Online CoinEx Spot markets found; selected pair follows configured quote priority"
+        elif all_markets and all(str(x.get("status", "")).lower() == "unconfirmed" for x in all_markets):
+            diagnosis = "MARKET_STATUS_UNCONFIRMED"
+            reason = "Market is listed by CoinEx v1 fallback, but this endpoint does not expose an online/offline status"
         elif all_markets:
             diagnosis = "BASE_LISTED_NO_ACTIVE_SPOT"
             reason = "Base asset is listed by CoinEx, but no market has online status"
@@ -145,11 +149,42 @@ def build_diagnostic_workbook(diagnostics, active_pairs, records, output_path):
     wb.save(output_path)
 
 
+def normalize_v1_market_info(data):
+    if not isinstance(data, dict):
+        raise RuntimeError("CoinEx v1 /market/info did not return a market dictionary")
+    markets = []
+    for market_name, item in data.items():
+        base = item.get("trading_name")
+        quote = item.get("pricing_name")
+        if not base or not quote:
+            continue
+        markets.append({
+            "market": market_name,
+            "base_ccy": base,
+            "quote_ccy": quote,
+            "status": "unconfirmed",
+            "is_api_trading_available": None,
+            "is_margin_available": None,
+        })
+    if not markets:
+        raise RuntimeError("CoinEx v1 /market/info returned no parseable markets")
+    return markets
+
+
 def diagnose_markets():
     records = scanner.read_symbol_records()
-    market_data = coinex_http_json("/spot/market")
-    if not isinstance(market_data, list):
-        raise RuntimeError("CoinEx /spot/market did not return a market list")
+    api_source = "CoinEx API v2"
+    fallback_note = ""
+    try:
+        market_data = coinex_http_json("/spot/market")
+        if not isinstance(market_data, list):
+            raise RuntimeError("CoinEx v2 /spot/market did not return a market list")
+    except RuntimeError as v2_error:
+        fallback_note = str(v2_error)
+        market_data = normalize_v1_market_info(
+            coinex_http_json("/market/info", base_url=BASE_URL_V1)
+        )
+        api_source = "CoinEx API v1 fallback; market status unavailable"
     diagnostics, active_pairs = build_market_diagnostics(records, market_data)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     out = scanner.OUT_DIR / f"MEVERD_CoinEx_Market_Diagnostics_{stamp}.xlsx"
@@ -159,6 +194,7 @@ def diagnose_markets():
         counts[row[2]] = counts.get(row[2], 0) + 1
     print(json.dumps({
         "output": str(out), "exchange": "CoinEx Spot",
+        "api_source": api_source, "v2_fallback_reason": fallback_note,
         "input_unique_assets": len(records), "diagnosis_counts": counts,
         "active_spot_pairs": len(active_pairs),
         "orders_placed": False, "private_api_keys_required": False,
