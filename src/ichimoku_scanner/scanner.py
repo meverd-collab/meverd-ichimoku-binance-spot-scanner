@@ -34,7 +34,7 @@ def http_json(path, params=None, retries=4):
 def read_symbol_records():
     """Read legacy one-column lists or Total List TSV records (symbol, exchange)."""
     selected_file=Path(os.environ.get("SYMBOL_FILE",str(SYMBOL_FILE)))
-    records=[]
+    exchange_labels={}
     for line in selected_file.read_text(encoding="utf-8-sig").splitlines():
         raw=line.strip()
         if not raw or raw.startswith("#"):
@@ -44,7 +44,7 @@ def read_symbol_records():
         exchange=parts[1].strip() if len(parts)>1 else ""
         if not symbol:
             continue
-        # Defensive filtering for the imported Total List.
+        # Defensive filtering for imported provider lists.
         if symbol.endswith("ICON"):
             continue
         if exchange and __import__("re").fullmatch(r"(?i)bit\s*\d+",exchange.strip()):
@@ -54,13 +54,14 @@ def read_symbol_records():
         base=base.split("(",1)[0].strip()
         if not base:
             continue
-        records.append((base,exchange))
-    if not records:
+        labels=exchange_labels.setdefault(base,[])
+        if exchange and exchange not in labels:
+            labels.append(exchange)
+    if not exchange_labels:
         raise RuntimeError("The symbol input file is empty after filtering")
-    bases=[base for base,_ in records]
-    if len(set(bases))!=len(bases):
-        raise RuntimeError(f"Duplicate base assets found in symbol input file ({len(bases)} rows)")
-    return records
+    # Binance history is fetched once per normalized base asset. If that base
+    # appears at multiple source exchanges, preserve every label in the report.
+    return [(base,"; ".join(labels)) for base,labels in exchange_labels.items()]
 
 def read_bases():
     return [base for base,_ in read_symbol_records()]
