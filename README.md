@@ -85,10 +85,15 @@ orders.
 ## CoinEx Spot market discovery (experimental)
 
 A separate read-only CoinEx adapter is available without changing the Binance
-signal engine. It uses the official CoinEx API v2 public endpoint
+signal engine. It first uses the official CoinEx API v2 public endpoint
 `GET https://api.coinex.com/v2/spot/market` and the documented `base_ccy`,
 `quote_ccy`, `market`, and `status` fields. A market is counted as active
 only when its status is `online`; unknown statuses are not treated as active.
+If v2 is unavailable, the adapter tries the public v1 `GET /market/info`
+endpoint. Since v1 does not expose an online/offline status, those listings
+are reported as `MARKET_STATUS_UNCONFIRMED`, never as confirmed active markets.
+If both public endpoints fail, the workbook records `API_UNAVAILABLE` for
+each input asset rather than incorrectly marking assets as absent.
 
 Run locally:
 
@@ -106,3 +111,5 @@ This experimental stage only downloads public market metadata. It does not
 download candles, evaluate Ichimoku signals, access account data, require API
 keys, or place orders. CoinEx support for candle history and a full signal
 scan is a later stage, contingent on passing market-discovery validation.
+The GitHub Actions workflow is manually dispatched; the feature branch does
+not trigger automatic repeated scans on every push.
