@@ -183,11 +183,22 @@ def diagnose_markets():
             raise RuntimeError("CoinEx v2 /spot/market did not return a market list")
     except RuntimeError as v2_error:
         fallback_note = str(v2_error)
-        market_data = normalize_v1_market_info(
-            coinex_http_json("/market/info", base_url=BASE_URL_V1)
-        )
-        api_source = "CoinEx API v1 fallback; market status unavailable"
-    diagnostics, active_pairs = build_market_diagnostics(records, market_data)
+        try:
+            market_data = normalize_v1_market_info(
+                coinex_http_json("/market/info", base_url=BASE_URL_V1)
+            )
+            api_source = "CoinEx API v1 fallback; market status unavailable"
+        except RuntimeError as v1_error:
+            api_source = "CoinEx API unavailable from this runner"
+            fallback_note += " | v1 fallback failed: " + str(v1_error)
+            diagnostics = [
+                [base, exchange, "API_UNAVAILABLE", "", "", 0, 0, "", "",
+                 "CoinEx public market endpoints returned gateway errors; no market absence is inferred"]
+                for base, exchange in records
+            ]
+            active_pairs = []
+    if api_source != "CoinEx API unavailable from this runner":
+        diagnostics, active_pairs = build_market_diagnostics(records, market_data)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     out = scanner.OUT_DIR / f"MEVERD_CoinEx_Market_Diagnostics_{stamp}.xlsx"
     build_diagnostic_workbook(
