@@ -22,6 +22,40 @@ class ReadBasesTests(unittest.TestCase):
                 self.assertEqual(scanner.read_bases(),["BTC","ETH"])
 
 
+    def test_reads_total_list_with_exchange_and_filters_invalid_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"total_symbols.txt"
+            path.write_text("BTC\tKif pol\nETH\ttabdil\nAAVEicon\ttabdil\nBAD\tbit 117\nGRAM(PREV. TONCOIN)\ttabdil\nOIL(USOON)\tKif pol\n",encoding="utf-8")
+            with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
+                self.assertEqual(scanner.read_symbol_records(),[("BTC","Kif pol"),("ETH","tabdil"),("GRAM","tabdil"),("OIL","Kif pol")])
+
+
+    def test_total_list_header_is_ignored_case_insensitively(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"total_symbols.tsv"
+            path.write_text(
+                "SYMBOL\tEXCHANGE\nBTC\tKif pol\nETH\ttabdil\n",
+                encoding="utf-8",
+            )
+            with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
+                self.assertEqual(
+                    scanner.read_symbol_records(),
+                    [("BTC","Kif pol"),("ETH","tabdil")],
+                )
+
+    def test_total_list_duplicate_base_across_exchanges_is_scanned_once_and_labels_are_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"total_symbols.tsv"
+            path.write_text(
+                "symbol\texchange\nGRAM(prev. Toncoin)\ttabdil\nGRAM\tKif pol\nBTC\tKif pol\n",
+                encoding="utf-8",
+            )
+            with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
+                self.assertEqual(
+                    scanner.read_symbol_records(),
+                    [("GRAM","tabdil; Kif pol"),("BTC","Kif pol")],
+                )
+
     def test_tabdil_leverag100_universe_is_clean_and_unique(self):
         path = scanner.ROOT / "data/input/tabdil_leverag100.txt"
         with patch.dict(scanner.os.environ, {"SYMBOL_FILE":str(path)}):
@@ -122,7 +156,7 @@ class WorkbookTests(unittest.TestCase):
                 "latest_traded_signal": latest, "qualified": i == 0,
             })
         result = {
-            "symbol": "TESTUSDT", "data_status": "ANALYZED",
+            "symbol": "TESTUSDT", "exchange": "Kif pol", "data_status": "ANALYZED",
             "closed_bars_available": 300, "closed_bars_used": 300,
             "current_bar_available": True, "history_capped_at_requested_limit": False,
             "categories": categories,
@@ -134,18 +168,18 @@ class WorkbookTests(unittest.TestCase):
             }],
         }
         mapping = [["TEST", "TESTUSDT", "ANALYZED", "Signal engine evaluated",
-                    300, 300, True, False]]
+                    300, 300, True, False, "Kif pol"]]
         summary = {"market": "Binance Spot", "orders_placed": False}
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "report.xlsx"
             scanner.build_workbook([result], mapping, summary, path)
             wb = load_workbook(path, read_only=True, data_only=True)
             expected = {
-                "Qualified_Signals": 21,
-                "Recent_Signals": 18,
-                "All_Symbol_Stats": 21,
-                "Signal_Details": 17,
-                "Symbol_Mapping": 8,
+                "Qualified_Signals": 22,
+                "Recent_Signals": 19,
+                "All_Symbol_Stats": 22,
+                "Signal_Details": 18,
+                "Symbol_Mapping": 9,
                 "Run_Summary": 2,
             }
             self.assertEqual(set(wb.sheetnames), set(expected))
@@ -155,6 +189,8 @@ class WorkbookTests(unittest.TestCase):
                 self.assertGreaterEqual(ws.max_row, 2, sheet)
             self.assertEqual(wb["All_Symbol_Stats"].max_row, 29)
             qualified_headers=[cell.value for cell in wb["Qualified_Signals"][1]]
+            self.assertIn("Exchange", qualified_headers)
+            self.assertEqual(wb["Qualified_Signals"].cell(2, 2).value, "Kif pol")
             self.assertIn("All_Win_Rate_At_Signal_%", qualified_headers)
             self.assertIn("Traded_Win_Rate_At_Signal_%", qualified_headers)
             self.assertEqual(wb["Symbol_Mapping"].cell(2, 1).value, "TEST")

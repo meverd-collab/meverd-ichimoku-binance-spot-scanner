@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[2]
 BASE_URL="https://data-api.binance.vision"
 SYMBOL_FILE=ROOT/"data/input/symbols_607.txt"
 OUT_DIR=ROOT/"output"
-MAX_SYMBOLS_PER_RUN=1000
+MAX_SYMBOLS_PER_RUN=1500
 MIN_CLOSED_BARS=200
 MAX_CLOSED_BARS=2000
 
@@ -31,18 +31,46 @@ def http_json(path, params=None, retries=4):
             time.sleep(min(2**attempt,12))
     raise RuntimeError(f"Binance request failed for {path}: {last_error}")
 
-def read_bases():
+def read_symbol_records():
+    """Read legacy one-column lists or Total List TSV records (symbol, exchange)."""
     selected_file=Path(os.environ.get("SYMBOL_FILE",str(SYMBOL_FILE)))
-    values=[]
-    for line in selected_file.read_text(encoding="utf-8").splitlines():
-        item=line.strip().upper()
-        if item and not item.startswith("#"):
-            values.append(item[:-4] if item.endswith("USDT") else item)
-    if not values:
-        raise RuntimeError("The symbol input file is empty")
-    if len(set(values))!=len(values):
-        raise RuntimeError(f"Duplicate base assets found in symbol input file ({len(values)} rows)")
-    return values
+    exchange_labels={}
+    for line in selected_file.read_text(encoding="utf-8-sig").splitlines():
+        raw=line.strip()
+        if not raw or raw.startswith("#"):
+            continue
+        parts=raw.split("\t",1)
+        # Ignore a real TSV header, regardless of capitalization or UTF-8 BOM.
+        # Headerless legacy symbol lists continue through the normal parser.
+        if (len(parts)>1
+            and parts[0].strip().casefold()=="symbol"
+            and parts[1].strip().casefold()=="exchange"):
+            continue
+        symbol=parts[0].strip().upper()
+        exchange=parts[1].strip() if len(parts)>1 else ""
+        if not symbol:
+            continue
+        # Defensive filtering for imported provider lists.
+        if symbol.endswith("ICON"):
+            continue
+        if exchange and __import__("re").fullmatch(r"(?i)bit\s*\d+",exchange.strip()):
+            continue
+        base=symbol[:-4] if symbol.endswith("USDT") else symbol
+        # Remove exchange/provider annotations in parentheses for Binance base lookup.
+        base=base.split("(",1)[0].strip()
+        if not base:
+            continue
+        labels=exchange_labels.setdefault(base,[])
+        if exchange and exchange not in labels:
+            labels.append(exchange)
+    if not exchange_labels:
+        raise RuntimeError("The symbol input file is empty after filtering")
+    # Binance history is fetched once per normalized base asset. If that base
+    # appears at multiple source exchanges, preserve every label in the report.
+    return [(base,"; ".join(labels)) for base,labels in exchange_labels.items()]
+
+def read_bases():
+    return [base for base,_ in read_symbol_records()]
 
 def get_spot_map():
     info=http_json("/api/v3/exchangeInfo")
@@ -123,7 +151,7 @@ def _style_sheet(ws):
 def build_workbook(results, mapping_rows, summary, output_path):
     wb=Workbook()
     ws=wb.active; ws.title="Qualified_Signals"
-    ws.append(["Symbol","Category","Direction","All_Win_Rate_At_Signal_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_Win_Rate_At_Signal_%","Traded_Closed_N","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"])
+    ws.append(["Symbol","Exchange","Category","Direction","All_Win_Rate_At_Signal_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_Win_Rate_At_Signal_%","Traded_Closed_N","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"])
     all_stats=[]; recent=[]; details=[]
     for result in results:
         status=result.get("data_status","ERROR")
@@ -133,18 +161,18 @@ def build_workbook(results, mapping_rows, summary, output_path):
               result.get("current_bar_available",False),result.get("history_capped_at_requested_limit",False)]
         for stat in result["categories"]:
             a=stat["all_stats"]; t=stat["traded_stats"]; latest=stat["latest_traded_signal"]
-            all_stats.append([result["symbol"],stat["category"],stat["direction"],_safe_num(a["win_rate"]),a["closed"],a["wins"],a["losses"],a["open"],latest["bars_ago"] if latest else "",datetime.fromtimestamp(latest["signal_time"]/1000,tz=timezone.utc).isoformat() if latest else "",latest["entry"] if latest else "",latest["stop_loss"] if latest else "",latest["take_profit"] if latest else "",latest["state"] if latest else "",_safe_num(t["win_rate"]),t["closed"],*meta])
+            all_stats.append([result["symbol"],result.get("exchange",""),stat["category"],stat["direction"],_safe_num(a["win_rate"]),a["closed"],a["wins"],a["losses"],a["open"],latest["bars_ago"] if latest else "",datetime.fromtimestamp(latest["signal_time"]/1000,tz=timezone.utc).isoformat() if latest else "",latest["entry"] if latest else "",latest["stop_loss"] if latest else "",latest["take_profit"] if latest else "",latest["state"] if latest else "",_safe_num(t["win_rate"]),t["closed"],*meta])
             if latest and latest["bars_ago"]<=2:
-                recent.append([result["symbol"],stat["category"],stat["direction"],latest["bars_ago"],datetime.fromtimestamp(latest["signal_time"]/1000,tz=timezone.utc).isoformat(),latest["entry"],latest["stop_loss"],latest["take_profit"],latest["state"],a["win_rate"],a["closed"],t["win_rate"],t["closed"],stat["qualified"],*meta[1:]])
+                recent.append([result["symbol"],result.get("exchange",""),stat["category"],stat["direction"],latest["bars_ago"],datetime.fromtimestamp(latest["signal_time"]/1000,tz=timezone.utc).isoformat(),latest["entry"],latest["stop_loss"],latest["take_profit"],latest["state"],a["win_rate"],a["closed"],t["win_rate"],t["closed"],stat["qualified"],*meta[1:]])
             if stat["qualified"]:
-                ws.append([result["symbol"],stat["category"],stat["direction"],a["win_rate"],a["closed"],a["wins"],a["losses"],a["open"],latest["bars_ago"],datetime.fromtimestamp(latest["signal_time"]/1000,tz=timezone.utc).isoformat(),latest["entry"],latest["stop_loss"],latest["take_profit"],latest["state"],t["win_rate"],t["closed"],*meta])
+                ws.append([result["symbol"],result.get("exchange",""),stat["category"],stat["direction"],a["win_rate"],a["closed"],a["wins"],a["losses"],a["open"],latest["bars_ago"],datetime.fromtimestamp(latest["signal_time"]/1000,tz=timezone.utc).isoformat(),latest["entry"],latest["stop_loss"],latest["take_profit"],latest["state"],t["win_rate"],t["closed"],*meta])
         for sig in result["signals"]:
-            details.append([sig["symbol"],sig["category"],sig["direction"],sig["signal_index"],datetime.fromtimestamp(sig["signal_time"]/1000,tz=timezone.utc).isoformat(),sig["bars_ago"],sig["entry"],sig["stop_loss"],sig["take_profit"],"TP" if sig["result"]==1 else ("SL" if sig["result"]==-1 else "OPEN"),sig["traded"],sig["rr"],*meta])
+            details.append([sig["symbol"],result.get("exchange",""),sig["category"],sig["direction"],sig["signal_index"],datetime.fromtimestamp(sig["signal_time"]/1000,tz=timezone.utc).isoformat(),sig["bars_ago"],sig["entry"],sig["stop_loss"],sig["take_profit"],"TP" if sig["result"]==1 else ("SL" if sig["result"]==-1 else "OPEN"),sig["traded"],sig["rr"],*meta])
     for name,headers,rows in [
-        ("Recent_Signals",["Symbol","Category","Direction","Bars_Ago","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","All_Win_Rate_At_Signal_%","Closed_N","Traded_Win_Rate_At_Signal_%","Traded_Closed_N","Qualified","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],recent),
-        ("All_Symbol_Stats",["Symbol","Category","Direction","All_Win_Rate_At_Signal_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_Win_Rate_At_Signal_%","Traded_Closed_N","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],all_stats),
-        ("Signal_Details",["Symbol","Category","Direction","Signal_Index","Signal_Time_UTC","Bars_Ago","Entry","Stop_Loss","Take_Profit","Result","Traded","RR","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],details),
-        ("Symbol_Mapping",["Input_Base","Binance_Symbol","Status","Reason","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],mapping_rows),
+        ("Recent_Signals",["Symbol","Exchange","Category","Direction","Bars_Ago","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","All_Win_Rate_At_Signal_%","Closed_N","Traded_Win_Rate_At_Signal_%","Traded_Closed_N","Qualified","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],recent),
+        ("All_Symbol_Stats",["Symbol","Exchange","Category","Direction","All_Win_Rate_At_Signal_%","Closed_N","Wins","Losses","Open","Signal_Age_D1","Signal_Time_UTC","Entry","Stop_Loss","Take_Profit","State","Traded_Win_Rate_At_Signal_%","Traded_Closed_N","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],all_stats),
+        ("Signal_Details",["Symbol","Exchange","Category","Direction","Signal_Index","Signal_Time_UTC","Bars_Ago","Entry","Stop_Loss","Take_Profit","Result","Traded","RR","Data_Status","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit"],details),
+        ("Symbol_Mapping",["Input_Base","Binance_Symbol","Status","Reason","Closed_Bars_Available","Closed_Bars_Used","Current_Bar_Available","History_Capped_At_Requested_Limit","Exchange"],mapping_rows),
         ("Run_Summary",["Metric","Value"],[[k,v] for k,v in summary.items()]),
     ]:
         sh=wb.create_sheet(name); sh.append(headers)
@@ -155,7 +183,9 @@ def build_workbook(results, mapping_rows, summary, output_path):
 
 def run_scan():
     candle_limit=get_candle_limit()
-    bases=read_bases()
+    records=read_symbol_records()
+    bases=[base for base,_ in records]
+    exchange_by_base={base:exchange for base,exchange in records}
     selected_bases=bases[:MAX_SYMBOLS_PER_RUN]
     deferred_bases=bases[MAX_SYMBOLS_PER_RUN:]
     server_time=int(http_json("/api/v3/time")["serverTime"])
@@ -166,12 +196,12 @@ def run_scan():
         if sym:
             eligible.append((base,sym))
             mapping_index[base]=len(mapping)
-            mapping.append([base,sym,"PENDING","", "", "", False, False])
+            mapping.append([base,sym,"PENDING","", "", "", False, False, exchange_by_base.get(base,"")])
         else:
             mapping_index[base]=len(mapping)
-            mapping.append([base,"","NOT_AVAILABLE","No active Binance Spot BASE/USDT market","","",False,False])
+            mapping.append([base,"","NOT_AVAILABLE","No active Binance Spot BASE/USDT market","","",False,False,exchange_by_base.get(base,"")])
     for base in deferred_bases:
-        mapping.append([base,"","DEFERRED_OVER_CAP",f"Run cap is {MAX_SYMBOLS_PER_RUN} symbols; input order preserved","","",False,False])
+        mapping.append([base,"","DEFERRED_OVER_CAP",f"Run cap is {MAX_SYMBOLS_PER_RUN} symbols; input order preserved","","",False,False,exchange_by_base.get(base,"")])
     results=[]; errors=[]
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures={pool.submit(fetch_daily_history,sym,server_time,candle_limit):(base,sym) for base,sym in eligible}
@@ -195,6 +225,7 @@ def run_scan():
                     row[3]=f"Requires at least {MIN_CLOSED_BARS} closed daily bars"
                     continue
                 result=analyze_symbol(sym,data["candles"],min_wr=40.0,stats_n=100,fresh_bars=2)
+                result["exchange"]=exchange_by_base.get(base,"")
                 result["closed_bars_available"]=data["closed_bars_available"]
                 result["closed_bars_used"]=data["closed_bars_used"]
                 result["history_capped_at_requested_limit"]=data["history_capped_at_requested_limit"]
