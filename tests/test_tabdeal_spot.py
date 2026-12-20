@@ -1,7 +1,7 @@
 import unittest
 
 from ichimoku_scanner.tabdeal_spot import (
-    extract_markets, is_active_spot, market_key, parse_daily_rows, DAY,
+    extract_markets, is_active_spot, market_key, parse_daily_rows, build_existing_list_mapping, DAY,
 )
 
 
@@ -19,6 +19,16 @@ class TabdealSpotTests(unittest.TestCase):
         self.assertFalse(is_active_spot({"status": "BREAK", "isSpotTradingAllowed": True}))
         self.assertFalse(is_active_spot({"status": "TRADING", "isSpotTradingAllowed": False}))
         self.assertFalse(is_active_spot({"status": "TRADING"}))
+
+    def test_existing_input_list_is_mapped_without_limiting_full_universe(self):
+        markets = [
+            {"baseAsset": "BTC", "tabdealSymbol": "BTC_IRT"},
+            {"baseAsset": "BTC", "tabdealSymbol": "BTC_USDT"},
+            {"baseAsset": "ETH", "tabdealSymbol": "ETH_IRT"},
+        ]
+        rows = build_existing_list_mapping(["BTC", "XRP"], markets)
+        self.assertEqual(rows[0], ["BTC", "ACTIVE_MARKET_FOUND", 2, "BTC_IRT; BTC_USDT"])
+        self.assertEqual(rows[1], ["XRP", "NO_ACTIVE_MARKET", 0, ""])
 
     def test_market_key_prefers_tabdeal_symbol(self):
         self.assertEqual(market_key({"tabdealSymbol": "BTC_IRT", "symbol": "BTCIRT"}), "BTC_IRT")
