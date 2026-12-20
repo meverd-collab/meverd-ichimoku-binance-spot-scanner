@@ -50,6 +50,10 @@ def read_symbol_records():
         if exchange and __import__("re").fullmatch(r"(?i)bit\s*\d+",exchange.strip()):
             continue
         base=symbol[:-4] if symbol.endswith("USDT") else symbol
+        # Remove exchange/provider annotations in parentheses for Binance base lookup.
+        base=base.split("(",1)[0].strip()
+        if not base:
+            continue
         records.append((base,exchange))
     if not records:
         raise RuntimeError("The symbol input file is empty after filtering")
