@@ -229,7 +229,7 @@ class BinanceMarketDiscoveryTests(unittest.TestCase):
     def test_usdt_asset_is_not_silently_removed_as_empty_base(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"total_symbols.tsv"
-            path.write_text("symbol\\texchange\\nUSDT\\tKif pol\\nBTCUSDT\\tKif pol\\n",encoding="utf-8")
+            path.write_text("symbol\texchange\nUSDT\tKif pol\nBTCUSDT\tKif pol\n",encoding="utf-8")
             with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
                 self.assertEqual(scanner.read_symbol_records(),[("USDT","Kif pol"),("BTC","Kif pol")])
 
