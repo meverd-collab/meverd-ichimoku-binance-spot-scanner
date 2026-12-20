@@ -22,7 +22,7 @@ class ReadBasesTests(unittest.TestCase):
                 self.assertEqual(scanner.read_bases(),["BTC","ETH"])
 
 
-    def test_reads_total_list_with_exchange_and_filters_invalid_rows(self):
+    def test_reads_total_list_without_silently_dropping_source_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"total_symbols.txt"
             path.write_text("BTC\tKif pol\nETH\ttabdil\nAAVEicon\ttabdil\nBAD\tbit 117\nGRAM(PREV. TONCOIN)\ttabdil\nOIL(USOON)\tKif pol\n",encoding="utf-8")
