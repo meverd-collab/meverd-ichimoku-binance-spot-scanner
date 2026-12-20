@@ -34,7 +34,7 @@ class ReadBasesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"total_symbols.tsv"
             path.write_text(
-                "symbol\\texchange\\nGRAM(prev. Toncoin)\\ttabdil\\nGRAM\\tKif pol\\nBTC\\tKif pol\\n",
+                "symbol\texchange\nGRAM(prev. Toncoin)\ttabdil\nGRAM\tKif pol\nBTC\tKif pol\n",
                 encoding="utf-8",
             )
             with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
