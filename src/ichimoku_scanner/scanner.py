@@ -70,7 +70,7 @@ def read_bases():
     return [base for base,_ in read_symbol_records()]
 
 QUOTE_PRIORITY = [
-    "USDT", "USDC", "FDUSD", "TUSD", "USDP", "DAI", "BTC", "ETH", "BNB",
+    "USDT", "USDC", "FDUSD", "TUSD", "USDP", "DAI", "USDE", "USDS", "BUSD", "BTC", "ETH", "BNB",
     "EUR", "TRY", "BRL", "GBP", "AUD", "JPY", "RUB", "PLN", "UAH",
 ]
 
@@ -358,11 +358,18 @@ def run_scan():
     below=sum(row[2]=="BELOW_MIN_HISTORY" for row in mapping)
     no_current=sum(row[2]=="NO_CURRENT_BAR" for row in mapping)
     capped=sum(bool(row[7]) for row in mapping)
+    selected_quote_counts={}
+    for base,sym in eligible:
+        quote=selected_markets[base].get("quoteAsset","")
+        selected_quote_counts[quote]=selected_quote_counts.get(quote,0)+1
+    active_pair_count=sum(len(active_markets_by_base.get(base,[])) for base in selected_bases)
     stamp=datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     summary={
         "run_time_utc":datetime.now(timezone.utc).isoformat(),
         "market":"Binance Spot","quote_asset":"MULTI (selected per base asset)","timeframe":"1d",
-        "quote_selection_policy":"USDT, USDC, FDUSD, TUSD, USDP, DAI, BTC, ETH, BNB, then other quotes alphabetically",
+        "quote_selection_policy":"USDT, USDC, FDUSD, TUSD, USDP, DAI, USDE, USDS, BUSD, BTC, ETH, BNB, then other quotes alphabetically",
+        "active_spot_pairs_for_input_assets":active_pair_count,
+        "selected_quote_asset_counts":json.dumps(selected_quote_counts,sort_keys=True),
         "symbol_list":os.environ.get("SYMBOL_LIST","Tabdil List"),
         "symbol_file":Path(os.environ.get("SYMBOL_FILE",str(SYMBOL_FILE))).name,
         "requested_input_symbols":len(bases),"max_symbols_per_run":MAX_SYMBOLS_PER_RUN,
