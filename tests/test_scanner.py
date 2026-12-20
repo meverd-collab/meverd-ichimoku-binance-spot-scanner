@@ -25,7 +25,7 @@ class ReadBasesTests(unittest.TestCase):
     def test_reads_total_list_with_exchange_and_filters_invalid_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"total_symbols.txt"
-            path.write_text("BTC\\tKif pol\\nETH\\ttabdil\\nAAVEicon\\ttabdil\\nBAD\\tbit 117\\n",encoding="utf-8")
+            path.write_text("BTC\tKif pol\nETH\ttabdil\nAAVEicon\ttabdil\nBAD\tbit 117\n",encoding="utf-8")
             with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
                 self.assertEqual(scanner.read_symbol_records(),[("BTC","Kif pol"),("ETH","tabdil")])
 
@@ -141,18 +141,18 @@ class WorkbookTests(unittest.TestCase):
             }],
         }
         mapping = [["TEST", "TESTUSDT", "ANALYZED", "Signal engine evaluated",
-                    300, 300, True, False]]
+                    300, 300, True, False, "Kif pol"]]
         summary = {"market": "Binance Spot", "orders_placed": False}
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "report.xlsx"
             scanner.build_workbook([result], mapping, summary, path)
             wb = load_workbook(path, read_only=True, data_only=True)
             expected = {
-                "Qualified_Signals": 21,
-                "Recent_Signals": 18,
-                "All_Symbol_Stats": 21,
-                "Signal_Details": 17,
-                "Symbol_Mapping": 8,
+                "Qualified_Signals": 22,
+                "Recent_Signals": 19,
+                "All_Symbol_Stats": 22,
+                "Signal_Details": 18,
+                "Symbol_Mapping": 9,
                 "Run_Summary": 2,
             }
             self.assertEqual(set(wb.sheetnames), set(expected))
@@ -162,7 +162,9 @@ class WorkbookTests(unittest.TestCase):
                 self.assertGreaterEqual(ws.max_row, 2, sheet)
             self.assertEqual(wb["All_Symbol_Stats"].max_row, 29)
             qualified_headers=[cell.value for cell in wb["Qualified_Signals"][1]]
-            self.assertIn("Exchange", qualified_headers)\n            self.assertEqual(wb["Qualified_Signals"].cell(2, 2).value, "Kif pol")\n            self.assertIn("All_Win_Rate_At_Signal_%", qualified_headers)
+            self.assertIn("Exchange", qualified_headers)
+            self.assertEqual(wb["Qualified_Signals"].cell(2, 2).value, "Kif pol")
+            self.assertIn("All_Win_Rate_At_Signal_%", qualified_headers)
             self.assertIn("Traded_Win_Rate_At_Signal_%", qualified_headers)
             self.assertEqual(wb["Symbol_Mapping"].cell(2, 1).value, "TEST")
             self.assertEqual(wb["Run_Summary"].cell(3, 1).value, "orders_placed")
