@@ -14,6 +14,7 @@ on:
           - offline
           - live
           - diagnose
+          - gate-probe
         default: offline
       symbol_list:
         description: "Choose the symbol universe to scan using Binance Spot data"
@@ -58,6 +59,15 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.scanner --self-test
+      - name: Run read-only Gate EU Spot connectivity and 2,000-candle probe
+        if: ${{ inputs.scan_mode == 'gate-probe' }}
+        env:
+          PYTHONPATH: src
+          SYMBOL_LIST: Total List
+          SYMBOL_FILE: data/input/TOTAL_LIST.tsv
+        run: |
+          echo "Gate EU public Spot market discovery and BTC daily candles; 2,000 closed candles; read-only."
+          python -m ichimoku_scanner.gate_eu
       - name: Explain live scan was not approved
         if: ${{ inputs.scan_mode == 'offline' }}
         run: echo "Live scan skipped. Select scan_mode=live only when you explicitly approve the live read-only Binance scan."
@@ -82,6 +92,14 @@ jobs:
           echo "Selected symbol file: $SYMBOL_FILE"
           echo "Closed daily candle limit: $CANDLE_LIMIT"
           python -m ichimoku_scanner.scanner
+      - name: Upload Gate EU probe workbook
+        if: ${{ inputs.scan_mode == 'gate-probe' && success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-gate-eu-spot-probe
+          path: output/MEVERD_GateEU_Spot_Probe_*.xlsx
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload market diagnosis
         if: ${{ inputs.scan_mode == 'diagnose' && success() }}
         uses: actions/upload-artifact@v4
