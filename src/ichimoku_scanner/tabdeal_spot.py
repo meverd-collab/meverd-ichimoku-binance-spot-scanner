@@ -296,6 +296,7 @@ def build_report(all_markets, active_markets, outcomes, existing_symbols, server
 
 
 def run():
+    existing_symbols = read_existing_tabdeal_list()
     markets = extract_markets(get_json(f"{API}/exchangeInfo"))
     active = [m for m in markets if is_active_spot(m)]
     if not markets:
