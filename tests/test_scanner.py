@@ -22,6 +22,19 @@ class ReadBasesTests(unittest.TestCase):
                 self.assertEqual(scanner.read_bases(),["BTC","ETH"])
 
 
+    def test_tabdil_leverag100_universe_is_clean_and_unique(self):
+        path = scanner.ROOT / "data/input/tabdil_leverag100.txt"
+        with patch.dict(scanner.os.environ, {"SYMBOL_FILE":str(path)}):
+            bases = scanner.read_bases()
+        self.assertGreater(len(bases), 100)
+        self.assertEqual(len(bases), len(set(bases)))
+        self.assertIn("BTC", bases)
+        self.assertIn("ETH", bases)
+        self.assertIn("AAVE", bases)
+        self.assertIn("XRP", bases)
+        self.assertFalse(any(value.endswith("ICON") for value in bases))
+
+
 class FetchDailyHistoryTests(unittest.TestCase):
     def test_fetches_one_older_bar_when_1000_rows_include_forming_bar(self):
         # 999 closed + one forming bar in the latest-1000 response.

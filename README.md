@@ -7,7 +7,8 @@ Independent, read-only Binance Spot scanner implementing the signal engine from 
 - Binance Spot public market data only; no API key, private endpoint, or order-placement code.
 - Daily timeframe.
 - Configurable daily history: the manual workflow accepts 200 to 2,000 closed daily candles, defaulting to 2,000. Binance's 1,000-candle API page limit is handled through pagination. At least 200 closed candles are required for coverage; signal evaluation begins at 203 closed candles because the unchanged EMA(200) warm-up requires it. The current forming candle is used only as the next-entry OPEN reference.
-- The current input contains 606 unique base assets copied from `meverd-binance-spot-scanner/data/input/symbols_607.txt`. The scanner supports up to 1,000 input symbols per run and preserves input order if the list grows beyond that cap.
+- Three selectable input universes: `Tabdil List`, `Kifpool List`, and `Tabdil Leverag100`. The latter contains the user-provided symbols associated with Tabdeal professional leveraged markets, but signal discovery still uses Binance Spot BASE/USDT market data. It does not query Tabdeal or verify leveraged-market availability.
+- The scanner supports up to 1,000 input symbols per run and preserves input order if the list grows beyond that cap.
 - 14 signal families / 28 directional categories, in the exact source priority order.
 - EMA(100)/EMA(200) hard direction filter.
 - Ichimoku 9/26/52 with displacement 26 and cloud gating; Supertrend ATR(10), factor 3.
@@ -32,12 +33,13 @@ The normal scanner command requests public Binance market data and writes timest
 
 ## GitHub Actions
 
-The workflow is manual-dispatch only. It always runs the offline tests first. Choose `offline` for tests only, or explicitly choose `live` for a read-only Binance market-data scan. For live scans, select `Tabdil List` or `Kifpool List` and set `candle_limit` from 200 to 2,000 (default 2,000). No schedule or automatic trading exists.
+The workflow is manual-dispatch only. It always runs the offline tests first. Choose `offline` for tests only, or explicitly choose `live` for a read-only Binance market-data scan. For live scans, select `Tabdil List`, `Kifpool List`, or `Tabdil Leverag100` and set `candle_limit` from 200 to 2,000 (default 2,000). No schedule or automatic trading exists.
 
 Workflow: [Manual Binance Spot Scan](.github/workflows/manual-scan.yml)
 
 ## Important limitations
 
+- `Tabdil Leverag100` is a symbol universe for Binance Spot signal discovery only. It is not proof that every listed asset is available for professional leveraged trading on Tabdeal. The signal's Binance Spot price path may differ from the Tabdeal contract's execution price, fees, funding/financing, and liquidation conditions.
 - Historical results are gross price-path outcomes. Fees, spread, slippage, liquidity, funding (not applicable to Spot), and execution differences are not modeled.
 - The candle-count fields report the closed bars returned within the selected 200-2,000-bar window, not the listing's lifetime candle count. `History_Capped_At_Requested_Limit=true` means the selected calculation window was fully available; it does not claim that the listing has no older market history. EMA values can differ from a MetaTrader run configured with a longer history because EMA seeding depends on available history.
 - The Python port has been statically compared against the MQL5 source. Offline tests cover indicator calculations, signal-history boundaries, Binance candle classification and older-candle fallback, missing current candles, optional history-request failure, and Excel workbook sheet/column structure. Run the tests with the `--self-test` command shown above before any live scan.

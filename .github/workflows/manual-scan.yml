@@ -12,12 +12,13 @@ on:
           - live
         default: offline
       symbol_list:
-        description: "Choose the same symbol universe used by the Binance Spot Scanner"
+        description: "Choose the symbol universe to scan using Binance Spot data"
         required: true
         type: choice
         options:
           - "Tabdil List"
           - "Kifpool List"
+          - "Tabdil Leverag100"
         default: "Tabdil List"
       candle_limit:
         description: "Number of closed daily candles to use (200-2000)"
@@ -60,7 +61,7 @@ jobs:
         env:
           PYTHONPATH: src
           SYMBOL_LIST: ${{ inputs.symbol_list }}
-          SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || 'data/input/symbols_607.txt' }}
+          SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || (inputs.symbol_list == 'Tabdil Leverag100' && 'data/input/tabdil_leverag100.txt' || 'data/input/symbols_607.txt') }}
           CANDLE_LIMIT: ${{ inputs.candle_limit }}
         run: |
           echo "Selected symbol list: $SYMBOL_LIST"
