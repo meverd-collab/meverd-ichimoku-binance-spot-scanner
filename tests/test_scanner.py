@@ -29,6 +29,20 @@ class ReadBasesTests(unittest.TestCase):
             with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
                 self.assertEqual(scanner.read_symbol_records(),[("BTC","Kif pol"),("ETH","tabdil"),("GRAM","tabdil"),("OIL","Kif pol")])
 
+
+    def test_total_list_duplicate_base_across_exchanges_is_scanned_once_and_labels_are_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"total_symbols.tsv"
+            path.write_text(
+                "symbol\\texchange\\nGRAM(prev. Toncoin)\\ttabdil\\nGRAM\\tKif pol\\nBTC\\tKif pol\\n",
+                encoding="utf-8",
+            )
+            with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
+                self.assertEqual(
+                    scanner.read_symbol_records(),
+                    [("GRAM","tabdil; Kif pol"),("BTC","Kif pol")],
+                )
+
     def test_tabdil_leverag100_universe_is_clean_and_unique(self):
         path = scanner.ROOT / "data/input/tabdil_leverag100.txt"
         with patch.dict(scanner.os.environ, {"SYMBOL_FILE":str(path)}):
