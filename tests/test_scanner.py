@@ -30,6 +30,19 @@ class ReadBasesTests(unittest.TestCase):
                 self.assertEqual(scanner.read_symbol_records(),[("BTC","Kif pol"),("ETH","tabdil"),("GRAM","tabdil"),("OIL","Kif pol")])
 
 
+    def test_total_list_header_is_ignored_case_insensitively(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"total_symbols.tsv"
+            path.write_text(
+                "SYMBOL\\tEXCHANGE\\nBTC\\tKif pol\\nETH\\ttabdil\\n",
+                encoding="utf-8",
+            )
+            with patch.dict(scanner.os.environ,{"SYMBOL_FILE":str(path)}):
+                self.assertEqual(
+                    scanner.read_symbol_records(),
+                    [("BTC","Kif pol"),("ETH","tabdil")],
+                )
+
     def test_total_list_duplicate_base_across_exchanges_is_scanned_once_and_labels_are_preserved(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"total_symbols.tsv"
