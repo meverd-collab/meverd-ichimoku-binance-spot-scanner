@@ -57,6 +57,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       - name: Offline validation
+        if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/test/gate-eu-live-once') && inputs.scan_mode != 'gate-probe' }}
         env:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.scanner --self-test
@@ -68,6 +69,7 @@ jobs:
           SYMBOL_FILE: data/input/TOTAL_LIST.tsv
         run: |
           echo "Gate EU public Spot market discovery and BTC daily candles; 2,000 closed candles; read-only."
+          python -m unittest discover -s tests -p "test_gate_eu.py"
           python -m ichimoku_scanner.gate_eu
       - name: Explain live scan was not approved
         if: ${{ inputs.scan_mode == 'offline' }}
