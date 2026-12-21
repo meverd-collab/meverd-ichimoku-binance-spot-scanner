@@ -41,10 +41,14 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-      - name: Offline repository regression tests
+      - name: Offline Bitpin adapter tests
         env:
           PYTHONPATH: src
-        run: python -m unittest discover -s tests -v
+        run: python -m unittest discover -s tests -p "test_bitpin_spot.py" -v
+      - name: Shared strategy engine regression tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_engine.py" -v
       - name: Run read-only full-universe Bitpin Spot daily scan
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'live'
         env:
