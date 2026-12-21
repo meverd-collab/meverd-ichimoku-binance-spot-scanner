@@ -1,4 +1,8 @@
+import io
+import json
 import unittest
+import urllib.error
+from unittest.mock import patch
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,6 +11,31 @@ from ichimoku_scanner import ramzinex_spot as r
 
 
 class RamzinexSpotTests(unittest.TestCase):
+    def test_get_json_falls_back_to_official_host_after_403(self):
+        payload = {"status": 0, "data": [{"pair_id": 2}]}
+        denied = urllib.error.HTTPError(
+            "https://publicapi.ramzinex.com/exchange/api/v1.0/exchange/pairs",
+            403, "Forbidden", {}, None,
+        )
+        with patch.object(r.urllib.request, "urlopen",
+                          side_effect=[denied, io.BytesIO(json.dumps(payload).encode())]) as mocked:
+            result = r.get_json(r.MARKETS_URL)
+        self.assertEqual(result, payload)
+        self.assertEqual(mocked.call_count, 2)
+        first_req = mocked.call_args_list[0].args[0]
+        second_req = mocked.call_args_list[1].args[0]
+        self.assertEqual(first_req.full_url, r.MARKETS_URL)
+        self.assertEqual(
+            second_req.full_url,
+            r.MARKETS_URL.replace("https://publicapi.ramzinex.com", "https://ramzinex.com"),
+        )
+        self.assertEqual(second_req.get_header("Origin"), "https://ramzinex.com")
+        self.assertEqual(second_req.get_method(), "GET")
+
+    def test_get_json_rejects_non_ramzinex_host(self):
+        with self.assertRaises(ValueError):
+            r.get_json("https://example.com/api")
+
     def test_extract_markets_direct_list(self):
         rows = [{"pair_id": 2}, {"pair_id": 3}]
         self.assertEqual(r.extract_markets({"status": 0, "data": rows}), rows)
