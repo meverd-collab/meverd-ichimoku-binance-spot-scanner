@@ -1,6 +1,13 @@
 name: MEVERD Ramzinex Spot Full-Universe Scan
 
 on:
+  pull_request:
+    paths:
+      - "src/ichimoku_scanner/ramzinex_spot.py"
+      - "tests/test_ramzinex_spot.py"
+      - "src/ichimoku_scanner/engine.py"
+      - "tests/test_engine.py"
+      - ".github/workflows/ramzinex-spot-full-universe.yml"
   workflow_dispatch:
     inputs:
       mode:
