@@ -1,4 +1,4 @@
-name: MEVERD Bitpin Spot Full-Universe Scan
+name: MEVERD Bitpin Spot Full-Universe Production Scan
 
 on:
   push:
@@ -8,15 +8,6 @@ on:
     branches:
       - main
   workflow_dispatch:
-    inputs:
-      mode:
-        description: "offline = Bitpin adapter tests only; live = public read-only full-universe scan"
-        required: true
-        type: choice
-        options:
-          - offline
-          - live
-        default: offline
 
 permissions:
   contents: read
@@ -41,7 +32,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-      - name: Offline Bitpin adapter tests
+      - name: Bitpin adapter regression tests
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_bitpin_spot.py" -v
@@ -49,16 +40,16 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_engine.py" -v
-      - name: Run read-only full-universe Bitpin Spot daily scan
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'live'
+      - name: Run production read-only full-universe Bitpin Spot scan
+        if: github.event_name == 'workflow_dispatch'
         env:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.bitpin_spot
       - name: Upload Bitpin full-universe Excel report
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.mode == 'live'
+        if: always() && github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: meverd-bitpin-spot-full-universe
           path: output/MEVERD_Bitpin_Spot_Full_Universe_Scan_*.xlsx
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 30
