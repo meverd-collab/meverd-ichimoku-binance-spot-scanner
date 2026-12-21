@@ -105,7 +105,7 @@ def parse_daily_rows(payload, now_s: int):
         raise RuntimeError(f"Nobitex UDF history status is not ok: {reason}")
     arrays = [payload.get(k) for k in ("t", "o", "h", "l", "c")]
     if not all(isinstance(a, list) for a in arrays):
-        raise RuntimeError("Nobitex UDF history response is missing OHLC arrays")
+            raise RuntimeError("Nobitex UDF history page {} is missing OHLC arrays".format(page))
     n = min(len(a) for a in arrays)
     volumes = payload.get("v") if isinstance(payload.get("v"), list) else []
     by_time = {}
@@ -145,10 +145,10 @@ def fetch_all_history(pair: str, now_s: int):
             break
         if not isinstance(payload, dict) or payload.get("s") != "ok":
             reason = (payload.get("errmsg") or payload.get("s")) if isinstance(payload, dict) else "invalid response"
-            raise RuntimeError(f"Nobitex UDF history page {page} failed: {reason or \"unknown response\"}")
+            raise RuntimeError("Nobitex UDF history page {} failed: {}".format(page, reason or "unknown response"))
         arrays = [payload.get(k) for k in ("t", "o", "h", "l", "c")]
         if not all(isinstance(a, list) for a in arrays):
-            raise RuntimeError(f"Nobitex UDF history page {page} failed: {reason or \"unknown response\"}")
+            raise RuntimeError("Nobitex UDF history page {} failed: {}".format(page, reason or "unknown response"))
         for key in ("t", "o", "h", "l", "c"):
             combined[key].extend(payload[key])
         volumes = payload.get("v")
