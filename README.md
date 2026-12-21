@@ -111,3 +111,33 @@ the existing signal logic or the Binance/Tabdeal adapters.
   enabled, so scans do not consume Actions quota without an explicit run.
 - Offline adapter tests:
   `PYTHONPATH=src python -m unittest discover -s tests -p "test_bitpin_spot.py" -v`.
+
+
+## Ramzinex Spot full-universe scanner (implementation in progress)
+
+The independent adapter is being added at `src/ichimoku_scanner/ramzinex_spot.py`.
+It reuses the shared `engine.analyze_symbol()` strategy engine and does not
+modify the Bitpin, Wallex, Nobitex, or common strategy code.
+
+- Discovers Ramzinex pairs through the public
+  `/exchange/api/v1.0/exchange/pairs` endpoint.
+- Excludes pairs only when the API explicitly reports
+  `is_temporarily_suspended=true`; missing status is disclosed, not guessed.
+- Uses the public TradingView chart-history route
+  `/exchange/api/v1.0/exchange/chart/tv/history`, with `resolution=1D`,
+  targeting 2,000 closed daily bars plus the current forming bar.
+- The daily-resolution behavior and exact pair chart-symbol mapping still
+  require the first manual live API validation. A third-party Ramzinex
+  connector documents this public chart route and 30-minute candles, but does
+  not establish that the 1D resolution returns the full requested history.
+- The report includes all returned pairs, scan diagnostics, category stats,
+  recent/qualified signals, and signal history. No API key, private endpoint,
+  order placement, or withdrawal capability is used.
+- Manual workflow:
+  `.github/workflows/ramzinex-spot-full-universe.yml`. It defaults to
+  offline tests; live scanning requires an explicit `workflow_dispatch`
+  selection of `mode=live`. No schedule is configured.
+- Offline adapter tests:
+  `PYTHONPATH=src python -m unittest discover -s tests -p "test_ramzinex_spot.py" -v`.
+- Status: code and tests are on
+  `feature/ramzinex-spot-full-universe`; not yet merged or live-validated.
