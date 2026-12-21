@@ -1,0 +1,62 @@
+name: MEVERD Nobitex Spot Full-Universe Scan
+
+on:
+  push:
+    branches: [feature/nobitex-spot-full-universe-scan]
+    paths:
+      - "src/ichimoku_scanner/nobitex_spot.py"
+      - "tests/test_nobitex_spot.py"
+      - ".github/workflows/nobitex-spot-full-universe.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/ichimoku_scanner/nobitex_spot.py"
+      - "tests/test_nobitex_spot.py"
+      - ".github/workflows/nobitex-spot-full-universe.yml"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "offline = adapter tests only; live = public read-only full-universe scan"
+        required: true
+        type: choice
+        options: [offline, live]
+        default: offline
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meverd-nobitex-spot-full-universe-probe
+  cancel-in-progress: false
+
+jobs:
+  nobitex-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Offline Nobitex adapter tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_nobitex_spot.py" -v
+      - name: Run read-only full-universe Nobitex Spot daily scan
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'live'
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.nobitex_spot
+      - name: Upload Nobitex full-universe Excel report
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.mode == 'live'
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-nobitex-spot-full-universe
+          path: output/MEVERD_Nobitex_Spot_Full_Universe_Scan_*.xlsx
+          if-no-files-found: warn
+          retention-days: 14
