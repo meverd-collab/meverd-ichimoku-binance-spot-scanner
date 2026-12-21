@@ -101,11 +101,11 @@ def parse_daily_rows(payload, now_s: int):
     if not isinstance(payload, dict):
         raise RuntimeError("Nobitex UDF history response is not an object")
     if payload.get("s") != "ok":
-        reason = payload.get("errmsg") or payload.get("s") or "unknown UDF status"
-        raise RuntimeError(f"Wallex UDF history status is not ok: {reason}")
+            reason = (payload.get("errmsg") or payload.get("s")) if isinstance(payload, dict) else "invalid response"
+        raise RuntimeError(f"Nobitex UDF history status is not ok: {reason}")
     arrays = [payload.get(k) for k in ("t", "o", "h", "l", "c")]
     if not all(isinstance(a, list) for a in arrays):
-        raise RuntimeError("Wallex UDF history response is missing OHLC arrays")
+        raise RuntimeError("Nobitex UDF history response is missing OHLC arrays")
     n = min(len(a) for a in arrays)
     volumes = payload.get("v") if isinstance(payload.get("v"), list) else []
     by_time = {}
@@ -144,11 +144,11 @@ def fetch_all_history(pair: str, now_s: int):
         if isinstance(payload, dict) and payload.get("s") == "no_data":
             break
         if not isinstance(payload, dict) or payload.get("s") != "ok":
-            reason = payload.get("errmsg") if isinstance(payload, dict) else "invalid response"
-            raise RuntimeError(f"Nobitex UDF history page {page} failed: {reason or payload.get('s')}")
+            reason = (payload.get("errmsg") or payload.get("s")) if isinstance(payload, dict) else "invalid response"
+            raise RuntimeError(f"Nobitex UDF history page {page} failed: {reason or \"unknown response\"}")
         arrays = [payload.get(k) for k in ("t", "o", "h", "l", "c")]
         if not all(isinstance(a, list) for a in arrays):
-            raise RuntimeError(f"Nobitex UDF history page {page} is missing OHLC arrays")
+            raise RuntimeError(f"Nobitex UDF history page {page} failed: {reason or \"unknown response\"}")
         for key in ("t", "o", "h", "l", "c"):
             combined[key].extend(payload[key])
         volumes = payload.get("v")
@@ -218,7 +218,7 @@ def build_report(all_markets, scan_markets, outcomes, now_s, path):
     signal_events = sum(x["result"]["total_signal_events"] for x in analyzed)
     unique_bases = {str(m.get("baseAsset") or "").upper() for m in scan_markets if m.get("baseAsset")}
     metrics = [
-        ["exchange", "Wallex Spot"], ["markets_endpoint", MARKETS_URL],
+        ["exchange", "Nobitex Spot"], ["markets_endpoint", STATS_URL],
         ["history_endpoint", HISTORY_URL],
         ["scan_time_utc", datetime.fromtimestamp(now_s, timezone.utc).isoformat()],
         ["all_markets_returned_by_api", len(all_markets)],
