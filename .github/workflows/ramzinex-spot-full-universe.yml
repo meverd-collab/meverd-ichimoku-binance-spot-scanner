@@ -1,0 +1,54 @@
+name: MEVERD Ramzinex Spot Full-Universe Scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "offline = regression tests only; live = public read-only full-universe scan"
+        required: true
+        type: choice
+        options: [offline, live]
+        default: offline
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meverd-ramzinex-spot-full-universe
+  cancel-in-progress: false
+
+jobs:
+  ramzinex-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Ramzinex adapter regression tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_ramzinex_spot.py" -v
+      - name: Shared strategy engine regression tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_engine.py" -v
+      - name: Run read-only full-universe Ramzinex Spot scan
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'live'
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.ramzinex_spot
+      - name: Upload Ramzinex full-universe Excel report
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.mode == 'live'
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-ramzinex-spot-full-universe
+          path: output/MEVERD_Ramzinex_Spot_Full_Universe_Scan_*.xlsx
+          if-no-files-found: warn
+          retention-days: 30
