@@ -268,9 +268,9 @@ def run():
     all_markets = extract_markets(get_json(MARKETS_URL))
     scan_markets = [m for m in all_markets if market_is_listed(m)]
     if not all_markets:
-        raise RuntimeError("OMPFinex returned no parseable Spot market stats")
+        raise RuntimeError("OMPFinex returned no parseable Spot market rows")
     if not scan_markets:
-        raise RuntimeError("OMPFinex returned no markets explicitly marked open (isClosed=false)")
+        raise RuntimeError("OMPFinex returned no markets explicitly marked LISTED")
     now_s = int(time.time())
     print(json.dumps({
         "stage": "market_universe_loaded",
@@ -308,8 +308,8 @@ def run():
     summary = {
         "output": str(output),
         "all_market_pairs_returned": len(all_markets),
-        "open_market_pairs": len(scan_markets),
-        "closed_market_pairs": sum(m["status"] == "CLOSED" for m in all_markets),
+        "listed_market_pairs": len(scan_markets),
+        "not_listed_market_pairs": sum(not market_is_listed(m) for m in all_markets),
         "status_not_exposed_pairs": sum(m["status"] == "STATUS_NOT_EXPOSED" for m in all_markets),
         "unique_base_assets": len({m.get("baseAsset") for m in scan_markets if m.get("baseAsset")}),
         "pairs_analyzed": sum(x["status"] == "ANALYZED" for x in outcomes),
