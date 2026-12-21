@@ -1,6 +1,9 @@
 name: MEVERD Bitpin Spot Full-Universe Scan
 
 on:
+  push:
+    branches:
+      - feature/bitpin-spot-full-universe
   pull_request:
     branches:
       - main
