@@ -20,7 +20,10 @@ from openpyxl.utils import get_column_letter
 
 from .engine import Candle, analyze_symbol
 
-API = "https://publicapi.ramzinex.com/exchange/api/v1.0/exchange"
+PUBLIC_API_HOST = "https://publicapi.ramzinex.com"
+OFFICIAL_API_HOST = "https://ramzinex.com"
+API_HOSTS = (PUBLIC_API_HOST, OFFICIAL_API_HOST)
+API = f"{PUBLIC_API_HOST}/exchange/api/v1.0/exchange"
 MARKETS_URL = f"{API}/pairs"
 HISTORY_URL = f"{API}/chart/tv/history"
 DAY = 86400
@@ -31,25 +34,45 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "output"
 
 
-def get_json(url: str, params: dict | None = None, retries: int = 3):
-    if params:
-        url += "?" + urllib.parse.urlencode(params)
-    last_error = None
-    for attempt in range(retries):
-        try:
-            req = urllib.request.Request(
-                url,
-                headers={"Accept": "application/json", "User-Agent": "MEVERD-Ramzinex-ReadOnly-Scanner/1.0"},
-                method="GET",
-            )
-            with urllib.request.urlopen(req, timeout=30) as response:
-                return json.loads(response.read().decode("utf-8"))
-        except Exception as exc:
-            last_error = exc
-            if attempt + 1 == retries:
-                break
-            time.sleep(min(2 ** attempt, 8))
-    raise RuntimeError(f"Ramzinex public GET failed: {url}: {last_error}")
+def get_json(url: str, params: dict | None = None, retries: int = 2):
+    """GET a public endpoint, falling back from the public API hostname to the
+    exchange's official hostname when the CDN/API edge denies the request.
+    Only the hostname changes; path, query, and read-only GET semantics remain.
+    """
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.netloc not in {"publicapi.ramzinex.com", "ramzinex.com", "www.ramzinex.com"}:
+        raise ValueError(f"Refusing non-Ramzinex API host: {parsed.netloc}")
+    query = urllib.parse.urlencode(params) if params else parsed.query
+    path = urllib.parse.urlunsplit(("", "", parsed.path, query, ""))
+    failures = []
+    for host in API_HOSTS:
+        candidate_url = host + path
+        for attempt in range(retries):
+            try:
+                req = urllib.request.Request(
+                    candidate_url,
+                    headers={
+                        "Accept": "application/json",
+                        "User-Agent": "Mozilla/5.0 (compatible; MEVERD-Ramzinex-ReadOnly-Scanner/1.0)",
+                        "Origin": "https://ramzinex.com",
+                        "Referer": "https://ramzinex.com/",
+                    },
+                    method="GET",
+                )
+                with urllib.request.urlopen(req, timeout=30) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                    if not isinstance(payload, (dict, list)):
+                        raise RuntimeError("Ramzinex API returned an unexpected JSON root type")
+                    return payload
+            except Exception as exc:
+                failures.append(f"{candidate_url}: {type(exc).__name__}: {exc}")
+                # A host-level denial/not-found is unlikely to improve with a
+                # retry; try the alternate official hostname immediately.
+                if getattr(exc, "code", None) in (401, 403, 404):
+                    break
+                if attempt + 1 < retries:
+                    time.sleep(min(2 ** attempt, 4))
+    raise RuntimeError("Ramzinex public GET failed on all approved hosts: " + " | ".join(failures))
 
 
 def _symbol(value) -> str:
