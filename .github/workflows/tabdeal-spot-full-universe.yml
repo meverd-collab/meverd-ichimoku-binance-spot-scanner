@@ -37,11 +37,12 @@ jobs:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_tabdeal_spot.py" -v
       - name: Run read-only full-universe Tabdeal Spot daily scan
+        if: github.event_name != 'pull_request'
         env:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.tabdeal_spot
       - name: Upload Tabdeal full-universe Excel report
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: meverd-tabdeal-spot-full-universe

@@ -46,7 +46,6 @@ Workflow: [Manual Binance Spot Scan](.github/workflows/manual-scan.yml)
 - Symbols with 200–202 closed bars are recorded as `WARMUP_ONLY` with blank win rates, never a fabricated 0% win rate. Symbols below 200 closed bars are listed in `Symbol_Mapping` but excluded from signal statistics. If Binance does not return a currently forming daily candle, the symbol is marked `NO_CURRENT_BAR` and is not evaluated for new signals.
 - No orders can be placed by this repository.
 
-
 ## Binance Spot market discovery
 
 The scanner now discovers **all active Binance Spot quote pairs**, not only
@@ -80,3 +79,35 @@ In GitHub Actions, choose `scan_mode=diagnose` and `symbol_list=Total List`
 for a read-only exchangeInfo diagnosis. This makes one public market-metadata
 request and does not request candle history, require private API keys, or place
 orders.
+
+## Bitpin Spot full-universe production scanner
+
+The Bitpin Spot adapter is implemented at `src/ichimoku_scanner/bitpin_spot.py`.
+It reuses the shared `engine.analyze_symbol()` strategy engine without changing
+the existing signal logic or the Binance/Tabdeal adapters.
+
+- Discovers active Bitpin Spot pairs from `/api/v1/mkt/markets/` using
+  `tradable=true` and `suspended is not true`.
+- Reads daily OHLCV from the public `/api/v1/mkt/candles/` endpoint.
+- Targets up to 2,000 closed UTC daily candles plus the current forming daily
+  candle; requires at least 200 closed candles for coverage.
+- Generates a separate Excel workbook with market inventory, scan diagnostics,
+  category statistics, recent/qualified signals, and signal history.
+- Uses public GET requests only. No API key, private endpoint, order placement,
+  or withdrawal capability is used.
+- The live full-universe validation completed successfully on 2026-12-21:
+  1,395 markets returned, 1,135 active pairs, 324 analyzed, 800 below the
+  200-closed-candle minimum, 11 without a current daily candle, zero errors,
+  and 4 qualified signal rows. This confirms the live API integration and
+  report generation, but not complete history coverage across every market.
+- The 800 pairs below the minimum history remain visible in
+  `Scan_Diagnostics`; they are not silently dropped or treated as zero-win
+  strategies.
+- Production workflow:
+  [Bitpin Spot Full-Universe Production Scan](.github/workflows/bitpin-spot-full-universe.yml).
+  Pull requests and feature-branch pushes run offline regression tests only.
+  A manual workflow dispatch runs the live, public, read-only full-universe
+  scan and retains its Excel artifact for 30 days. No automatic schedule is
+  enabled, so scans do not consume Actions quota without an explicit run.
+- Offline adapter tests:
+  `PYTHONPATH=src python -m unittest discover -s tests -p "test_bitpin_spot.py" -v`.

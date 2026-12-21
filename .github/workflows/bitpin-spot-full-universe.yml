@@ -1,0 +1,55 @@
+name: MEVERD Bitpin Spot Full-Universe Production Scan
+
+on:
+  push:
+    branches:
+      - feature/bitpin-spot-full-universe
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meverd-bitpin-spot-full-universe
+  cancel-in-progress: false
+
+jobs:
+  bitpin-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Bitpin adapter regression tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_bitpin_spot.py" -v
+      - name: Shared strategy engine regression tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_engine.py" -v
+      - name: Run production read-only full-universe Bitpin Spot scan
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.bitpin_spot
+      - name: Upload Bitpin full-universe Excel report
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-bitpin-spot-full-universe
+          path: output/MEVERD_Bitpin_Spot_Full_Universe_Scan_*.xlsx
+          if-no-files-found: warn
+          retention-days: 30
