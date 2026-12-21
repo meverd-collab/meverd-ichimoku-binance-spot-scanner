@@ -310,7 +310,7 @@ def run():
         "all_market_pairs_returned": len(all_markets),
         "listed_market_pairs": len(scan_markets),
         "not_listed_market_pairs": sum(not market_is_listed(m) for m in all_markets),
-        "status_not_exposed_pairs": sum(m["status"] == "STATUS_NOT_EXPOSED" for m in all_markets),
+        "status_not_exposed_pairs": sum(not m.get("status") for m in all_markets),
         "unique_base_assets": len({m.get("baseAsset") for m in scan_markets if m.get("baseAsset")}),
         "pairs_analyzed": sum(x["status"] == "ANALYZED" for x in outcomes),
         "warmup_only": sum(x["status"] == "WARMUP_ONLY" for x in outcomes),
