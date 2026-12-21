@@ -80,3 +80,33 @@ In GitHub Actions, choose `scan_mode=diagnose` and `symbol_list=Total List`
 for a read-only exchangeInfo diagnosis. This makes one public market-metadata
 request and does not request candle history, require private API keys, or place
 orders.
+
+
+## Bitpin Spot full-universe scanner
+
+A separate Bitpin Spot adapter is available at `src/ichimoku_scanner/bitpin_spot.py`.
+It reuses the shared `engine.analyze_symbol()` implementation without changing
+the signal engine or the existing Binance/Tabdeal adapters.
+
+- Discovers every active public Bitpin Spot pair from `/api/v1/mkt/markets/`
+  using `tradable=true` and `suspended=false` (or an omitted suspension flag).
+- Requests daily OHLCV from the public `/api/v1/mkt/candles/` endpoint.
+- Targets 2,000 closed daily candles plus the current forming daily candle;
+  requires at least 200 closed candles for coverage, with signal warm-up
+  inherited unchanged from the shared EMA(200) engine.
+- Produces a separate workbook named
+  `MEVERD_Bitpin_Spot_Full_Universe_Scan_*.xlsx` with market inventory,
+  scan diagnostics, category statistics, recent/qualified signals, and signal
+  history.
+- Uses public GET requests only. No API key, private endpoint, order placement,
+  or withdrawal capability is used.
+- Manual workflow:
+  [Bitpin Spot Full-Universe Scan](.github/workflows/bitpin-spot-full-universe.yml).
+  It defaults to `offline` adapter tests. `live` must be explicitly selected
+  to request public market data.
+- Offline adapter tests:
+  `PYTHONPATH=src python -m unittest discover -s tests -p "test_bitpin_spot.py" -v`.
+
+The Bitpin live response shape and availability of the in-progress daily candle
+must be confirmed by a separately approved read-only live probe before treating
+a full-universe run as validated.
