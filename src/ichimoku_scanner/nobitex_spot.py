@@ -101,7 +101,7 @@ def parse_daily_rows(payload, now_s: int):
     if not isinstance(payload, dict):
         raise RuntimeError("Nobitex UDF history response is not an object")
     if payload.get("s") != "ok":
-            reason = (payload.get("errmsg") or payload.get("s")) if isinstance(payload, dict) else "invalid response"
+        reason = payload.get("errmsg") or payload.get("s") or "unknown UDF status"
         raise RuntimeError(f"Nobitex UDF history status is not ok: {reason}")
     arrays = [payload.get(k) for k in ("t", "o", "h", "l", "c")]
     if not all(isinstance(a, list) for a in arrays):
