@@ -1,0 +1,46 @@
+name: MEVERD OMPFinex Spot Full-Universe Scan
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "offline = adapter tests only; live = public read-only full-universe scan"
+        required: true
+        type: choice
+        options: [offline, live]
+        default: offline
+permissions:
+  contents: read
+concurrency:
+  group: meverd-ompfinex-spot-full-universe
+  cancel-in-progress: false
+jobs:
+  ompfinex-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Offline OMPFinex adapter tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_ompfinex_spot.py" -v
+      - name: Run read-only full-universe OMPFinex Spot daily scan
+        if: inputs.mode == 'live'
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.ompfinex_spot
+      - name: Upload OMPFinex full-universe Excel report
+        if: always() && inputs.mode == 'live'
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-ompfinex-spot-full-universe
+          path: output/MEVERD_OMPFinex_Spot_Full_Universe_Scan_*.xlsx
+          if-no-files-found: warn
+          retention-days: 14
