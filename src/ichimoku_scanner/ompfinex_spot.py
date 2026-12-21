@@ -208,7 +208,7 @@ def build_report(all_markets, scan_markets, outcomes, now_s, path):
         summary.append(row)
 
     ws = wb.create_sheet("Exchange_Market_List")
-    ws.append(["OMPFinex_Symbol", "Base_Asset", "Quote_Asset", "Reported_Status", "Included_In_Scan", "Latest_Price", "24h_Source_Volume", "Created_At"])
+    ws.append(["OMPFinex_Symbol", "Chart_Symbol", "Base_Asset", "Quote_Asset", "Reported_Status", "Visible", "Included_In_Scan", "Last_Price_IRR_or_USDT", "24h_Volume"])
     scan_keys = {market_key(m) for m in scan_markets}
     for m in all_markets:
         ws.append([market_key(m), m.get("chartSymbol", ""), m.get("baseAsset", ""), m.get("quoteAsset", ""),
@@ -277,7 +277,7 @@ def run():
         "all_market_pairs_returned": len(all_markets),
         "listed_market_pairs": len(scan_markets),
         "not_listed_market_pairs": sum(not market_is_listed(m) for m in all_markets),
-        "status_not_exposed_pairs": sum(m["status"] == "STATUS_NOT_EXPOSED" for m in all_markets),
+        "status_not_exposed_pairs": sum(not m.get("status") for m in all_markets),
     }, ensure_ascii=False), flush=True)
     outcomes = []
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
