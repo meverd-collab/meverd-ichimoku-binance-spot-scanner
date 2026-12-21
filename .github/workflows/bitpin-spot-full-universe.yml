@@ -1,6 +1,9 @@
 name: MEVERD Bitpin Spot Full-Universe Scan
 
 on:
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       mode:
@@ -40,12 +43,12 @@ jobs:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -v
       - name: Run read-only full-universe Bitpin Spot daily scan
-        if: inputs.mode == 'live'
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'live'
         env:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.bitpin_spot
       - name: Upload Bitpin full-universe Excel report
-        if: always() && inputs.mode == 'live'
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.mode == 'live'
         uses: actions/upload-artifact@v4
         with:
           name: meverd-bitpin-spot-full-universe
