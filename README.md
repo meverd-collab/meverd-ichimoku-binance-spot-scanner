@@ -102,7 +102,7 @@ the signal engine or the existing Binance/Tabdeal adapters.
   or withdrawal capability is used.
 - Manual workflow:
   [Bitpin Spot Full-Universe Scan](.github/workflows/bitpin-spot-full-universe.yml).
-  It defaults to `offline` adapter tests. `live` must be explicitly selected
+  It defaults to `offline` full-repository regression tests. `live` must be explicitly selected
   to request public market data.
 - Offline adapter tests:
   `PYTHONPATH=src python -m unittest discover -s tests -p "test_bitpin_spot.py" -v`.
