@@ -1,6 +1,12 @@
 name: MEVERD Nobitex Spot Full-Universe Scan
 
 on:
+  push:
+    branches: [feature/nobitex-spot-full-universe-scan]
+    paths:
+      - "src/ichimoku_scanner/nobitex_spot.py"
+      - "tests/test_nobitex_spot.py"
+      - ".github/workflows/nobitex-spot-full-universe.yml"
   pull_request:
     branches: [main]
     paths:
