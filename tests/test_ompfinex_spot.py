@@ -31,6 +31,27 @@ class OMPFinexSpotTests(unittest.TestCase):
   with patch("ichimoku_scanner.ompfinex_spot.fetch_all_history",return_value=(p,1)):
    with patch("ichimoku_scanner.ompfinex_spot.analyze_symbol",return_value={"data_status":"ANALYZED"}) as analyze: fetch_market_history(m,now)
   self.assertIsNotNone(analyze.call_args); candles=analyze.call_args.args[1]; self.assertEqual(len(candles),201); self.assertEqual(candles[0].open,100); self.assertEqual(candles[0].close,110); self.assertEqual(candles[-1].open,110)
+ def test_missing_forming_bar_uses_live_market_price_snapshot(self):
+  now=1_800_000_000; today=now//DAY*DAY
+  p={"s":"ok","t":[today-(200-i)*DAY for i in range(200)],"o":["10"]*200,"h":["12"]*200,"l":["9"]*200,"c":["11"]*200,"v":["5"]*200}
+  m=extract_markets(self.payload)[0]
+  with patch("ichimoku_scanner.ompfinex_spot.fetch_all_history",return_value=(p,1)):
+   with patch("ichimoku_scanner.ompfinex_spot.analyze_symbol",return_value={"data_status":"ANALYZED"}) as analyze:
+    outcome=fetch_market_history(m,now)
+  candles=analyze.call_args.args[1]
+  self.assertEqual(outcome["status"],"ANALYZED")
+  self.assertEqual(outcome["entry_reference"],"LIVE_MARKET_PRICE_SNAPSHOT")
+  self.assertEqual(candles[-1].open,float(m["price"]))
+  self.assertEqual(candles[-1].high,candles[-1].low)
+ def test_missing_forming_bar_and_invalid_ticker_price_stays_unanalyzed(self):
+  now=1_800_000_000; today=now//DAY*DAY
+  p={"s":"ok","t":[today-(200-i)*DAY for i in range(200)],"o":["10"]*200,"h":["12"]*200,"l":["9"]*200,"c":["11"]*200,"v":["5"]*200}
+  m=dict(extract_markets(self.payload)[0]); m["price"]="0"
+  with patch("ichimoku_scanner.ompfinex_spot.fetch_all_history",return_value=(p,1)):
+   outcome=fetch_market_history(m,now)
+  self.assertEqual(outcome["status"],"NO_CURRENT_BAR")
+  self.assertEqual(outcome["entry_reference"],"UNAVAILABLE")
+  self.assertIsNone(outcome["result"])
  def test_usdt_chart_prices_not_scaled(self):
   now=1_800_000_000; today=now//DAY*DAY; p={"s":"ok","t":[today-(200-i)*DAY for i in range(200)]+[today],"o":["10"]*200+["11"],"h":["12"]*200+["13"],"l":["9"]*200+["10"],"c":["11"]*200+["12"],"v":["5"]*201}
   m=extract_markets(self.payload)[1]
