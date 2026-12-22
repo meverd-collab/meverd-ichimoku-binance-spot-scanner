@@ -9,7 +9,7 @@ Independent, public-data-only daily Ichimoku scanner for OMPFinex Spot markets.
 - Market rows are included only when `status=LISTED`; when `isVisible` is present it must be `true`.
 - Exchange symbols use `IRR` for Rial markets, while the chart feed uses `IRT` (for example, `BTCIRR` -> `BTCIRT`).
 - The public OMPFinex chart feed's IRT candles are reported in Toman; OHLC values are multiplied by 10 before analysis so the workbook's IRT market prices are in Rial. USDT quote prices are not scaled.
-- Candle timestamps are treated as UTC Unix seconds. Only closed daily candles count toward the minimum history; the current forming candle is used only as the next-bar open reference.
+- Candle timestamps are treated as UTC Unix seconds. Only closed daily candles count toward the minimum history. If the UDF endpoint omits the forming daily candle, the latest public market ticker price is used as an explicitly labelled live entry-price snapshot. This snapshot is not described as the daily candle open; if neither source provides a valid price, the pair remains unanalysed.
 
 ## Scan rules
 
@@ -17,7 +17,7 @@ Independent, public-data-only daily Ichimoku scanner for OMPFinex Spot markets.
 - Minimum 200 closed daily candles; the shared Ichimoku engine retains its warm-up rules.
 - Shared engine unchanged: 28 signal categories, 40% minimum historical win-rate filter, 100-signal statistics window, freshness of 2 closed bars.
 - Every listed IRT and USDT Spot pair is scanned independently.
-- Excel diagnostics distinguish analyzed, warm-up, insufficient history, missing current candle, and API/data errors.
+- Excel diagnostics distinguish analyzed, warm-up, insufficient history, unavailable entry reference, API/data errors, and the source used for each entry reference.
 
 ## Safety and execution
 
