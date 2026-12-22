@@ -137,7 +137,7 @@ def is_active_spot(market: dict) -> bool:
     return market_status(market) == "ACTIVE"
 
 
-def parse_candle_rows(payload, now_s: int):
+def parse_candle_rows(payload, now_s: int, bar_seconds: int = BAR_SECONDS):
     data = unwrap_data(payload)
     rows = data.get("results")
     if rows is None:
