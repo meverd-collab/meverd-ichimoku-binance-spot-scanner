@@ -124,5 +124,5 @@ It reuses the unchanged shared `engine.analyze_symbol()` strategy engine.
 - Generates a timestamped Excel workbook with market inventory, scan diagnostics, category statistics, recent/qualified signals, and signal history.
 - No API key, private endpoint, order placement, or withdrawal capability is used.
 - Offline adapter tests: `PYTHONPATH=src python -m unittest discover -s tests -p "test_bit24_spot.py" -v`.
-- Production workflow: [Bit24 Spot Full-Universe Scanner](.github/workflows/bit24-spot-full-universe.yml). Pull requests run offline regression tests only. Live scanning is a separate manual dispatch and requires setting `run_live=true`; it is not scheduled or run automatically.
+- Production workflow: [Bit24 Spot Full-Universe Production Scan](.github/workflows/bit24-spot-full-universe.yml). It follows the Bitpin workflow pattern: pull requests and feature-branch pushes run offline regression tests only; a manual workflow dispatch runs the read-only scan across **all active Bit24 Spot markets automatically**, with no watchlist, symbol selection, or market cap. The Excel artifact is retained for 30 days. No scheduled or automatic live scan is enabled.
 - Live endpoint access, candle-history depth, and Excel output are not yet validated. Do not merge this adapter until the manual read-only live scan succeeds and its Excel artifact is reviewed.
