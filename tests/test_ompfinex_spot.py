@@ -26,15 +26,15 @@ class OMPFinexSpotTests(unittest.TestCase):
   with patch("ichimoku_scanner.ompfinex_spot.get_json",return_value=p) as mocked: fetch_all_history("BTCIRT",1_800_000_000)
   self.assertTrue(mocked.call_args.args[0].endswith("/v2/udf/real/history")); self.assertEqual(mocked.call_args.args[1]["symbol"],"BTCIRT"); self.assertEqual(mocked.call_args.args[1]["resolution"],"1D")
  def test_irr_chart_prices_scaled_to_rial(self):
-  now=1_800_000_000; today=now//DAY*DAY; p={"s":"ok","t":[today-DAY,today],"o":["10","11"],"h":["12","13"],"l":["9","10"],"c":["11","12"],"v":["5","6"]}
+  now=1_800_000_000; today=now//DAY*DAY; p={"s":"ok","t":[today-(200-i)*DAY for i in range(200)]+[today],"o":["10"]*200+["11"],"h":["12"]*200+["13"],"l":["9"]*200+["10"],"c":["11"]*200+["12"],"v":["5"]*201}
   m=extract_markets(self.payload)[0]
   with patch("ichimoku_scanner.ompfinex_spot.fetch_all_history",return_value=(p,1)):
    with patch("ichimoku_scanner.ompfinex_spot.analyze_symbol",return_value={"data_status":"ANALYZED"}) as analyze: fetch_market_history(m,now)
-  candles=analyze.call_args.args[1]; self.assertEqual(candles[0].open,100); self.assertEqual(candles[0].close,110); self.assertEqual(candles[-1].open,110)
+  self.assertIsNotNone(analyze.call_args); candles=analyze.call_args.args[1]; self.assertEqual(len(candles),201); self.assertEqual(candles[0].open,100); self.assertEqual(candles[0].close,110); self.assertEqual(candles[-1].open,110)
  def test_usdt_chart_prices_not_scaled(self):
-  now=1_800_000_000; today=now//DAY*DAY; p={"s":"ok","t":[today-DAY,today],"o":["10","11"],"h":["12","13"],"l":["9","10"],"c":["11","12"],"v":["5","6"]}
+  now=1_800_000_000; today=now//DAY*DAY; p={"s":"ok","t":[today-(200-i)*DAY for i in range(200)]+[today],"o":["10"]*200+["11"],"h":["12"]*200+["13"],"l":["9"]*200+["10"],"c":["11"]*200+["12"],"v":["5"]*201}
   m=extract_markets(self.payload)[1]
   with patch("ichimoku_scanner.ompfinex_spot.fetch_all_history",return_value=(p,1)):
    with patch("ichimoku_scanner.ompfinex_spot.analyze_symbol",return_value={"data_status":"ANALYZED"}) as analyze: fetch_market_history(m,now)
-  candles=analyze.call_args.args[1]; self.assertEqual(candles[0].open,10); self.assertEqual(candles[0].close,11)
+  self.assertIsNotNone(analyze.call_args); candles=analyze.call_args.args[1]; self.assertEqual(len(candles),201); self.assertEqual(candles[0].open,10); self.assertEqual(candles[0].close,11)
 if __name__=="__main__": unittest.main()
