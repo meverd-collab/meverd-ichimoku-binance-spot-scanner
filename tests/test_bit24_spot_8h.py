@@ -1,8 +1,18 @@
 import unittest
+import io
+import urllib.error
 from unittest.mock import patch
-from ichimoku_scanner.bit24_spot_8h import BAR_SECONDS, parse_candle_rows, probe_resolution, fetch_all_history
+from ichimoku_scanner.bit24_spot_8h import BAR_SECONDS, parse_candle_rows, probe_resolution, fetch_all_history, get_json
 
 class Bit24EightHourTests(unittest.TestCase):
+    def test_http_validation_body_is_preserved_in_error(self):
+        error = urllib.error.HTTPError(
+            "https://pro.bit24.cash/api/v3/markets/ohclv", 422,
+            "Unprocessable Entity", {}, io.BytesIO(b'{"message":"unsupported resolution"}')
+        )
+        with patch("ichimoku_scanner.bit24_spot_8h.urllib.request.urlopen", side_effect=error):
+            with self.assertRaisesRegex(RuntimeError, "unsupported resolution"):
+                get_json("https://pro.bit24.cash/api/v3/markets/ohclv", {"resolution":"480"}, retries=1)
     def test_parse_closed_and_current_8h_bars(self):
         now=1_800_000_000
         current=(now//BAR_SECONDS)*BAR_SECONDS
