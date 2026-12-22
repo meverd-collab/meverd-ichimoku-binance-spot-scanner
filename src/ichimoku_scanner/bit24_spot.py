@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import time
 import urllib.parse
 import urllib.request
@@ -133,6 +134,19 @@ def market_status(market: dict) -> str:
 
 def is_active_spot(market: dict) -> bool:
     return market_status(market) == "ACTIVE"
+
+
+def select_scan_markets(active_markets: list[dict], limit_value: str | None = None) -> list[dict]:
+    """Optional small live probe; the complete inventory remains separately reported."""
+    if limit_value in (None, ""):
+        return list(active_markets)
+    try:
+        limit = int(limit_value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"BIT24_MAX_MARKETS must be a positive integer, got {limit_value!r}") from exc
+    if limit < 1:
+        raise ValueError(f"BIT24_MAX_MARKETS must be >= 1, got {limit}")
+    return list(active_markets[:limit])
 
 
 def parse_candle_rows(payload, now_s: int):
@@ -415,18 +429,20 @@ def run():
     active_markets = [market for market in all_markets if is_active_spot(market)]
     if not active_markets:
         raise RuntimeError("Bit24 returned no markets explicitly marked active for Spot orders")
+    selected_markets = select_scan_markets(active_markets, os.environ.get("BIT24_MAX_MARKETS"))
     now_s = int(datetime.now(timezone.utc).timestamp())
     print(json.dumps({
         "stage": "market_universe_loaded",
         "all_spot_market_pairs": len(all_markets),
         "active_spot_pairs": len(active_markets),
+        "pairs_selected_for_scan": len(selected_markets),
         "strategy_engine": "shared_unchanged",
         "live_data_mode": "public_read_only",
     }, ensure_ascii=False), flush=True)
 
     outcomes = []
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        futures = {pool.submit(fetch_market_history, market, now_s): market for market in active_markets}
+        futures = {pool.submit(fetch_market_history, market, now_s): market for market in selected_markets}
         for future in as_completed(futures):
             market = futures[future]
             base, quote = market_parts(market)
@@ -439,7 +455,7 @@ def run():
                     "result": None, "error": str(exc),
                 })
             done = len(outcomes)
-            if done == 1 or done % 10 == 0 or done == len(active_markets):
+            if done == 1 or done % 10 == 0 or done == len(selected_markets):
                 last = outcomes[-1]
                 print(json.dumps({
                     "stage": "market_scan_progress", "completed": done,
@@ -455,6 +471,8 @@ def run():
         "output": str(output),
         "all_spot_markets": len(all_markets),
         "active_spot_pairs": len(active_markets),
+        "pairs_selected_for_scan": len(selected_markets),
+        "pairs_not_yet_analyzed": len(active_markets) - len(outcomes),
         "pairs_analyzed": sum(item["status"] == "ANALYZED" for item in outcomes),
         "warmup_only": sum(item["status"] == "WARMUP_ONLY" for item in outcomes),
         "below_min_history": sum(item["status"] == "BELOW_MIN_HISTORY" for item in outcomes),
