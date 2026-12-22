@@ -239,12 +239,12 @@ def fetch_market_history(market: dict, now_s: int, resolution: str):
     if current is None:
         return {
             **common, "status": "NO_CURRENT_BAR", "result": None,
-            "error": "Bit24 did not return the currently forming UTC daily candle",
+            "error": "Bit24 did not return the currently forming UTC 8-hour candle",
         }
     if len(closed) < MIN_CLOSED:
         return {
             **common, "status": "BELOW_MIN_HISTORY", "result": None,
-            "error": f"Requires at least {MIN_CLOSED} closed daily candles",
+            "error": f"Requires at least {MIN_CLOSED} closed 8-hour candles",
         }
     bars = closed + [current]
     candles = [
@@ -302,7 +302,7 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         ["pairs_with_history_and_current_bar_analyzed", len(analyzed)],
         ["pairs_warmup_only_200_to_202_closed_bars", len(warmup)],
         ["pairs_below_200_closed_bars", len(below)],
-        ["pairs_without_current_daily_bar", len(no_current)],
+        ["pairs_without_current_8-hour_bar", len(no_current)],
         ["pairs_with_data_or_api_errors", len(errors)],
         ["pairs_not_yet_analyzed", len(active_markets) - len(outcomes)],
         ["closed_8h_candles_target", TARGET_CLOSED],
