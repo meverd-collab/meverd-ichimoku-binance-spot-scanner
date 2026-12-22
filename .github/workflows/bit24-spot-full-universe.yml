@@ -1,0 +1,58 @@
+name: MEVERD Bit24 Spot Full-Universe Scanner
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      run_live:
+        description: "Run the public read-only full-universe scan after offline tests"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meverd-bit24-spot-full-universe
+  cancel-in-progress: false
+
+jobs:
+  bit24-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Bit24 adapter offline tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_bit24_spot.py" -v
+      - name: Shared strategy engine regression tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_engine.py" -v
+      - name: Run public read-only Bit24 Spot full-universe scan
+        if: github.event_name == 'workflow_dispatch' && inputs.run_live
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.bit24_spot
+      - name: Upload Bit24 full-universe Excel report
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_live
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-bit24-spot-full-universe
+          path: output/MEVERD_Bit24_Spot_Full_Universe_Scan_*.xlsx
+          if-no-files-found: warn
+          retention-days: 30
