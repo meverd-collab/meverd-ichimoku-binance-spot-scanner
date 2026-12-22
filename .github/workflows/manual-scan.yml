@@ -15,8 +15,6 @@ on:
           - live
           - diagnose
           - gate-probe
-          - bit24-smoke
-          - bit24-live
         default: offline
       symbol_list:
         description: "Choose the symbol universe to scan using Binance Spot data"
@@ -62,7 +60,7 @@ jobs:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.scanner --self-test
       - name: Run read-only Gate EU Spot connectivity and 2,000-candle probe
-        if: ${{ inputs.scan_mode == 'gate-probe' }}
+        if: ${{ inputs.scan_mode == 'gate-probe' && github.ref != 'refs/heads/feature/bit24-spot-full-universe' }}
         env:
           PYTHONPATH: src
           SYMBOL_LIST: Total List
@@ -74,7 +72,7 @@ jobs:
         if: ${{ inputs.scan_mode == 'offline' }}
         run: echo "Live scan skipped. Select scan_mode=live only when you explicitly approve the live read-only Binance scan."
       - name: Run limited public read-only Bit24 smoke scan
-        if: ${{ inputs.scan_mode == 'bit24-smoke' }}
+        if: ${{ inputs.scan_mode == 'gate-probe' && github.ref == 'refs/heads/feature/bit24-spot-full-universe' }}
         env:
           PYTHONPATH: src
           BIT24_MAX_MARKETS: "3"
@@ -82,14 +80,14 @@ jobs:
           echo "Bit24 public Spot API smoke scan: at most 3 active pairs; no orders."
           python -m ichimoku_scanner.bit24_spot
       - name: Run full public read-only Bit24 Spot scan
-        if: ${{ inputs.scan_mode == 'bit24-live' }}
+        if: ${{ inputs.scan_mode == 'live' && github.ref == 'refs/heads/feature/bit24-spot-full-universe' }}
         env:
           PYTHONPATH: src
         run: |
           echo "Bit24 full active Spot universe; public GET only; no orders."
           python -m ichimoku_scanner.bit24_spot
       - name: Run read-only Binance market diagnosis
-        if: ${{ inputs.scan_mode == 'diagnose' }}
+        if: ${{ inputs.scan_mode == 'diagnose' && github.ref != 'refs/heads/feature/bit24-spot-full-universe' }}
         env:
           PYTHONPATH: src
           SYMBOL_LIST: ${{ inputs.symbol_list }}
@@ -98,7 +96,7 @@ jobs:
           echo "Running read-only Binance exchangeInfo diagnosis; no candle requests or orders."
           python -m ichimoku_scanner.scanner --diagnose-markets
       - name: Run live Binance Spot scan
-        if: ${{ inputs.scan_mode == 'live' }}
+        if: ${{ inputs.scan_mode == 'live' && github.ref != 'refs/heads/feature/bit24-spot-full-universe' }}
         env:
           PYTHONPATH: src
           SYMBOL_LIST: ${{ inputs.symbol_list }}
@@ -110,7 +108,7 @@ jobs:
           echo "Closed daily candle limit: $CANDLE_LIMIT"
           python -m ichimoku_scanner.scanner
       - name: Upload Bit24 scan workbook
-        if: ${{ (inputs.scan_mode == 'bit24-smoke' || inputs.scan_mode == 'bit24-live') && success() }}
+        if: ${{ (inputs.scan_mode == 'gate-probe' || inputs.scan_mode == 'live') && github.ref == 'refs/heads/feature/bit24-spot-full-universe' && success() }}
         uses: actions/upload-artifact@v4
         with:
           name: meverd-bit24-spot-full-universe
