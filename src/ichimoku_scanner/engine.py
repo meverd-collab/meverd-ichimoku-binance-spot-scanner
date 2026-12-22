@@ -162,18 +162,21 @@ def _stats_as_of(seq, signal_index, entry_index, stats_n=100):
             "gross_r":sum((x.rr if x.result==1 else -1.0) for x in closed)}
 
 def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float=40.0,
-                   stats_n: int=100, fresh_bars: int=2) -> dict:
+                   stats_n: int=100, fresh_bars: int=2,
+                   max_closed_bars: int=2000) -> dict:
     if len(candles)<201:
         raise ValueError(f"{symbol}: at least 200 closed daily bars plus current bar are required; got {max(0,len(candles)-1)} closed")
-    if len(candles)>2001:
-        raise ValueError(f"{symbol}: at most 2,000 closed daily bars plus current bar are supported")
+    if max_closed_bars < 200:
+        raise ValueError("max_closed_bars must be at least 200")
+    if len(candles)>max_closed_bars+1:
+        raise ValueError(f"{symbol}: at most {max_closed_bars:,} closed bars plus current bar are supported")
     if any(candles[i].open_time>=candles[i+1].open_time for i in range(len(candles)-1)):
         raise ValueError(f"{symbol}: candles must be strictly chronological")
     closed_count=len(candles)-1
     if closed_count<200:
         return {"symbol":symbol,"data_status":"BELOW_MIN_HISTORY",
                 "closed_bars_available":closed_count,"closed_bars_used":0,
-                "history_capped_at_2000":False,"current_bar_available":True,
+                "history_capped_at_2000":False,"history_capped_at_requested_limit":False,"current_bar_available":True,
                 "total_signal_events":0,"qualified_count":0,"categories":[],"signals":[]}
     if closed_count<203:
         empty_stats={"closed":0,"wins":0,"losses":0,"open":0,"win_rate":None,"gross_r":0.0}
@@ -346,7 +349,8 @@ def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float=40.0,
         x["category_index"]))
     return {"symbol":symbol,"data_status":"ANALYZED",
             "closed_bars":closed_count,"closed_bars_available":closed_count,
-            "closed_bars_used":closed_count,"history_capped_at_2000":closed_count>=2000,
+            "closed_bars_used":closed_count,"history_capped_at_2000":(max_closed_bars==2000 and closed_count>=2000),
+            "history_capped_at_requested_limit":closed_count>=max_closed_bars,
             "current_bar_available":True,
             "total_signal_events":len(records),"qualified_count":sum(x["qualified"] for x in category_rows),
             "categories":category_rows,"signals":[asdict(x) for x in records]}
