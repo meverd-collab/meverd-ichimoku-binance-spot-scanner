@@ -116,7 +116,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Upload Gate EU probe workbook
-        if: ${{ inputs.scan_mode == 'gate-probe' && success() }}
+        if: ${{ inputs.scan_mode == 'gate-probe' && github.ref != 'refs/heads/feature/bit24-spot-full-universe' && success() }}
         uses: actions/upload-artifact@v4
         with:
           name: meverd-gate-eu-spot-probe
@@ -124,7 +124,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload market diagnosis
-        if: ${{ inputs.scan_mode == 'diagnose' && success() }}
+        if: ${{ inputs.scan_mode == 'diagnose' && github.ref != 'refs/heads/feature/bit24-spot-full-universe' && success() }}
         uses: actions/upload-artifact@v4
         with:
           name: meverd-binance-market-diagnostics
@@ -132,7 +132,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload Excel scan reports
-        if: ${{ inputs.scan_mode == 'live' && success() }}
+        if: ${{ inputs.scan_mode == 'live' && github.ref != 'refs/heads/feature/bit24-spot-full-universe' && success() }}
         uses: actions/upload-artifact@v4
         with:
           name: meverd-ichimoku-binance-excel
