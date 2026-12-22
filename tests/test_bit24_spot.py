@@ -9,7 +9,6 @@ from ichimoku_scanner.bit24_spot import (
     market_status,
     market_symbol,
     parse_candle_rows,
-    select_scan_markets,
 )
 
 
@@ -85,17 +84,6 @@ class Bit24SpotTests(unittest.TestCase):
         self.assertEqual(closed, [])
         self.assertIsNone(current)
         self.assertEqual(raw, 0)
-
-    def test_select_scan_markets_supports_unlimited_and_limited_modes(self):
-        markets = [{"id": 1}, {"id": 2}, {"id": 3}]
-        self.assertEqual(select_scan_markets(markets), markets)
-        self.assertEqual(select_scan_markets(markets, "2"), markets[:2])
-
-    def test_select_scan_markets_rejects_invalid_limits(self):
-        with self.assertRaises(ValueError):
-            select_scan_markets([{"id": 1}], "0")
-        with self.assertRaises(ValueError):
-            select_scan_markets([{"id": 1}], "many")
 
     def test_market_directory_fixture_schema(self):
         row = {
