@@ -38,7 +38,7 @@ jobs:
         env: {PYTHONPATH: src}
         run: python -m unittest discover -s tests -p "test_bit24_spot_8h.py" -v
       - name: Bit24 8H API capability probe (public read-only)
-        if: github.event_name == 'push' || github.event_name == 'pull_request' || inputs.mode == 'probe'
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'probe'
         env: {PYTHONPATH: src}
         run: python -m ichimoku_scanner.bit24_spot_8h --probe-only
       - name: Full active-market 8H scan (public read-only)
