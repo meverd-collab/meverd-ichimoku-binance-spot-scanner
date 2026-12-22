@@ -1,0 +1,55 @@
+name: MEVERD All Exchanges Confirmed Signals Report
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "offline = coordinator tests only; live = run all available exchange scanners"
+        required: true
+        type: choice
+        options:
+          - offline
+          - live
+        default: offline
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meverd-all-exchanges-confirmed-signals
+  cancel-in-progress: false
+
+jobs:
+  coordinator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run offline coordinator tests
+        if: inputs.mode == 'offline'
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_aggregate_spot_scans.py" -v
+      - name: Run all available read-only Spot scanners and consolidate qualified signals
+        if: inputs.mode == 'live'
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.aggregate_spot_scans
+      - name: Upload consolidated Excel and run summary
+        if: always() && inputs.mode == 'live'
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-all-exchanges-confirmed-signals
+          path: |
+            output/MEVERD_All_Exchanges_Confirmed_Signals_*.xlsx
+            output/MEVERD_All_Exchanges_Summary_*.json
+          if-no-files-found: warn
+          retention-days: 30
