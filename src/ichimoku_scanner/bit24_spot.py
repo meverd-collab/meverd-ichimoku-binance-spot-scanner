@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import math
-import os
 import time
 import urllib.parse
 import urllib.request
@@ -134,19 +133,6 @@ def market_status(market: dict) -> str:
 
 def is_active_spot(market: dict) -> bool:
     return market_status(market) == "ACTIVE"
-
-
-def select_scan_markets(active_markets: list[dict], limit_value: str | None = None) -> list[dict]:
-    """Optional small live probe; the complete inventory remains separately reported."""
-    if limit_value in (None, ""):
-        return list(active_markets)
-    try:
-        limit = int(limit_value)
-    except (TypeError, ValueError) as exc:
-        raise ValueError(f"BIT24_MAX_MARKETS must be a positive integer, got {limit_value!r}") from exc
-    if limit < 1:
-        raise ValueError(f"BIT24_MAX_MARKETS must be >= 1, got {limit}")
-    return list(active_markets[:limit])
 
 
 def parse_candle_rows(payload, now_s: int):
@@ -429,7 +415,7 @@ def run():
     active_markets = [market for market in all_markets if is_active_spot(market)]
     if not active_markets:
         raise RuntimeError("Bit24 returned no markets explicitly marked active for Spot orders")
-    selected_markets = select_scan_markets(active_markets, os.environ.get("BIT24_MAX_MARKETS"))
+    selected_markets = active_markets
     now_s = int(datetime.now(timezone.utc).timestamp())
     print(json.dumps({
         "stage": "market_universe_loaded",
