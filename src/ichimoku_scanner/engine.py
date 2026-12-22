@@ -165,7 +165,7 @@ def analyze_symbol(symbol: str, candles: list[Candle], min_wr: float=40.0,
                    stats_n: int=100, fresh_bars: int=2,
                    max_closed_bars: int=2000) -> dict:
     if len(candles)<201:
-        raise ValueError(f"{symbol}: at least 200 closed daily bars plus current bar are required; got {max(0,len(candles)-1)} closed")
+        raise ValueError(f"{symbol}: at least 200 closed bars plus current bar are required; got {max(0,len(candles)-1)} closed")
     if max_closed_bars < 200:
         raise ValueError("max_closed_bars must be at least 200")
     if len(candles)>max_closed_bars+1:
