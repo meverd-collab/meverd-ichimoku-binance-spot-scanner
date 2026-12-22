@@ -133,10 +133,25 @@ def fetch_market_history(market: dict, now_s: int):
     closed = [scaled(row) for row in closed]
     current = scaled(current) if current is not None else None
     base, quote = market.get("baseAsset", ""), market.get("quoteAsset", "")
+    entry_reference = "CURRENT_DAILY_BAR_OPEN"
     if current is None:
-        return {"pair":pair,"chart_symbol":chart_symbol,"base":base,"quote":quote,"status":"NO_CURRENT_BAR",
-                "closed":len(closed),"raw":raw_count,"pages":requests_read,"result":None,
-                "error":"OMPFinex UDF history did not return the current forming daily candle"}
+        # The UDF feed may expose only completed daily candles. Use the market
+        # ticker snapshot as an explicitly labelled entry-price proxy; never
+        # pretend it is the open of a forming daily candle.
+        try:
+            snapshot_price = float(market.get("price"))
+        except (TypeError, ValueError, OverflowError):
+            snapshot_price = 0.0
+        if math.isfinite(snapshot_price) and snapshot_price > 0 and closed:
+            synthetic_time = int(closed[-1][0]) + DAY
+            current = [synthetic_time, snapshot_price, snapshot_price,
+                       snapshot_price, snapshot_price, 0.0]
+            entry_reference = "LIVE_MARKET_PRICE_SNAPSHOT"
+        else:
+            return {"pair":pair,"chart_symbol":chart_symbol,"base":base,"quote":quote,"status":"NO_CURRENT_BAR",
+                    "closed":len(closed),"raw":raw_count,"pages":requests_read,"result":None,
+                    "entry_reference":"UNAVAILABLE",
+                    "error":"No forming daily candle and no valid positive market ticker price for an entry reference"}
     if len(closed) < MIN_CLOSED:
         return {"pair":pair,"chart_symbol":chart_symbol,"base":base,"quote":quote,"status":"BELOW_MIN_HISTORY",
                 "closed":len(closed),"raw":raw_count,"pages":requests_read,"result":None,
@@ -147,9 +162,10 @@ def fetch_market_history(market: dict, now_s: int):
     result = analyze_symbol(pair,candles,min_wr=40.0,stats_n=100,fresh_bars=2)
     result["exchange"] = "OMPFinex Spot"
     result["history_requests"] = requests_read
+    result["entry_reference"] = entry_reference
     return {"pair":pair,"chart_symbol":chart_symbol,"base":base,"quote":quote,
             "status":result.get("data_status","ERROR"),"closed":len(closed),"raw":raw_count,
-            "pages":requests_read,"result":result,"error":""}
+            "pages":requests_read,"result":result,"entry_reference":entry_reference,"error":""}
 
 
 def style(ws):
@@ -200,7 +216,8 @@ def build_report(all_markets, scan_markets, outcomes, now_s, path):
         ["api_keys_required", False], ["private_endpoints_used", False],
         ["orders_placed", False],
         ["market_status_note", "Only status=LISTED markets are included; if isVisible is supplied, it must be true."],
-        ["price_unit_note", "OMPFinex UDF IRT candles are scaled from Toman to Rial before analysis; USDT prices remain unchanged."],
+        ["price_unit_note", "OMPFinex UDF IRT candles are scaled from Toman to Rial before analysis; USDT prices remain unchanged. Live ticker snapshot prices are used as-is in the market quote unit."],
+        ["entry_reference_note", "If a forming daily candle is unavailable, the latest market ticker price is used only as a labelled live entry-price snapshot; it is not represented as the daily candle open."],
         ["history_note", "Up to 2,000 closed UTC daily candles plus the current forming candle are requested per market."],
     ]
     summary.append(["Metric", "Value"])
@@ -219,7 +236,7 @@ def build_report(all_markets, scan_markets, outcomes, now_s, path):
     diag.append(["OMPFinex_Symbol", "Chart_Symbol", "Base_Asset", "Quote_Asset", "Scan_Status", "Closed_Daily_Bars", "Raw_Bars_Returned", "History_Requests", "Signal_Events", "Qualified_Categories", "Error"])
     for x in outcomes:
         result = x.get("result") or {}
-        diag.append([x["pair"], x.get("chart_symbol", ""), x["base"], x["quote"], x["status"], x["closed"], x["raw"], x.get("pages", 0),
+        diag.append([x["pair"], x.get("chart_symbol", ""), x["base"], x["quote"], x["status"], x.get("entry_reference", result.get("entry_reference", "")), x["closed"], x["raw"], x.get("pages", 0),
                      result.get("total_signal_events", 0), result.get("qualified_count", 0), x.get("error", "")])
 
     stats = wb.create_sheet("All_Category_Stats")
