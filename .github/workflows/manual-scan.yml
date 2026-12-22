@@ -15,6 +15,8 @@ on:
           - live
           - diagnose
           - gate-probe
+          - bit24-smoke
+          - bit24-live
         default: offline
       symbol_list:
         description: "Choose the symbol universe to scan using Binance Spot data"
@@ -71,6 +73,21 @@ jobs:
       - name: Explain live scan was not approved
         if: ${{ inputs.scan_mode == 'offline' }}
         run: echo "Live scan skipped. Select scan_mode=live only when you explicitly approve the live read-only Binance scan."
+      - name: Run limited public read-only Bit24 smoke scan
+        if: ${{ inputs.scan_mode == 'bit24-smoke' }}
+        env:
+          PYTHONPATH: src
+          BIT24_MAX_MARKETS: "3"
+        run: |
+          echo "Bit24 public Spot API smoke scan: at most 3 active pairs; no orders."
+          python -m ichimoku_scanner.bit24_spot
+      - name: Run full public read-only Bit24 Spot scan
+        if: ${{ inputs.scan_mode == 'bit24-live' }}
+        env:
+          PYTHONPATH: src
+        run: |
+          echo "Bit24 full active Spot universe; public GET only; no orders."
+          python -m ichimoku_scanner.bit24_spot
       - name: Run read-only Binance market diagnosis
         if: ${{ inputs.scan_mode == 'diagnose' }}
         env:
@@ -92,6 +109,14 @@ jobs:
           echo "Selected symbol file: $SYMBOL_FILE"
           echo "Closed daily candle limit: $CANDLE_LIMIT"
           python -m ichimoku_scanner.scanner
+      - name: Upload Bit24 scan workbook
+        if: ${{ (inputs.scan_mode == 'bit24-smoke' || inputs.scan_mode == 'bit24-live') && success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-bit24-spot-full-universe
+          path: output/MEVERD_Bit24_Spot_Full_Universe_Scan_*.xlsx
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload Gate EU probe workbook
         if: ${{ inputs.scan_mode == 'gate-probe' && success() }}
         uses: actions/upload-artifact@v4
