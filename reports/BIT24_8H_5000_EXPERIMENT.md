@@ -11,3 +11,5 @@ This experiment is isolated from the existing daily Bit24 adapter.
 - Safety: public GET only; no credentials, private endpoints, orders, or trading.
 
 The 8-hour API capability probe and a full-universe live report are separate validation gates. The full scan remains manual-only.
+
+The workflow entry is also registered on `main` so pull-request validation can execute against the proposed branch without merging the scanner code.
