@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import math
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -47,6 +48,17 @@ def get_json(url: str, params: dict | None = None, retries: int = 3):
                 if isinstance(payload, dict) and payload.get("success") is False:
                     raise RuntimeError(payload.get("error") or "API success=false")
                 return payload
+        except urllib.error.HTTPError as exc:
+            try:
+                response_body = exc.read().decode("utf-8", errors="replace")[:1000]
+            except Exception:
+                response_body = "<response body unavailable>"
+            last_error = RuntimeError(
+                f"HTTP {exc.code} {exc.reason}; response={response_body!r}"
+            )
+            if attempt + 1 == retries:
+                break
+            time.sleep(min(2 ** attempt, 8))
         except Exception as exc:
             last_error = exc
             if attempt + 1 == retries:
