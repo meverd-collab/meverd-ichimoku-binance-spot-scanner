@@ -5,6 +5,7 @@ on:
       - experiment/bit24-spot-8h-5000-main
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
       mode:
