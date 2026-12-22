@@ -2,7 +2,7 @@ name: MEVERD Bit24 Spot 8H 5000-Candle Experiment
 on:
   push:
     branches:
-      - experiment/bit24-spot-8h-5000-candles
+      - experiment/bit24-spot-8h-5000-main
   pull_request:
     branches: [main]
   workflow_dispatch:
