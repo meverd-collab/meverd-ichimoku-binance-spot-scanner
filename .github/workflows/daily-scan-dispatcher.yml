@@ -38,11 +38,10 @@ jobs:
             fi
           }
 
-          # Seven implemented adapters. Ramzinex is intentionally excluded:
-          # its workflow file exists, but its scanner module is not in main.
+          # Six active exchanges. Kifpool is temporarily paused by user request.
+          # Ramzinex is excluded because its scanner module is not in main.
           dispatch_scan bit24-spot-full-universe.yml
           dispatch_scan bitpin-spot-full-universe.yml
-          dispatch_scan kifpool-spot-full-universe.yml
           dispatch_scan nobitex-spot-full-universe.yml -f mode=live
           dispatch_scan ompfinex-spot-full-universe.yml -f mode=live
           dispatch_scan tabdeal-spot-full-universe.yml
@@ -52,4 +51,4 @@ jobs:
             echo "::error::${failures} scanner workflow(s) could not be dispatched."
             exit 1
           fi
-          echo "All seven implemented scanner workflows were dispatched."
+          echo "All six active scanner workflows were dispatched."
