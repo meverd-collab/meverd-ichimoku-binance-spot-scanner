@@ -1,5 +1,9 @@
 import tempfile
 import unittest
+import urllib.error
+from email.message import Message
+from io import BytesIO
+from unittest.mock import patch
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -12,10 +16,23 @@ from ichimoku_scanner.kifpool_spot import (
     normalize_market,
     parse_candle_rows,
     build_report,
+    get_json,
 )
 
 
 class KifpoolSpotTests(unittest.TestCase):
+    def test_get_json_retries_429_and_respects_retry_after(self):
+        headers = Message()
+        headers["Retry-After"] = "3"
+        rate_limited = urllib.error.HTTPError(
+            "https://api.kifpool.app/test", 429, "Too Many Requests", headers, None
+        )
+        with patch("ichimoku_scanner.kifpool_spot.urllib.request.urlopen",
+                   side_effect=[rate_limited, BytesIO(b'{"ok": true}')]), \
+             patch("ichimoku_scanner.kifpool_spot.time.sleep") as sleep:
+            self.assertEqual(get_json("https://api.kifpool.app/test", retries=2), {"ok": True})
+        sleep.assert_called_once_with(3.0)
+
     def test_normalizes_usdt_and_irt_pairs(self):
         usdt = normalize_market({
             "ticker": "BTCUSDT", "symbol": "BTC", "full_name": "BTCUSDT",
