@@ -245,8 +245,8 @@ class KifpoolSpotTests(unittest.TestCase):
             }
             persist_scan_state([outcome], db)
             history = [
-                [expected - (199 - i) * DAY, 10+i, 12+i, 9+i, 11+i, 100+i]
-                for i in range(200) if i != 80
+                [expected - (204 - i) * DAY, 10+i, 12+i, 9+i, 11+i, 100+i]
+                for i in range(205) if i != 80
             ]
             history.append([expected + DAY, 211, 213, 210, 212, 300])
             persist_candle_history("BTCUSDT", history, db)
