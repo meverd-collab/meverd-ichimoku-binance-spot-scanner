@@ -1,0 +1,71 @@
+name: MEVERD Daily Confirmed Signals and Gmail Delivery
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+    - cron: "0 3 * * *"
+  workflow_run:
+    workflows:
+      - MEVERD Bit24 Spot Full-Universe Production Scan
+      - MEVERD Bitpin Spot Full-Universe Production Scan
+      - MEVERD Kifpool Spot Full-Universe Production Scan
+      - MEVERD Nobitex Spot Full-Universe Scan
+      - MEVERD OMPFinex Spot Full-Universe Scan
+      - MEVERD Tabdeal Spot Full-Universe Scan
+      - MEVERD Wallex Spot Full-Universe Scan
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: meverd-daily-email-collector
+  cancel-in-progress: false
+
+jobs:
+  collect-and-email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Collect completed scanner artifacts and send report
+        env:
+          PYTHONPATH: src
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GMAIL_USERNAME: ${{ secrets.GMAIL_USERNAME }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          REPORT_EMAIL_TO: ${{ secrets.REPORT_EMAIL_TO }}
+        run: python -m ichimoku_scanner.daily_report_email
+      - name: Set report marker name
+        if: success() && hashFiles('daily-report-sent.flag') != ''
+        run: echo "REPORT_DAY=$(date -u +%Y%m%d)" >> "$GITHUB_ENV"
+      - name: Upload sent marker to prevent duplicate emails
+        if: success() && hashFiles('daily-report-sent.flag') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-daily-report-sent-${{ env.REPORT_DAY }}
+          path: daily-report-sent.flag
+          retention-days: 7
+      - name: Retain the daily Excel and diagnostics
+        if: success() && hashFiles('output/MEVERD_Daily_Confirmed_Signals_*.xlsx') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-daily-report-${{ github.run_id }}
+          path: |
+            output/MEVERD_Daily_Confirmed_Signals_*.xlsx
+            output/MEVERD_Daily_Scan_Summary_*.json
+          retention-days: 30
