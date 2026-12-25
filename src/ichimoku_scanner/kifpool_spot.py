@@ -536,13 +536,14 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         item = outcome_by_symbol.get(symbol)
         if item is None:
             base, quote = market_parts(market)
-            diag.append([symbol, base, quote, "NOT_PROCESSED", "NOT_AVAILABLE", "",
+            diag.append([symbol, base, quote, "NOT_PROCESSED", "NOT_AVAILABLE", "NOT_AVAILABLE", "",
                          0, 0, 0, 0, 0, "Not processed before the latest checkpoint."])
             continue
         result = item.get("result") or {}
         diag.append([
             item["symbol"], item["base"], item["quote"], item["status"],
-            "SQLITE_CACHE" if item.get("reused_from_state") else "LIVE_API",
+            "SQLITE_CACHE" if item.get("reused_from_state") else f"LIVE_API_{item.get('history_mode', 'UNKNOWN')}",
+            item.get("history_mode", "SQLITE_CACHE" if item.get("reused_from_state") else "UNKNOWN"),
             datetime.fromtimestamp(item.get("last_closed_candle", 0), timezone.utc).isoformat()
             if item.get("last_closed_candle") else "",
             item["closed"], item["raw"], item.get("history_requests", 0),
