@@ -417,6 +417,9 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         ["pairs_below_200_closed_bars", len(below)],
         ["pairs_without_current_daily_bar", len(no_current)],
         ["pairs_with_data_or_api_errors", len(errors)],
+        ["pairs_reused_from_previous_state", sum(1 for x in outcomes if x.get("reused_from_state"))],
+        ["pairs_newly_scanned_this_run", sum(1 for x in outcomes if not x.get("reused_from_state"))],
+        ["latest_closed_utc_candle", datetime.fromtimestamp((scan_time_s // DAY) * DAY - DAY, timezone.utc).isoformat()],
         ["pairs_not_yet_analyzed", len(active_markets) - len(outcomes)],
         ["closed_daily_candles_target", TARGET_CLOSED],
         ["minimum_closed_daily_candles", MIN_CLOSED],
@@ -453,6 +456,7 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
     diag = wb.create_sheet("Scan_Diagnostics")
     diag.append([
         "Kifpool_Symbol", "Base_Asset", "Quote_Asset", "Scan_Status",
+        "Result_Source", "Last_Closed_Candle_UTC",
         "Closed_Daily_Bars", "Raw_Bars_Returned", "History_GET_Requests",
         "Signal_Events", "Qualified_Categories", "Error",
     ])
@@ -462,12 +466,15 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         item = outcome_by_symbol.get(symbol)
         if item is None:
             base, quote = market_parts(market)
-            diag.append([symbol, base, quote, "NOT_PROCESSED", 0, 0, 0, 0, 0,
-                         "Not processed before the latest checkpoint."])
+            diag.append([symbol, base, quote, "NOT_PROCESSED", "NOT_AVAILABLE", "",
+                         0, 0, 0, 0, 0, "Not processed before the latest checkpoint."])
             continue
         result = item.get("result") or {}
         diag.append([
             item["symbol"], item["base"], item["quote"], item["status"],
+            "SQLITE_CACHE" if item.get("reused_from_state") else "LIVE_API",
+            datetime.fromtimestamp(item.get("last_closed_candle", 0), timezone.utc).isoformat()
+            if item.get("last_closed_candle") else "",
             item["closed"], item["raw"], item.get("history_requests", 0),
             result.get("total_signal_events", 0), result.get("qualified_count", 0),
             item.get("error", ""),
@@ -637,7 +644,7 @@ def run():
                     "completed": completed,
                     "total": len(listed_markets),
                     "workbook": str(output_path.relative_to(ROOT)),
-        "state_database": str(STATE_DB.relative_to(ROOT)),
+                    "state_database": str(STATE_DB.relative_to(ROOT)),
                 }, ensure_ascii=False), flush=True)
 
     persist_scan_state(outcomes)
