@@ -111,3 +111,18 @@ the existing signal logic or the Binance/Tabdeal adapters.
   enabled, so scans do not consume Actions quota without an explicit run.
 - Offline adapter tests:
   `PYTHONPATH=src python -m unittest discover -s tests -p "test_bitpin_spot.py" -v`.
+
+## Bit24 Spot full-universe scanner
+
+The independent Bit24 adapter is implemented at `src/ichimoku_scanner/bit24_spot.py`.
+It reuses the unchanged shared `engine.analyze_symbol()` strategy engine.
+
+- Reads the public Pro market directory at `https://pro.bit24.cash/api/v3/markets`, follows every `last_page`, and checks the API-reported `total_data` against the fetched inventory.
+- Includes markets explicitly marked active by `bot_order_status`; all returned market rows, including inactive or status-unknown rows, remain visible in `Exchange_Market_List`.
+- Reads daily OHLCV from `/markets/ohclv` using public GET requests and the `1D` resolution. The requested 2,000-day window is split into two bounded time ranges and deduplicated by candle timestamp.
+- Targets up to 2,000 closed UTC daily candles plus the current forming daily candle; at least 200 closed candles are required for coverage.
+- Generates a timestamped Excel workbook with market inventory, scan diagnostics, category statistics, recent/qualified signals, and signal history.
+- No API key, private endpoint, order placement, or withdrawal capability is used.
+- Offline adapter tests: `PYTHONPATH=src python -m unittest discover -s tests -p "test_bit24_spot.py" -v`.
+- Production workflow: [Bit24 Spot Full-Universe Production Scan](.github/workflows/bit24-spot-full-universe.yml). It follows the Bitpin workflow pattern: pull requests and feature-branch pushes run offline regression tests only; a manual workflow dispatch runs the read-only scan across **all active Bit24 Spot markets automatically**, with no watchlist, symbol selection, or market cap. The Excel artifact is retained for 30 days. No scheduled or automatic live scan is enabled.
+- Live endpoint access, candle-history depth, and Excel output are not yet validated. Do not merge this adapter until the manual read-only live scan succeeds and its Excel artifact is reviewed.
