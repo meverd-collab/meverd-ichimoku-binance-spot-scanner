@@ -1,0 +1,52 @@
+name: MEVERD Kifpool Spot Full-Universe Production Scan
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meverd-kifpool-spot-full-universe
+  cancel-in-progress: false
+
+jobs:
+  kifpool-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Kifpool adapter regression tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_kifpool_spot.py" -v
+      - name: Shared strategy engine regression tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_engine.py" -v
+      - name: Run production read-only full-universe Kifpool Spot scan
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.kifpool_spot
+      - name: Upload Kifpool full-universe Excel report
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-kifpool-spot-full-universe
+          path: output/MEVERD_Kifpool_Spot_Full_Universe_Scan_*.xlsx
+          if-no-files-found: warn
+          retention-days: 30
