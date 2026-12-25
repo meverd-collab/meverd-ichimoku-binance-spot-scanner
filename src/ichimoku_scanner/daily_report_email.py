@@ -23,8 +23,8 @@ from ichimoku_scanner.aggregate_spot_scans import (
 )
 
 API = "https://api.github.com"
-REPO = os.environ["GITHUB_REPOSITORY"]
-TOKEN = os.environ["GITHUB_TOKEN"]
+REPO = os.getenv("GITHUB_REPOSITORY", "")
+TOKEN = os.getenv("GITHUB_TOKEN", "")
 HEADERS = {
     "Authorization": f"Bearer {TOKEN}",
     "Accept": "application/vnd.github+json",
@@ -155,6 +155,8 @@ def send_email(path: Path, summary_path: Path, day: str, partial: bool, counts: 
 
 
 def main() -> int:
+    if not REPO or not TOKEN:
+        raise RuntimeError("GITHUB_REPOSITORY and GITHUB_TOKEN are required.")
     now = datetime.now(timezone.utc)
     day = now.strftime("%Y%m%d")
     day_start = now.replace(hour=0, minute=30, second=0, microsecond=0)
