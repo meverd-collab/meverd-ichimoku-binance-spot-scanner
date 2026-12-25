@@ -292,10 +292,11 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
     summary.append(["Metric", "Value"])
     metrics = [
         ["exchange", "Kifpool Spot"],
-        ["markets_endpoint", MARKETS_URL],
-        ["history_endpoint", CANDLES_URL],
+        ["currencies_endpoint", CURRENCIES_URL],
+        ["symbol_search_endpoint", SEARCH_URL],
+        ["history_endpoint", HISTORY_URL],
         ["scan_time_utc", datetime.fromtimestamp(scan_time_s, timezone.utc).isoformat()],
-        ["all_exchange_spot_markets_returned", len(all_markets)],
+        ["all_kifpool_spot_pairs_discovered", len(all_markets)],
         ["listed_spot_market_pairs", len(active_markets)],
         ["unique_base_assets_in_listed_markets", len({market_parts(m)[0] for m in active_markets if market_parts(m)[0]})],
         ["pairs_with_history_and_current_bar_analyzed", len(analyzed)],
