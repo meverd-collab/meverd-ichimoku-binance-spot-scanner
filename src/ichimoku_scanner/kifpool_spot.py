@@ -92,15 +92,21 @@ def load_scan_state(db_path: Path = STATE_DB) -> dict[str, dict]:
             FROM scan_state
         """).fetchall()
         coverage = connection.execute("""
-            SELECT symbol, COUNT(*), MAX(candle_time) FROM candles GROUP BY symbol
+            SELECT symbol, COUNT(*), MIN(candle_time), MAX(candle_time)
+            FROM candles GROUP BY symbol
         """).fetchall()
     keys = ("symbol", "base", "quote", "last_closed_candle", "last_successful_scan",
             "last_status", "last_error", "closed", "raw", "result_json")
     result = {row[0]: dict(zip(keys, row)) for row in rows}
-    for symbol, count, latest in coverage:
+    for symbol, count, first, latest in coverage:
         if symbol in result:
-            result[symbol]["stored_candle_count"] = int(count)
-            result[symbol]["latest_stored_candle"] = int(latest)
+            count, first, latest = int(count), int(first), int(latest)
+            result[symbol]["stored_candle_count"] = count
+            result[symbol]["latest_stored_candle"] = latest
+            result[symbol]["stored_history_contiguous"] = (
+                first % DAY == 0 and latest % DAY == 0
+                and (latest - first) // DAY + 1 == count
+            )
     return result
 
 
@@ -140,6 +146,20 @@ def persist_candle_history(symbol: str, rows: list[list[float]], db_path: Path =
         """, (symbol, symbol, TARGET_CLOSED + 1))
         connection.commit()
 
+
+def daily_history_is_contiguous(rows: list[list[float]]) -> bool:
+    """Return true only for UTC daily bars with no missing or off-grid timestamps."""
+    if not rows:
+        return False
+    timestamps = [int(row[0]) for row in rows]
+    if any(stamp % DAY != 0 for stamp in timestamps):
+        return False
+    return all(
+        timestamps[index] - timestamps[index - 1] == DAY
+        for index in range(1, len(timestamps))
+    )
+
+
 def reusable_outcome(symbol: str, state: dict, expected_last_closed: int) -> dict | None:
     """Reuse only when the result and its rolling OHLCV history are both current."""
     item = state.get(symbol)
@@ -149,6 +169,8 @@ def reusable_outcome(symbol: str, state: dict, expected_last_closed: int) -> dic
         return None
     # A legacy result-only database must bootstrap OHLCV before it can be reused.
     if int(item.get("stored_candle_count") or 0) < MIN_CLOSED + 1:
+        return None
+    if not item.get("stored_history_contiguous"):
         return None
     if int(item.get("latest_stored_candle") or 0) < expected_last_closed + DAY:
         return None
@@ -373,7 +395,9 @@ def parse_candle_rows(payload, now_s: int):
             continue
         if stamp > 10_000_000_000:
             stamp //= 1000
-        if stamp < 0 or not all(math.isfinite(value) for value in values + [volume]):
+        if stamp < 0 or stamp % DAY != 0:
+            continue
+        if not all(math.isfinite(value) for value in values + [volume]):
             continue
         open_, high, low, close = values
         if min(open_, high, low, close) <= 0:
@@ -396,29 +420,51 @@ def fetch_market_history(market: dict, now_s: int, getter=get_json, db_path: Pat
         raise RuntimeError(f"Invalid Kifpool UDF market metadata: {market!r}")
 
     day_start = (now_s // DAY) * DAY
+    bootstrap_from = day_start - (TARGET_CLOSED + 10) * DAY
     stored = load_candle_history(symbol, db_path)
-    if stored:
+    if stored and daily_history_is_contiguous(stored):
         # UDF ranges are inclusive: overlap the last stored bar, then deduplicate by timestamp.
         from_ts = int(stored[-1][0])
         history_mode = "INCREMENTAL"
     else:
-        # First run or legacy result-only DB: bootstrap the complete strategy window.
-        from_ts = day_start - (TARGET_CLOSED + 10) * DAY
+        # Missing/corrupt stored coverage is never extended incrementally.
+        stored = []
+        from_ts = bootstrap_from
         history_mode = "BOOTSTRAP"
 
-    payload = getter(HISTORY_URL, {
-        "symbol": symbol, "resolution": "D", "from": str(from_ts),
-        "to": str(now_s), "countback": str(TARGET_CLOSED + 3),
-    })
-    fetched_closed, current, raw_count = parse_candle_rows(payload, now_s)
+    def request_history(start_ts: int):
+        payload = getter(HISTORY_URL, {
+            "symbol": symbol, "resolution": "D", "from": str(start_ts),
+            "to": str(now_s), "countback": str(TARGET_CLOSED + 10),
+        })
+        return parse_candle_rows(payload, now_s)
 
-    merged = {int(row[0]): row for row in stored}
-    for row in fetched_closed:
-        merged[int(row[0])] = row
-    if current is not None:
-        merged[int(current[0])] = current
-    ordered = [merged[stamp] for stamp in sorted(merged)]
-    closed = [row for row in ordered if int(row[0]) + DAY <= now_s][-TARGET_CLOSED:]
+    fetched_closed, current, raw_count = request_history(from_ts)
+
+    def merge_history(existing, new_closed, new_current):
+        merged_rows = {int(row[0]): row for row in existing}
+        for row in new_closed:
+            merged_rows[int(row[0])] = row
+        if new_current is not None:
+            merged_rows[int(new_current[0])] = new_current
+        ordered_rows = [merged_rows[stamp] for stamp in sorted(merged_rows)]
+        closed_rows = [
+            row for row in ordered_rows if int(row[0]) + DAY <= now_s
+        ][-TARGET_CLOSED:]
+        return closed_rows, new_current
+
+    closed, current = merge_history(stored, fetched_closed, current)
+    history_rows = closed + ([current] if current is not None else [])
+
+    # If incremental data leaves any hole, retry once from a full bootstrap range.
+    if history_mode == "INCREMENTAL" and (
+        current is None or current[0] != day_start
+        or not daily_history_is_contiguous(history_rows)
+    ):
+        fetched_closed, current, raw_count = request_history(bootstrap_from)
+        closed, current = merge_history([], fetched_closed, current)
+        history_rows = closed + ([current] if current is not None else [])
+        history_mode = "BOOTSTRAP_GAP_RECOVERY"
 
     common = {
         "symbol": symbol, "base": base, "quote": quote,
@@ -426,16 +472,17 @@ def fetch_market_history(market: dict, now_s: int, getter=get_json, db_path: Pat
         "last_closed_candle": int(closed[-1][0]) if closed else 0,
         "history_mode": history_mode,
     }
-    # Persist valid closed bars even if today's forming bar is missing. Do not
-    # treat an old cached candle as the current next-bar entry reference.
-    if current is not None:
-        persist_candle_history(symbol, closed + [current], db_path)
-    elif closed:
-        persist_candle_history(symbol, closed, db_path)
 
-    if current is None:
+    if current is None or current[0] != day_start:
         return {**common, "status": "NO_CURRENT_BAR", "result": None,
                 "error": "Kifpool UDF history did not return the current UTC daily candle"}
+    if not daily_history_is_contiguous(history_rows):
+        return {**common, "status": "HISTORY_GAP", "result": None,
+                "error": "Daily OHLCV history contains missing or non-UTC-aligned candles; state was not updated"}
+
+    # Persist only a validated contiguous window that includes today's current bar.
+    persist_candle_history(symbol, history_rows, db_path)
+
     if len(closed) < MIN_CLOSED:
         return {**common, "status": "BELOW_MIN_HISTORY", "result": None,
                 "error": f"Requires at least {MIN_CLOSED} closed daily candles"}
@@ -739,6 +786,17 @@ def run():
             "reused_from_state": reused,
         }, ensure_ascii=False), flush=True)
 
+    incomplete_statuses = {"ERROR", "NO_CURRENT_BAR", "HISTORY_GAP", "NOT_PROCESSED"}
+    incomplete_symbols = [
+        item["symbol"] for item in outcomes
+        if item.get("status") in incomplete_statuses
+    ]
+    if len(outcomes) != len(listed_markets):
+        incomplete_symbols.extend(
+            market_symbol(market) for market in listed_markets
+            if market_symbol(market) not in {item["symbol"] for item in outcomes}
+        )
+
     summary = {
         "exchange": "Kifpool Spot",
         "markets_discovered": len(all_markets),
@@ -759,8 +817,15 @@ def run():
         "workbook": str(output_path.relative_to(ROOT)),
         "read_only": True,
         "orders_placed": False,
+        "complete": not incomplete_symbols,
+        "incomplete_symbols": sorted(set(incomplete_symbols)),
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
+    if incomplete_symbols:
+        raise RuntimeError(
+            "Kifpool scan is incomplete; the last known-good Release state must not be replaced. "
+            f"Incomplete symbols: {len(set(incomplete_symbols))}"
+        )
     return summary
 
 def main():
