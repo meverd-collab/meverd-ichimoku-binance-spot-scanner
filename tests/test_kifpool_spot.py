@@ -1,5 +1,9 @@
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import Mock
+
+from openpyxl import load_workbook
 
 from ichimoku_scanner.kifpool_spot import (
     DAY,
@@ -7,6 +11,7 @@ from ichimoku_scanner.kifpool_spot import (
     extract_search_rows,
     normalize_market,
     parse_candle_rows,
+    build_report,
 )
 
 
@@ -112,6 +117,27 @@ class KifpoolSpotTests(unittest.TestCase):
         self.assertEqual(closed, [])
         self.assertIsNone(current)
         self.assertEqual(raw, 0)
+
+
+    def test_partial_checkpoint_keeps_full_universe_and_marks_pending_pairs(self):
+        market = {
+            "ticker": "BTCUSDT", "symbol": "BTC", "base": "BTC", "quote": "USDT",
+            "full_name": "BTCUSDT", "description": "Bitcoin",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "partial.xlsx"
+            build_report([market], [market], [], 1_800_000_000, output)
+            self.assertTrue(output.exists())
+            workbook = load_workbook(output, read_only=True, data_only=True)
+            diagnostics = workbook["Scan_Diagnostics"]
+            self.assertEqual(diagnostics.cell(row=2, column=1).value, "BTCUSDT")
+            self.assertEqual(diagnostics.cell(row=2, column=4).value, "NOT_PROCESSED")
+            summary = {
+                row[0]: row[1]
+                for row in workbook["Summary"].iter_rows(min_row=2, values_only=True)
+            }
+            self.assertEqual(summary["pairs_not_yet_analyzed"], 1)
+            workbook.close()
 
 
 if __name__ == "__main__":
