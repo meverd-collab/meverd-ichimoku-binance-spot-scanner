@@ -23,8 +23,9 @@ from openpyxl.utils import get_column_letter
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = ROOT / "output"
 
-# These five modules exist on main and expose the same Qualified_Signals schema.
+# These six modules exist on main and expose the same Qualified_Signals schema.
 AVAILABLE_SCANNERS = {
+    "Bit24": ("ichimoku_scanner.bit24_spot", "MEVERD_Bit24_Spot_Full_Universe_Scan_*.xlsx"),
     "Bitpin": ("ichimoku_scanner.bitpin_spot", "MEVERD_Bitpin_Spot_Full_Universe_Scan_*.xlsx"),
     "Nobitex": ("ichimoku_scanner.nobitex_spot", "MEVERD_Nobitex_Spot_Full_Universe_Scan_*.xlsx"),
     "OMPFinex": ("ichimoku_scanner.ompfinex_spot", "MEVERD_OMPFinex_Spot_Full_Universe_Scan_*.xlsx"),
@@ -32,9 +33,9 @@ AVAILABLE_SCANNERS = {
     "Wallex": ("ichimoku_scanner.wallex_spot", "MEVERD_Wallex_Spot_Full_Universe_Scan_*.xlsx"),
 }
 
-# Workflows exist for these exchanges, but their Python scanner modules are absent
-# from the current main/src/ichimoku_scanner tree. Never fabricate their results.
-NOT_IMPLEMENTED_ON_MAIN = ["Bit24", "Ramzinex"]
+# Workflows exist for this exchange, but its Python scanner module is absent
+# from the current main/src/ichimoku_scanner tree. Never fabricate its results.
+NOT_IMPLEMENTED_ON_MAIN = ["Ramzinex"]
 
 OUTPUT_COLUMNS = [
     "Source_Exchange", "Symbol", "Base_Asset", "Quote_Asset", "Category",
@@ -45,7 +46,7 @@ OUTPUT_COLUMNS = [
 
 # Source header names differ only for the market symbol (Bitpin uses Bitpin_Symbol).
 FIELD_ALIASES = {
-    "Symbol": ("Pair", "Bitpin_Symbol", "Symbol"),
+    "Symbol": ("Pair", "Bitpin_Symbol", "Bit24_Symbol", "Symbol"),
     "Base_Asset": ("Base_Asset",),
     "Quote_Asset": ("Quote_Asset",),
     "Category": ("Category",),
