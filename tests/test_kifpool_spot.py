@@ -36,9 +36,11 @@ class KifpoolSpotTests(unittest.TestCase):
         rate_limited = urllib.error.HTTPError(
             "https://api.kifpool.app/test", 429, "Too Many Requests", headers, None
         )
-        with patch("ichimoku_scanner.kifpool_spot.urllib.request.urlopen",
-                   side_effect=[rate_limited, BytesIO(b'{"ok": true}')]), \\
-             patch("ichimoku_scanner.kifpool_spot.time.sleep") as sleep:
+        with (
+            patch("ichimoku_scanner.kifpool_spot.urllib.request.urlopen",
+                  side_effect=[rate_limited, BytesIO(b'{"ok": true}')]),
+            patch("ichimoku_scanner.kifpool_spot.time.sleep") as sleep,
+        ):
             self.assertEqual(get_json("https://api.kifpool.app/test", retries=2), {"ok": True})
         sleep.assert_called_once_with(3.0)
     def test_normalizes_usdt_and_irt_pairs(self):
