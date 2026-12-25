@@ -16,6 +16,7 @@ from ichimoku_scanner.kifpool_spot import (
     normalize_market,
     parse_candle_rows,
     build_report,
+    get_json,
 )
 
 
