@@ -12,6 +12,9 @@ from ichimoku_scanner.kifpool_spot import (
     normalize_market,
     parse_candle_rows,
     build_report,
+    persist_scan_state,
+    load_scan_state,
+    reusable_outcome,
 )
 
 
@@ -138,6 +141,45 @@ class KifpoolSpotTests(unittest.TestCase):
             }
             self.assertEqual(summary["pairs_not_yet_analyzed"], 1)
             workbook.close()
+
+    def test_sqlite_state_reuses_only_successful_results_for_same_or_newer_closed_day(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "state.sqlite"
+            outcome = {
+                "symbol": "BTCUSDT", "base": "BTC", "quote": "USDT",
+                "closed": 2000, "raw": 2001, "last_closed_candle": 1_800_000_000,
+                "status": "ANALYZED", "result": {"qualified_count": 2, "categories": []},
+                "error": "",
+            }
+            persist_scan_state([outcome], db)
+            state = load_scan_state(db)
+            cached = reusable_outcome("BTCUSDT", state, 1_800_000_000)
+            self.assertIsNotNone(cached)
+            self.assertEqual(cached["result"]["qualified_count"], 2)
+            self.assertEqual(cached["history_requests"], 0)
+            self.assertIsNone(reusable_outcome("BTCUSDT", state, 1_800_000_001))
+            self.assertIsNone(reusable_outcome("ETHUSDT", state, 1_800_000_000))
+
+    def test_failed_outcome_does_not_overwrite_last_successful_result(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "state.sqlite"
+            good = {
+                "symbol": "BTCUSDT", "base": "BTC", "quote": "USDT",
+                "closed": 2000, "raw": 2001, "last_closed_candle": 1_800_000_000,
+                "status": "ANALYZED", "result": {"qualified_count": 1},
+                "error": "",
+            }
+            persist_scan_state([good], db)
+            failed = {
+                "symbol": "BTCUSDT", "base": "BTC", "quote": "USDT",
+                "closed": 0, "raw": 0, "last_closed_candle": 0,
+                "status": "ERROR", "result": None, "error": "temporary API error",
+            }
+            persist_scan_state([failed], db)
+            state = load_scan_state(db)
+            self.assertEqual(state["BTCUSDT"]["last_closed_candle"], 1_800_000_000)
+            self.assertEqual(state["BTCUSDT"]["last_status"], "ERROR")
+            self.assertIsNone(reusable_outcome("BTCUSDT", state, 1_800_000_000))
 
 
 if __name__ == "__main__":
