@@ -37,6 +37,10 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_aggregate_spot_scans.py" -v
+      - name: Daily report orchestration regression tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_daily_report_email.py" -v
       - name: Shared strategy engine regression tests
         env:
           PYTHONPATH: src
