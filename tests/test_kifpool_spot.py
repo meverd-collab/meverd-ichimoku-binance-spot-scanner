@@ -5,6 +5,8 @@ from unittest.mock import Mock
 
 from openpyxl import load_workbook
 
+from ichimoku_scanner.engine import Candle, analyze_symbol
+
 from ichimoku_scanner.kifpool_spot import (
     DAY,
     extract_markets,
@@ -221,9 +223,16 @@ class KifpoolSpotTests(unittest.TestCase):
             saved = load_candle_history("BTCUSDT", db)
             self.assertEqual(len(saved), 207)
             self.assertEqual(saved[-1][0], day_start + DAY)
-            # The analyzer received the complete rolling history, not only the new bar.
+            # The result must equal a fresh analysis of the complete merged OHLCV window.
             self.assertEqual(outcome["result"]["closed_bars_used"], 206)
-            self.assertEqual(outcome["result"]["signals"], outcome["result"]["signals"])
+            candles = [
+                Candle(open_time=int(r[0]) * 1000, open=r[1], high=r[2], low=r[3],
+                       close=r[4], volume=r[5], close_time=(int(r[0]) + DAY) * 1000 - 1)
+                for r in saved
+            ]
+            expected = analyze_symbol("BTCUSDT", candles, min_wr=40.0, stats_n=100, fresh_bars=2)
+            self.assertEqual(outcome["result"]["signals"], expected["signals"])
+            self.assertEqual(outcome["result"]["categories"], expected["categories"])
 
     def test_failed_outcome_does_not_overwrite_last_successful_result(self):
         with tempfile.TemporaryDirectory() as directory:
