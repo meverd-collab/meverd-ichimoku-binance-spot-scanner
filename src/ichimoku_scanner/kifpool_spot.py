@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import time
 import urllib.parse
 import urllib.request
@@ -27,14 +28,18 @@ HISTORY_URL = f"{API}/api/udf/history"
 DAY = 86400
 TARGET_CLOSED = 2000
 MIN_CLOSED = 200
-MAX_WORKERS = 2
+MAX_WORKERS = 6
+REQUEST_TIMEOUT_SECONDS = 20
+REQUEST_RETRIES = 2
+PROGRESS_EVERY = 25
+CHECKPOINT_EVERY = 50
 SEARCH_LIMIT = 1000
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "output"
 USER_AGENT = "MEVERD-Kifpool-ReadOnly-Scanner/1.0"
 
 
-def get_json(url: str, params: dict | None = None, retries: int = 3):
+def get_json(url: str, params: dict | None = None, retries: int = REQUEST_RETRIES):
     if params:
         url += "?" + urllib.parse.urlencode(params)
     last_error = None
@@ -45,14 +50,14 @@ def get_json(url: str, params: dict | None = None, retries: int = 3):
                 headers={"Accept": "application/json", "User-Agent": USER_AGENT},
                 method="GET",
             )
-            with urllib.request.urlopen(request, timeout=30) as response:
+            with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
                 payload = json.loads(response.read().decode("utf-8"))
                 return payload
         except Exception as exc:
             last_error = exc
             if attempt + 1 == retries:
                 break
-            time.sleep(min(2 ** attempt, 8))
+            time.sleep(min(2 ** attempt, 4))
     raise RuntimeError(f"Kifpool public GET failed: {url}: {last_error}")
 
 
@@ -343,7 +348,15 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         "Closed_Daily_Bars", "Raw_Bars_Returned", "History_GET_Requests",
         "Signal_Events", "Qualified_Categories", "Error",
     ])
-    for item in outcomes:
+    outcome_by_symbol = {item["symbol"]: item for item in outcomes}
+    for market in active_markets:
+        symbol = market_symbol(market)
+        item = outcome_by_symbol.get(symbol)
+        if item is None:
+            base, quote = market_parts(market)
+            diag.append([symbol, base, quote, "NOT_PROCESSED", 0, 0, 0, 0, 0,
+                         "Not processed before the latest checkpoint."])
+            continue
         result = item.get("result") or {}
         diag.append([
             item["symbol"], item["base"], item["quote"], item["status"],
@@ -427,7 +440,9 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
     for ws in wb.worksheets:
         style_sheet(ws)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    wb.save(output_path)
+    temporary_path = output_path.with_name(output_path.stem + ".tmp.xlsx")
+    wb.save(temporary_path)
+    os.replace(temporary_path, output_path)
 
 
 def run():
@@ -439,17 +454,25 @@ def run():
         raise RuntimeError("Kifpool UDF search returned no listed crypto pairs")
 
     now_s = int(datetime.now(timezone.utc).timestamp())
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    output_path = OUT / ("MEVERD_Kifpool_Spot_Full_Universe_Scan_" + stamp + ".xlsx")
     print(json.dumps({
         "stage": "market_universe_loaded",
         "all_search_results": len(all_markets),
         "listed_crypto_pairs": len(listed_markets),
         "pairs_selected_for_scan": len(listed_markets),
+        "history_workers": MAX_WORKERS,
+        "checkpoint_every_completed_pairs": CHECKPOINT_EVERY,
         "strategy_engine": "shared_unchanged",
         "live_data_mode": "public_read_only",
         "market_status_note": "UDF search listing; explicit tradable status is not exposed by this API",
     }, ensure_ascii=False), flush=True)
 
     outcomes = []
+    completed = 0
+    failed = 0
+    # Every checkpoint retains the full universe; unfinished pairs are explicitly
+    # marked NOT_PROCESSED in diagnostics rather than silently omitted.
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
         futures = {pool.submit(fetch_market_history, market, now_s): market for market in listed_markets}
         for future in as_completed(futures):
@@ -457,25 +480,47 @@ def run():
             try:
                 outcomes.append(future.result())
             except Exception as exc:
+                failed += 1
                 base, quote = market_parts(market)
                 outcomes.append({
                     "symbol": market_symbol(market), "base": base, "quote": quote,
-                    "closed": 0, "raw": 0, "history_requests": 0,
+                    "closed": 0, "raw": 0, "history_requests": 1,
                     "status": "ERROR", "result": None,
                     "error": f"{type(exc).__name__}: {exc}",
                 })
+            completed += 1
 
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    output_path = OUT / f"MEVERD_Kifpool_Spot_Full_Universe_Scan_{stamp}.xlsx"
-    build_report(all_markets, listed_markets, outcomes, now_s, output_path)
+            if completed % PROGRESS_EVERY == 0 or completed == len(listed_markets):
+                print(json.dumps({
+                    "stage": "scan_progress",
+                    "completed": completed,
+                    "total": len(listed_markets),
+                    "remaining": len(listed_markets) - completed,
+                    "analyzed": sum(1 for item in outcomes if item["status"] == "ANALYZED"),
+                    "errors": failed,
+                    "workers": MAX_WORKERS,
+                }, ensure_ascii=False), flush=True)
+
+            if completed % CHECKPOINT_EVERY == 0 or completed == len(listed_markets):
+                build_report(all_markets, listed_markets, outcomes, now_s, output_path)
+                print(json.dumps({
+                    "stage": "excel_checkpoint_saved",
+                    "completed": completed,
+                    "total": len(listed_markets),
+                    "workbook": str(output_path.relative_to(ROOT)),
+                }, ensure_ascii=False), flush=True)
+
     summary = {
         "exchange": "Kifpool Spot",
         "markets_discovered": len(all_markets),
         "listed_pairs_selected": len(listed_markets),
+        "processed": len(outcomes),
         "analyzed": sum(1 for item in outcomes if item["status"] == "ANALYZED"),
+        "warmup_only": sum(1 for item in outcomes if item["status"] == "WARMUP_ONLY"),
         "below_min_history": sum(1 for item in outcomes if item["status"] == "BELOW_MIN_HISTORY"),
         "no_current_bar": sum(1 for item in outcomes if item["status"] == "NO_CURRENT_BAR"),
-        "errors": sum(1 for item in outcomes if item["status"] == "ERROR"),
+        "errors": failed,
+        "not_processed": len(listed_markets) - len(outcomes),
         "qualified_signal_rows": sum(
             item["result"]["qualified_count"]
             for item in outcomes if item.get("result") and item["status"] == "ANALYZED"
@@ -486,7 +531,6 @@ def run():
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
     return summary
-
 
 def main():
     run()
