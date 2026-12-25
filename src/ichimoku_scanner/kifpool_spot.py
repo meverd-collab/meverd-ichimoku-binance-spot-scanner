@@ -8,7 +8,9 @@ from __future__ import annotations
 import json
 import math
 import os
+import sqlite3
 import time
+import threading
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -36,7 +38,201 @@ CHECKPOINT_EVERY = 50
 SEARCH_LIMIT = 1000
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "output"
+STATE_DIR = ROOT / "data" / "kifpool"
+STATE_DB = STATE_DIR / "state.sqlite"
+LATEST_REPORT = OUT / "kifpool" / "latest.xlsx"
 USER_AGENT = "MEVERD-Kifpool-ReadOnly-Scanner/1.0"
+_SCHEMA_READY = set()
+_SCHEMA_LOCK = threading.Lock()
+
+
+
+
+def ensure_state_schema(db_path: Path = STATE_DB):
+    """Create durable scan-state and OHLCV tables once per process."""
+    key = str(db_path.resolve())
+    if key in _SCHEMA_READY:
+        return
+    with _SCHEMA_LOCK:
+        if key in _SCHEMA_READY:
+            return
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(db_path, timeout=30) as connection:
+            connection.execute("PRAGMA busy_timeout=30000")
+            connection.execute("PRAGMA journal_mode=WAL")
+            connection.execute("PRAGMA synchronous=FULL")
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS scan_state (
+                    symbol TEXT PRIMARY KEY, base TEXT NOT NULL, quote TEXT NOT NULL,
+                    last_closed_candle INTEGER NOT NULL DEFAULT 0, last_successful_scan TEXT,
+                    last_status TEXT NOT NULL, last_error TEXT NOT NULL DEFAULT '',
+                    closed_bars INTEGER NOT NULL DEFAULT 0, raw_bars INTEGER NOT NULL DEFAULT 0,
+                    result_json TEXT
+                )
+            """)
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS candles (
+                    symbol TEXT NOT NULL, candle_time INTEGER NOT NULL,
+                    open REAL NOT NULL, high REAL NOT NULL, low REAL NOT NULL,
+                    close REAL NOT NULL, volume REAL NOT NULL DEFAULT 0,
+                    PRIMARY KEY (symbol, candle_time)
+                )
+            """)
+            connection.execute("CREATE INDEX IF NOT EXISTS idx_candles_symbol_time ON candles(symbol, candle_time)")
+            connection.commit()
+        _SCHEMA_READY.add(key)
+
+
+def load_scan_state(db_path: Path = STATE_DB) -> dict[str, dict]:
+    """Load per-symbol scan state and available persisted candle coverage."""
+    ensure_state_schema(db_path)
+    with sqlite3.connect(db_path, timeout=30) as connection:
+        rows = connection.execute("""
+            SELECT symbol, base, quote, last_closed_candle, last_successful_scan,
+                   last_status, last_error, closed_bars, raw_bars, result_json
+            FROM scan_state
+        """).fetchall()
+        coverage = connection.execute("""
+            SELECT symbol, COUNT(*), MIN(candle_time), MAX(candle_time)
+            FROM candles GROUP BY symbol
+        """).fetchall()
+    keys = ("symbol", "base", "quote", "last_closed_candle", "last_successful_scan",
+            "last_status", "last_error", "closed", "raw", "result_json")
+    result = {row[0]: dict(zip(keys, row)) for row in rows}
+    for symbol, count, first, latest in coverage:
+        if symbol in result:
+            count, first, latest = int(count), int(first), int(latest)
+            result[symbol]["stored_candle_count"] = count
+            result[symbol]["latest_stored_candle"] = latest
+            result[symbol]["stored_history_contiguous"] = (
+                first % DAY == 0 and latest % DAY == 0
+                and (latest - first) // DAY + 1 == count
+            )
+    return result
+
+
+def load_candle_history(symbol: str, db_path: Path = STATE_DB) -> list[list[float]]:
+    """Return stored OHLCV rows in chronological order."""
+    ensure_state_schema(db_path)
+    with sqlite3.connect(db_path, timeout=30) as connection:
+        rows = connection.execute("""
+            SELECT candle_time, open, high, low, close, volume
+            FROM candles WHERE symbol=? ORDER BY candle_time
+        """, (symbol,)).fetchall()
+    return [[int(t), float(o), float(h), float(l), float(c), float(v)]
+            for t, o, h, l, c, v in rows]
+
+
+def persist_candle_history(symbol: str, rows: list[list[float]], db_path: Path = STATE_DB):
+    """Upsert OHLCV bars and retain latest 2,000 closed bars plus current bar."""
+    if not rows:
+        return
+    ensure_state_schema(db_path)
+    normalized = sorted({int(row[0]): row for row in rows}.values(), key=lambda row: int(row[0]))
+    with sqlite3.connect(db_path, timeout=30) as connection:
+        connection.execute("PRAGMA busy_timeout=30000")
+        connection.execute("PRAGMA synchronous=FULL")
+        connection.executemany("""
+            INSERT INTO candles (symbol, candle_time, open, high, low, close, volume)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(symbol, candle_time) DO UPDATE SET
+                open=excluded.open, high=excluded.high, low=excluded.low,
+                close=excluded.close, volume=excluded.volume
+        """, [(symbol, int(r[0]), float(r[1]), float(r[2]), float(r[3]),
+               float(r[4]), float(r[5])) for r in normalized])
+        connection.execute("""
+            DELETE FROM candles WHERE symbol=? AND candle_time NOT IN (
+                SELECT candle_time FROM candles WHERE symbol=?
+                ORDER BY candle_time DESC LIMIT ?
+            )
+        """, (symbol, symbol, TARGET_CLOSED + 1))
+        connection.commit()
+
+
+def daily_history_is_contiguous(rows: list[list[float]]) -> bool:
+    """Return true only for UTC daily bars with no missing or off-grid timestamps."""
+    if not rows:
+        return False
+    timestamps = [int(row[0]) for row in rows]
+    if any(stamp % DAY != 0 for stamp in timestamps):
+        return False
+    return all(
+        timestamps[index] - timestamps[index - 1] == DAY
+        for index in range(1, len(timestamps))
+    )
+
+
+def reusable_outcome(symbol: str, state: dict, expected_last_closed: int) -> dict | None:
+    """Reuse only when the result and its rolling OHLCV history are both current."""
+    item = state.get(symbol)
+    if not item or item.get("last_status") != "ANALYZED":
+        return None
+    if int(item.get("last_closed_candle") or 0) < expected_last_closed:
+        return None
+    # A legacy result-only database must bootstrap OHLCV before it can be reused.
+    if int(item.get("stored_candle_count") or 0) < MIN_CLOSED + 1:
+        return None
+    if not item.get("stored_history_contiguous"):
+        return None
+    if int(item.get("latest_stored_candle") or 0) < expected_last_closed + DAY:
+        return None
+    try:
+        result = json.loads(item.get("result_json") or "null")
+    except (TypeError, json.JSONDecodeError):
+        return None
+    if not isinstance(result, dict):
+        return None
+    return {
+        "symbol": symbol, "base": item["base"], "quote": item["quote"],
+        "closed": int(item.get("closed") or 0), "raw": int(item.get("raw") or 0),
+        "last_closed_candle": int(item.get("last_closed_candle") or 0),
+        "history_requests": 0, "history_mode": "SQLITE_CACHE",
+        "status": "ANALYZED", "result": result, "error": "",
+        "reused_from_state": True,
+    }
+
+def persist_scan_state(outcomes: list[dict], db_path: Path = STATE_DB):
+    """Persist successful results and latest attempt statuses for the next run."""
+    ensure_state_schema(db_path)  # creates state and OHLCV schemas on first use
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with sqlite3.connect(db_path, timeout=30) as connection:
+        connection.execute("PRAGMA busy_timeout=30000")
+        connection.execute("PRAGMA synchronous=FULL")
+        for item in outcomes:
+            if item.get("reused_from_state"):
+                continue
+            if item.get("status") == "ANALYZED" and item.get("result"):
+                connection.execute("""
+                    INSERT INTO scan_state (
+                        symbol, base, quote, last_closed_candle, last_successful_scan,
+                        last_status, last_error, closed_bars, raw_bars, result_json
+                    ) VALUES (?, ?, ?, ?, ?, 'ANALYZED', '', ?, ?, ?)
+                    ON CONFLICT(symbol) DO UPDATE SET
+                        base=excluded.base, quote=excluded.quote,
+                        last_closed_candle=excluded.last_closed_candle,
+                        last_successful_scan=excluded.last_successful_scan,
+                        last_status='ANALYZED', last_error='',
+                        closed_bars=excluded.closed_bars, raw_bars=excluded.raw_bars,
+                        result_json=excluded.result_json
+                """, (
+                    item["symbol"], item["base"], item["quote"],
+                    int(item.get("last_closed_candle") or 0), now_iso,
+                    int(item.get("closed") or 0), int(item.get("raw") or 0),
+                    json.dumps(item["result"], ensure_ascii=False, separators=(",", ":")),
+                ))
+            else:
+                connection.execute("""
+                    INSERT INTO scan_state (
+                        symbol, base, quote, last_status, last_error
+                    ) VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT(symbol) DO UPDATE SET
+                        base=excluded.base, quote=excluded.quote,
+                        last_status=excluded.last_status, last_error=excluded.last_error
+                """, (
+                    item["symbol"], item["base"], item["quote"],
+                    item.get("status", "ERROR"), item.get("error", ""),
+                ))
+        connection.commit()
 
 
 def get_json(url: str, params: dict | None = None, retries: int = REQUEST_RETRIES):
@@ -203,7 +399,9 @@ def parse_candle_rows(payload, now_s: int):
             continue
         if stamp > 10_000_000_000:
             stamp //= 1000
-        if stamp < 0 or not all(math.isfinite(value) for value in values + [volume]):
+        if stamp < 0 or stamp % DAY != 0:
+            continue
+        if not all(math.isfinite(value) for value in values + [volume]):
             continue
         open_, high, low, close = values
         if min(open_, high, low, close) <= 0:
@@ -218,56 +416,95 @@ def parse_candle_rows(payload, now_s: int):
     return closed[-TARGET_CLOSED:], (current[-1] if current else None), len(ordered)
 
 
-def fetch_market_history(market: dict, now_s: int):
+def fetch_market_history(market: dict, now_s: int, getter=get_json, db_path: Path = STATE_DB):
+    """Fetch only bars after the stored tail, merge SQLite history, then analyze the full window."""
     symbol = market_symbol(market)
     base, quote = market_parts(market)
     if not symbol or not base or not quote:
         raise RuntimeError(f"Invalid Kifpool UDF market metadata: {market!r}")
 
     day_start = (now_s // DAY) * DAY
-    payload = get_json(
-        HISTORY_URL,
-        {
-            "symbol": symbol,
-            "resolution": "D",
-            "from": str(day_start - (TARGET_CLOSED + 10) * DAY),
-            "to": str(now_s),
-            "countback": str(TARGET_CLOSED + 3),
-        },
-    )
-    closed, current, raw_count = parse_candle_rows(payload, now_s)
+    bootstrap_from = day_start - (TARGET_CLOSED + 10) * DAY
+    stored = load_candle_history(symbol, db_path)
+    if stored and daily_history_is_contiguous(stored):
+        # UDF ranges are inclusive: overlap the last stored bar, then deduplicate by timestamp.
+        from_ts = int(stored[-1][0])
+        history_mode = "INCREMENTAL"
+    else:
+        # Missing/corrupt stored coverage is never extended incrementally.
+        stored = []
+        from_ts = bootstrap_from
+        history_mode = "BOOTSTRAP"
+
+    def request_history(start_ts: int):
+        payload = getter(HISTORY_URL, {
+            "symbol": symbol, "resolution": "D", "from": str(start_ts),
+            "to": str(now_s), "countback": str(TARGET_CLOSED + 10),
+        })
+        return parse_candle_rows(payload, now_s)
+
+    fetched_closed, current, raw_count = request_history(from_ts)
+    history_requests = 1
+
+    def merge_history(existing, new_closed, new_current):
+        merged_rows = {int(row[0]): row for row in existing}
+        for row in new_closed:
+            merged_rows[int(row[0])] = row
+        if new_current is not None:
+            merged_rows[int(new_current[0])] = new_current
+        ordered_rows = [merged_rows[stamp] for stamp in sorted(merged_rows)]
+        closed_rows = [
+            row for row in ordered_rows if int(row[0]) + DAY <= now_s
+        ][-TARGET_CLOSED:]
+        return closed_rows, new_current
+
+    closed, current = merge_history(stored, fetched_closed, current)
+    history_rows = closed + ([current] if current is not None else [])
+
+    # If incremental data leaves any hole, retry once from a full bootstrap range.
+    if history_mode == "INCREMENTAL" and (
+        current is None or current[0] != day_start
+        or not daily_history_is_contiguous(history_rows)
+    ):
+        fetched_closed, current, raw_count = request_history(bootstrap_from)
+        history_requests += 1
+        closed, current = merge_history([], fetched_closed, current)
+        history_rows = closed + ([current] if current is not None else [])
+        history_mode = "BOOTSTRAP_GAP_RECOVERY"
+
     common = {
         "symbol": symbol, "base": base, "quote": quote,
-        "closed": len(closed), "raw": raw_count, "history_requests": 1,
+        "closed": len(closed), "raw": raw_count, "history_requests": history_requests,
+        "last_closed_candle": int(closed[-1][0]) if closed else 0,
+        "history_mode": history_mode,
     }
-    if current is None:
-        return {
-            **common, "status": "NO_CURRENT_BAR", "result": None,
-            "error": "Kifpool UDF history did not return the current UTC daily candle",
-        }
+
+    if current is None or current[0] != day_start:
+        return {**common, "status": "NO_CURRENT_BAR", "result": None,
+                "error": "Kifpool UDF history did not return the current UTC daily candle"}
+    if not daily_history_is_contiguous(history_rows):
+        return {**common, "status": "HISTORY_GAP", "result": None,
+                "error": "Daily OHLCV history contains missing or non-UTC-aligned candles; state was not updated"}
+
+    # Persist only a validated contiguous window that includes today's current bar.
+    persist_candle_history(symbol, history_rows, db_path)
+
     if len(closed) < MIN_CLOSED:
-        return {
-            **common, "status": "BELOW_MIN_HISTORY", "result": None,
-            "error": f"Requires at least {MIN_CLOSED} closed daily candles",
-        }
+        return {**common, "status": "BELOW_MIN_HISTORY", "result": None,
+                "error": f"Requires at least {MIN_CLOSED} closed daily candles"}
 
     candles = [
-        Candle(
-            open_time=int(row[0]) * 1000,
-            open=float(row[1]), high=float(row[2]), low=float(row[3]),
-            close=float(row[4]), volume=float(row[5]),
-            close_time=(int(row[0]) + DAY) * 1000 - 1,
-        )
+        Candle(open_time=int(row[0]) * 1000, open=float(row[1]),
+               high=float(row[2]), low=float(row[3]), close=float(row[4]),
+               volume=float(row[5]), close_time=(int(row[0]) + DAY) * 1000 - 1)
         for row in closed + [current]
     ]
     result = analyze_symbol(symbol, candles, min_wr=40.0, stats_n=100, fresh_bars=2)
     result["exchange"] = "Kifpool Spot"
     result["history_requests"] = 1
-    return {
-        **common, "status": result.get("data_status", "ERROR"),
-        "result": result, "error": "",
-    }
-
+    result["history_mode"] = history_mode
+    return {**common, "status": result.get("data_status", "ERROR"),
+            "result": result, "error": ""}
 
 def style_sheet(ws):
     ws.freeze_panes = "A2"
@@ -309,6 +546,13 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         ["pairs_below_200_closed_bars", len(below)],
         ["pairs_without_current_daily_bar", len(no_current)],
         ["pairs_with_data_or_api_errors", len(errors)],
+        ["pairs_reused_from_previous_state", sum(1 for x in outcomes if x.get("reused_from_state"))],
+        ["pairs_bootstrapped_from_full_history", sum(1 for x in outcomes if x.get("history_mode") == "BOOTSTRAP")],
+        ["pairs_updated_incrementally", sum(1 for x in outcomes if x.get("history_mode") == "INCREMENTAL")],
+        ["ohlcv_history_storage", "SQLite candles table; latest 2,000 closed daily bars plus current bar per symbol"],
+        ["incremental_fetch_rule", "Fetch from latest stored candle timestamp with inclusive overlap, upsert/deduplicate, then recompute the full rolling strategy window."],
+        ["pairs_newly_scanned_this_run", sum(1 for x in outcomes if not x.get("reused_from_state"))],
+        ["latest_closed_utc_candle", datetime.fromtimestamp((scan_time_s // DAY) * DAY - DAY, timezone.utc).isoformat()],
         ["pairs_not_yet_analyzed", len(active_markets) - len(outcomes)],
         ["closed_daily_candles_target", TARGET_CLOSED],
         ["minimum_closed_daily_candles", MIN_CLOSED],
@@ -323,7 +567,7 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         ["orders_placed", False],
         ["listing_rule", "UDF search result with exchange=kifpool and type=crypto; trading availability is not separately exposed"],
         ["strategy_engine", "Shared ichimoku_scanner.engine.analyze_symbol; unchanged"],
-        ["history_note", "Up to 2,000 closed UTC daily candles plus the current forming daily candle."],
+        ["history_note", "Up to 2,000 closed UTC daily candles plus the current forming daily candle; OHLCV history is persisted per symbol in SQLite."],
     ]
     for row in metrics:
         summary.append(row)
@@ -345,6 +589,7 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
     diag = wb.create_sheet("Scan_Diagnostics")
     diag.append([
         "Kifpool_Symbol", "Base_Asset", "Quote_Asset", "Scan_Status",
+        "Result_Source", "History_Mode", "Last_Closed_Candle_UTC",
         "Closed_Daily_Bars", "Raw_Bars_Returned", "History_GET_Requests",
         "Signal_Events", "Qualified_Categories", "Error",
     ])
@@ -354,12 +599,16 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         item = outcome_by_symbol.get(symbol)
         if item is None:
             base, quote = market_parts(market)
-            diag.append([symbol, base, quote, "NOT_PROCESSED", 0, 0, 0, 0, 0,
-                         "Not processed before the latest checkpoint."])
+            diag.append([symbol, base, quote, "NOT_PROCESSED", "NOT_AVAILABLE", "NOT_AVAILABLE", "",
+                         0, 0, 0, 0, 0, "Not processed before the latest checkpoint."])
             continue
         result = item.get("result") or {}
         diag.append([
             item["symbol"], item["base"], item["quote"], item["status"],
+            "SQLITE_CACHE" if item.get("reused_from_state") else f"LIVE_API_{item.get('history_mode', 'UNKNOWN')}",
+            item.get("history_mode", "SQLITE_CACHE" if item.get("reused_from_state") else "UNKNOWN"),
+            datetime.fromtimestamp(item.get("last_closed_candle", 0), timezone.utc).isoformat()
+            if item.get("last_closed_candle") else "",
             item["closed"], item["raw"], item.get("history_requests", 0),
             result.get("total_signal_events", 0), result.get("qualified_count", 0),
             item.get("error", ""),
@@ -454,8 +703,20 @@ def run():
         raise RuntimeError("Kifpool UDF search returned no listed crypto pairs")
 
     now_s = int(datetime.now(timezone.utc).timestamp())
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    output_path = OUT / ("MEVERD_Kifpool_Spot_Full_Universe_Scan_" + stamp + ".xlsx")
+    expected_last_closed = (now_s // DAY) * DAY - DAY
+    output_path = LATEST_REPORT
+    state = load_scan_state()
+    outcomes = []
+    pending_markets = []
+    reused = 0
+    for market in listed_markets:
+        symbol = market_symbol(market)
+        cached = reusable_outcome(symbol, state, expected_last_closed)
+        if cached is not None:
+            outcomes.append(cached)
+            reused += 1
+        else:
+            pending_markets.append(market)
     print(json.dumps({
         "stage": "market_universe_loaded",
         "all_search_results": len(all_markets),
@@ -463,18 +724,23 @@ def run():
         "pairs_selected_for_scan": len(listed_markets),
         "history_workers": MAX_WORKERS,
         "checkpoint_every_completed_pairs": CHECKPOINT_EVERY,
+        "previous_state_symbols": len(state),
+        "reused_without_history_download": reused,
+        "symbols_requiring_scan": len(pending_markets),
+        "latest_closed_utc_candle": datetime.fromtimestamp(expected_last_closed, timezone.utc).isoformat(),
         "strategy_engine": "shared_unchanged",
         "live_data_mode": "public_read_only",
         "market_status_note": "UDF search listing; explicit tradable status is not exposed by this API",
     }, ensure_ascii=False), flush=True)
 
-    outcomes = []
-    completed = 0
+    completed = len(outcomes)
+    newly_completed = 0
     failed = 0
-    # Every checkpoint retains the full universe; unfinished pairs are explicitly
-    # marked NOT_PROCESSED in diagnostics rather than silently omitted.
+    # The report always covers the full current universe. Successful results from
+    # the same latest closed UTC candle are reused from SQLite; only stale, new,
+    # or previously unsuccessful symbols make history requests.
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        futures = {pool.submit(fetch_market_history, market, now_s): market for market in listed_markets}
+        futures = {pool.submit(fetch_market_history, market, now_s): market for market in pending_markets}
         for future in as_completed(futures):
             market = futures[future]
             try:
@@ -489,32 +755,61 @@ def run():
                     "error": f"{type(exc).__name__}: {exc}",
                 })
             completed += 1
+            newly_completed += 1
 
-            if completed % PROGRESS_EVERY == 0 or completed == len(listed_markets):
+            if newly_completed % PROGRESS_EVERY == 0 or newly_completed == len(pending_markets):
                 print(json.dumps({
                     "stage": "scan_progress",
                     "completed": completed,
                     "total": len(listed_markets),
                     "remaining": len(listed_markets) - completed,
                     "analyzed": sum(1 for item in outcomes if item["status"] == "ANALYZED"),
+                    "reused_from_state": reused,
+                    "newly_scanned": newly_completed,
                     "errors": failed,
                     "workers": MAX_WORKERS,
                 }, ensure_ascii=False), flush=True)
 
-            if completed % CHECKPOINT_EVERY == 0 or completed == len(listed_markets):
+            if newly_completed % CHECKPOINT_EVERY == 0 or newly_completed == len(pending_markets):
+                persist_scan_state(outcomes)
                 build_report(all_markets, listed_markets, outcomes, now_s, output_path)
                 print(json.dumps({
                     "stage": "excel_checkpoint_saved",
                     "completed": completed,
                     "total": len(listed_markets),
                     "workbook": str(output_path.relative_to(ROOT)),
+                    "state_database": str(STATE_DB.relative_to(ROOT)),
                 }, ensure_ascii=False), flush=True)
+
+    persist_scan_state(outcomes)
+    if not pending_markets:
+        build_report(all_markets, listed_markets, outcomes, now_s, output_path)
+        print(json.dumps({
+            "stage": "excel_checkpoint_saved",
+            "completed": len(listed_markets),
+            "total": len(listed_markets),
+            "workbook": str(output_path.relative_to(ROOT)),
+            "reused_from_state": reused,
+        }, ensure_ascii=False), flush=True)
+
+    incomplete_statuses = {"ERROR", "NO_CURRENT_BAR", "HISTORY_GAP", "NOT_PROCESSED"}
+    incomplete_symbols = [
+        item["symbol"] for item in outcomes
+        if item.get("status") in incomplete_statuses
+    ]
+    if len(outcomes) != len(listed_markets):
+        incomplete_symbols.extend(
+            market_symbol(market) for market in listed_markets
+            if market_symbol(market) not in {item["symbol"] for item in outcomes}
+        )
 
     summary = {
         "exchange": "Kifpool Spot",
         "markets_discovered": len(all_markets),
         "listed_pairs_selected": len(listed_markets),
         "processed": len(outcomes),
+        "reused_from_previous_state": reused,
+        "newly_scanned": len(pending_markets),
         "analyzed": sum(1 for item in outcomes if item["status"] == "ANALYZED"),
         "warmup_only": sum(1 for item in outcomes if item["status"] == "WARMUP_ONLY"),
         "below_min_history": sum(1 for item in outcomes if item["status"] == "BELOW_MIN_HISTORY"),
@@ -528,8 +823,15 @@ def run():
         "workbook": str(output_path.relative_to(ROOT)),
         "read_only": True,
         "orders_placed": False,
+        "complete": not incomplete_symbols,
+        "incomplete_symbols": sorted(set(incomplete_symbols)),
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
+    if incomplete_symbols:
+        raise RuntimeError(
+            "Kifpool scan is incomplete; the last known-good Release state must not be replaced. "
+            f"Incomplete symbols: {len(set(incomplete_symbols))}"
+        )
     return summary
 
 def main():
