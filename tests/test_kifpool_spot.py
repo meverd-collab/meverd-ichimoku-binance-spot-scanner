@@ -153,25 +153,25 @@ class KifpoolSpotTests(unittest.TestCase):
             db = Path(directory) / "state.sqlite"
             outcome = {
                 "symbol": "BTCUSDT", "base": "BTC", "quote": "USDT",
-                "closed": 2000, "raw": 2001, "last_closed_candle": 1_800_000_000,
+                "closed": 2000, "raw": 2001, "last_closed_candle": (1_800_000_000 // DAY) * DAY,
                 "status": "ANALYZED", "result": {"qualified_count": 2, "categories": []},
                 "error": "",
             }
             persist_scan_state([outcome], db)
             # A result without durable OHLCV history must not be reused.
-            self.assertIsNone(reusable_outcome("BTCUSDT", load_scan_state(db), 1_800_000_000))
-            expected = 1_800_000_000
+            self.assertIsNone(reusable_outcome("BTCUSDT", load_scan_state(db), (1_800_000_000 // DAY) * DAY))
+            expected = (1_800_000_000 // DAY) * DAY
             history = [[expected - (199 - i) * DAY, 10+i, 12+i, 9+i, 11+i, 100+i]
                        for i in range(200)]
             history.append([expected + DAY, 210, 212, 209, 211, 300])
             persist_candle_history("BTCUSDT", history, db)
             state = load_scan_state(db)
-            cached = reusable_outcome("BTCUSDT", state, 1_800_000_000)
+            cached = reusable_outcome("BTCUSDT", state, (1_800_000_000 // DAY) * DAY)
             self.assertIsNotNone(cached)
             self.assertEqual(cached["result"]["qualified_count"], 2)
             self.assertEqual(cached["history_requests"], 0)
             self.assertIsNone(reusable_outcome("BTCUSDT", state, 1_800_000_001))
-            self.assertIsNone(reusable_outcome("ETHUSDT", state, 1_800_000_000))
+            self.assertIsNone(reusable_outcome("ETHUSDT", state, (1_800_000_000 // DAY) * DAY))
 
 
     def test_candle_history_upserts_deduplicates_and_keeps_latest_window(self):
@@ -237,7 +237,7 @@ class KifpoolSpotTests(unittest.TestCase):
     def test_cache_rejects_non_contiguous_ohlcv_history(self):
         with tempfile.TemporaryDirectory() as directory:
             db = Path(directory) / "state.sqlite"
-            expected = 1_800_000_000
+            expected = (1_800_000_000 // DAY) * DAY
             outcome = {
                 "symbol": "BTCUSDT", "base": "BTC", "quote": "USDT",
                 "closed": 200, "raw": 201, "last_closed_candle": expected,
@@ -320,12 +320,12 @@ class KifpoolSpotTests(unittest.TestCase):
             db = Path(directory) / "state.sqlite"
             good = {
                 "symbol": "BTCUSDT", "base": "BTC", "quote": "USDT",
-                "closed": 2000, "raw": 2001, "last_closed_candle": 1_800_000_000,
+                "closed": 2000, "raw": 2001, "last_closed_candle": (1_800_000_000 // DAY) * DAY,
                 "status": "ANALYZED", "result": {"qualified_count": 1},
                 "error": "",
             }
             persist_scan_state([good], db)
-            expected = 1_800_000_000
+            expected = (1_800_000_000 // DAY) * DAY
             history = [[expected - (199 - i) * DAY, 10+i, 12+i, 9+i, 11+i, 100+i]
                        for i in range(200)]
             history.append([expected + DAY, 210, 212, 209, 211, 300])
@@ -339,7 +339,7 @@ class KifpoolSpotTests(unittest.TestCase):
             state = load_scan_state(db)
             self.assertEqual(state["BTCUSDT"]["last_closed_candle"], 1_800_000_000)
             self.assertEqual(state["BTCUSDT"]["last_status"], "ERROR")
-            self.assertIsNone(reusable_outcome("BTCUSDT", state, 1_800_000_000))
+            self.assertIsNone(reusable_outcome("BTCUSDT", state, (1_800_000_000 // DAY) * DAY))
 
 
 if __name__ == "__main__":
