@@ -139,8 +139,8 @@ def send_email(path: Path, summary_path: Path, day: str, partial: bool, counts: 
         f"تعداد سیگنال‌های تأییدشده: {counts['signals']}\n"
         f"اسکنرهای موفق/دارای خروجی: {counts['ready']} از 6\n"
         f"اسکنرهای ناقص/ناموفق: {counts['incomplete']}\n"
-        f"Kifpool فعلاً به درخواست کاربر از اسکن روزانه خارج است.\\n"
-        f"Ramzinex نیز در این گزارش نیست؛ ماژول آن در main پیاده‌سازی نشده است.\\n"
+        f"Kifpool فعلاً به درخواست کاربر از اسکن روزانه خارج است.\n"
+        f"Ramzinex نیز در این گزارش نیست؛ ماژول آن در main پیاده‌سازی نشده است.\n"
         f"جزئیات وضعیت هر صرافی در شیت Scanner_Status فایل Excel آمده است."
     )
     for file_path, maintype, subtype in (
