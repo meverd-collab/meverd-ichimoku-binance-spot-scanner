@@ -337,7 +337,7 @@ class KifpoolSpotTests(unittest.TestCase):
             }
             persist_scan_state([failed], db)
             state = load_scan_state(db)
-            self.assertEqual(state["BTCUSDT"]["last_closed_candle"], 1_800_000_000)
+            self.assertEqual(state["BTCUSDT"]["last_closed_candle"], (1_800_000_000 // DAY) * DAY)
             self.assertEqual(state["BTCUSDT"]["last_status"], "ERROR")
             self.assertIsNone(reusable_outcome("BTCUSDT", state, (1_800_000_000 // DAY) * DAY))
 
