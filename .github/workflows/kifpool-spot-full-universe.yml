@@ -48,12 +48,11 @@ jobs:
         run: |
           mkdir -p data/kifpool
           if gh release view kifpool-state >/dev/null 2>&1; then
-            gh release download kifpool-state --pattern "state.sqlite.gz" --dir data/kifpool
-            if [ -f data/kifpool/state.sqlite.gz ]; then
+            if gh release download kifpool-state --pattern "state.sqlite.gz" --dir data/kifpool; then
               gzip -df data/kifpool/state.sqlite.gz
               echo "Restored persistent OHLCV and scan state."
             else
-              echo "Release exists but no SQLite state asset was found; this run will bootstrap history."
+              echo "No prior SQLite state asset was found; this run will bootstrap history."
             fi
           else
             echo "No prior Kifpool state release; this run will bootstrap history."
