@@ -56,10 +56,11 @@ jobs:
           retention-days: 30
 
       - name: Commit latest Excel and incremental scan database
-        if: success() && github.event_name == 'workflow_dispatch'
+        if: always() && github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
           git add data/kifpool/state.sqlite output/kifpool/latest.xlsx
           if git diff --cached --quiet; then
             echo "No persistent scan-state or report changes to commit."
