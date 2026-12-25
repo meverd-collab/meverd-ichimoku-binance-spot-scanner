@@ -15,6 +15,10 @@ from ichimoku_scanner.kifpool_spot import (
     persist_scan_state,
     load_scan_state,
     reusable_outcome,
+    persist_candle_history,
+    load_candle_history,
+    fetch_market_history,
+    HISTORY_URL,
 )
 
 
@@ -152,6 +156,13 @@ class KifpoolSpotTests(unittest.TestCase):
                 "error": "",
             }
             persist_scan_state([outcome], db)
+            # A result without durable OHLCV history must not be reused.
+            self.assertIsNone(reusable_outcome("BTCUSDT", load_scan_state(db), 1_800_000_000))
+            expected = 1_800_000_000
+            history = [[expected - (199 - i) * DAY, 10+i, 12+i, 9+i, 11+i, 100+i]
+                       for i in range(200)]
+            history.append([expected + DAY, 210, 212, 209, 211, 300])
+            persist_candle_history("BTCUSDT", history, db)
             state = load_scan_state(db)
             cached = reusable_outcome("BTCUSDT", state, 1_800_000_000)
             self.assertIsNotNone(cached)
@@ -159,6 +170,60 @@ class KifpoolSpotTests(unittest.TestCase):
             self.assertEqual(cached["history_requests"], 0)
             self.assertIsNone(reusable_outcome("BTCUSDT", state, 1_800_000_001))
             self.assertIsNone(reusable_outcome("ETHUSDT", state, 1_800_000_000))
+
+
+    def test_candle_history_upserts_deduplicates_and_keeps_latest_window(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "state.sqlite"
+            rows = [[i * DAY, 10+i, 12+i, 9+i, 11+i, 100+i] for i in range(1, 2004)]
+            persist_candle_history("BTCUSDT", rows, db)
+            # Repeated timestamps update rather than duplicate.
+            persist_candle_history("BTCUSDT", [[2003 * DAY, 1, 3, 0.5, 2, 999]], db)
+            saved = load_candle_history("BTCUSDT", db)
+            self.assertEqual(len(saved), 2001)
+            self.assertEqual(saved[-1][0], 2003 * DAY)
+            self.assertEqual(saved[-1][5], 999)
+            self.assertEqual(len({row[0] for row in saved}), len(saved))
+
+    def test_incremental_fetch_merges_new_bars_and_recomputes_full_history(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "state.sqlite"
+            day_start = 2_000_000_000 // DAY * DAY
+            old_closed = [
+                [day_start - (205 - i) * DAY, 100+i, 103+i, 98+i, 101+i, 1000+i]
+                for i in range(205)
+            ]
+            old_current = [day_start, 305, 308, 303, 307, 1500]
+            persist_candle_history("BTCUSDT", old_closed + [old_current], db)
+            now_s = day_start + DAY + 100
+            new_current = [day_start + DAY, 306, 309, 304, 308, 1600]
+            payload = {
+                "s": "ok",
+                "t": [str(day_start), str(day_start + DAY)],
+                "o": [str(old_current[1]), str(new_current[1])],
+                "h": [str(old_current[2]), str(new_current[2])],
+                "l": [str(old_current[3]), str(new_current[3])],
+                "c": [str(old_current[4]), str(new_current[4])],
+                "v": [str(old_current[5]), str(new_current[5])],
+            }
+            calls = []
+            def getter(url, params=None):
+                calls.append((url, params))
+                return payload
+
+            market = {"ticker": "BTCUSDT", "symbol": "BTC", "base": "BTC", "quote": "USDT"}
+            outcome = fetch_market_history(market, now_s, getter=getter, db_path=db)
+            self.assertEqual(outcome["status"], "ANALYZED")
+            self.assertEqual(outcome["history_mode"], "INCREMENTAL")
+            self.assertEqual(outcome["closed"], 206)
+            self.assertEqual(calls[0][0], HISTORY_URL)
+            self.assertEqual(calls[0][1]["from"], str(day_start))
+            saved = load_candle_history("BTCUSDT", db)
+            self.assertEqual(len(saved), 207)
+            self.assertEqual(saved[-1][0], day_start + DAY)
+            # The analyzer received the complete rolling history, not only the new bar.
+            self.assertEqual(outcome["result"]["closed_bars_used"], 206)
+            self.assertEqual(outcome["result"]["signals"], outcome["result"]["signals"])
 
     def test_failed_outcome_does_not_overwrite_last_successful_result(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -170,6 +235,11 @@ class KifpoolSpotTests(unittest.TestCase):
                 "error": "",
             }
             persist_scan_state([good], db)
+            expected = 1_800_000_000
+            history = [[expected - (199 - i) * DAY, 10+i, 12+i, 9+i, 11+i, 100+i]
+                       for i in range(200)]
+            history.append([expected + DAY, 210, 212, 209, 211, 300])
+            persist_candle_history("BTCUSDT", history, db)
             failed = {
                 "symbol": "BTCUSDT", "base": "BTC", "quote": "USDT",
                 "closed": 0, "raw": 0, "last_closed_candle": 0,
