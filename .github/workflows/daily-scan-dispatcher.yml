@@ -1,0 +1,55 @@
+name: MEVERD Daily Spot Scan Dispatcher
+
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: meverd-daily-scan-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Dispatch all implemented exchange scans
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set +e
+          failures=0
+          dispatch_scan() {
+            workflow="$1"
+            shift
+            echo "Dispatching ${workflow}..."
+            gh workflow run "${workflow}" --repo "${GH_REPO}" --ref main "$@"
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              echo "::error::Failed to dispatch ${workflow} (exit ${rc})"
+              failures=$((failures + 1))
+            fi
+          }
+
+          # Seven implemented adapters. Ramzinex is intentionally excluded:
+          # its workflow file exists, but its scanner module is not in main.
+          dispatch_scan bit24-spot-full-universe.yml
+          dispatch_scan bitpin-spot-full-universe.yml
+          dispatch_scan kifpool-spot-full-universe.yml
+          dispatch_scan nobitex-spot-full-universe.yml -f mode=live
+          dispatch_scan ompfinex-spot-full-universe.yml -f mode=live
+          dispatch_scan tabdeal-spot-full-universe.yml
+          dispatch_scan wallex-spot-full-universe.yml -f mode=live
+
+          if [ "$failures" -gt 0 ]; then
+            echo "::error::${failures} scanner workflow(s) could not be dispatched."
+            exit 1
+          fi
+          echo "All seven implemented scanner workflows were dispatched."
