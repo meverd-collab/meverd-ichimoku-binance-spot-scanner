@@ -60,6 +60,7 @@ def ensure_state_schema(db_path: Path = STATE_DB):
         with sqlite3.connect(db_path, timeout=30) as connection:
             connection.execute("PRAGMA busy_timeout=30000")
             connection.execute("PRAGMA journal_mode=WAL")
+            connection.execute("PRAGMA synchronous=FULL")
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS scan_state (
                     symbol TEXT PRIMARY KEY, base TEXT NOT NULL, quote TEXT NOT NULL,
@@ -130,6 +131,7 @@ def persist_candle_history(symbol: str, rows: list[list[float]], db_path: Path =
     normalized = sorted({int(row[0]): row for row in rows}.values(), key=lambda row: int(row[0]))
     with sqlite3.connect(db_path, timeout=30) as connection:
         connection.execute("PRAGMA busy_timeout=30000")
+        connection.execute("PRAGMA synchronous=FULL")
         connection.executemany("""
             INSERT INTO candles (symbol, candle_time, open, high, low, close, volume)
             VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -193,7 +195,9 @@ def persist_scan_state(outcomes: list[dict], db_path: Path = STATE_DB):
     """Persist successful results and latest attempt statuses for the next run."""
     ensure_state_schema(db_path)  # creates state and OHLCV schemas on first use
     now_iso = datetime.now(timezone.utc).isoformat()
-    with sqlite3.connect(db_path) as connection:
+    with sqlite3.connect(db_path, timeout=30) as connection:
+        connection.execute("PRAGMA busy_timeout=30000")
+        connection.execute("PRAGMA synchronous=FULL")
         for item in outcomes:
             if item.get("reused_from_state"):
                 continue
