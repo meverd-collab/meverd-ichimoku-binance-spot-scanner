@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import sqlite3
 import time
 import urllib.parse
 import urllib.request
@@ -36,7 +37,113 @@ CHECKPOINT_EVERY = 50
 SEARCH_LIMIT = 1000
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "output"
+STATE_DIR = ROOT / "data" / "kifpool"
+STATE_DB = STATE_DIR / "state.sqlite"
+LATEST_REPORT = OUT / "kifpool" / "latest.xlsx"
 USER_AGENT = "MEVERD-Kifpool-ReadOnly-Scanner/1.0"
+
+
+
+
+def load_scan_state(db_path: Path = STATE_DB) -> dict[str, dict]:
+    """Load durable per-symbol scan state from the SQLite database."""
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(db_path) as connection:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS scan_state (
+                symbol TEXT PRIMARY KEY,
+                base TEXT NOT NULL,
+                quote TEXT NOT NULL,
+                last_closed_candle INTEGER NOT NULL DEFAULT 0,
+                last_successful_scan TEXT,
+                last_status TEXT NOT NULL,
+                last_error TEXT NOT NULL DEFAULT '',
+                closed_bars INTEGER NOT NULL DEFAULT 0,
+                raw_bars INTEGER NOT NULL DEFAULT 0,
+                result_json TEXT
+            )
+        """)
+        connection.commit()
+        rows = connection.execute("""
+            SELECT symbol, base, quote, last_closed_candle, last_successful_scan,
+                   last_status, last_error, closed_bars, raw_bars, result_json
+            FROM scan_state
+        """).fetchall()
+    keys = (
+        "symbol", "base", "quote", "last_closed_candle", "last_successful_scan",
+        "last_status", "last_error", "closed", "raw", "result_json",
+    )
+    return {row[0]: dict(zip(keys, row)) for row in rows}
+
+
+def reusable_outcome(symbol: str, state: dict, expected_last_closed: int) -> dict | None:
+    """Reuse a successful result only when it already covers the latest closed UTC day."""
+    item = state.get(symbol)
+    if not item or item.get("last_status") != "ANALYZED":
+        return None
+    if int(item.get("last_closed_candle") or 0) < expected_last_closed:
+        return None
+    try:
+        result = json.loads(item.get("result_json") or "null")
+    except (TypeError, json.JSONDecodeError):
+        return None
+    if not isinstance(result, dict):
+        return None
+    return {
+        "symbol": symbol,
+        "base": item["base"],
+        "quote": item["quote"],
+        "closed": int(item.get("closed") or 0),
+        "raw": int(item.get("raw") or 0),
+        "last_closed_candle": int(item.get("last_closed_candle") or 0),
+        "history_requests": 0,
+        "status": "ANALYZED",
+        "result": result,
+        "error": "",
+        "reused_from_state": True,
+    }
+
+
+def persist_scan_state(outcomes: list[dict], db_path: Path = STATE_DB):
+    """Persist successful results and latest attempt statuses for the next run."""
+    load_scan_state(db_path)  # creates the database/schema on first use
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with sqlite3.connect(db_path) as connection:
+        for item in outcomes:
+            if item.get("reused_from_state"):
+                continue
+            if item.get("status") == "ANALYZED" and item.get("result"):
+                connection.execute("""
+                    INSERT INTO scan_state (
+                        symbol, base, quote, last_closed_candle, last_successful_scan,
+                        last_status, last_error, closed_bars, raw_bars, result_json
+                    ) VALUES (?, ?, ?, ?, ?, 'ANALYZED', '', ?, ?, ?)
+                    ON CONFLICT(symbol) DO UPDATE SET
+                        base=excluded.base, quote=excluded.quote,
+                        last_closed_candle=excluded.last_closed_candle,
+                        last_successful_scan=excluded.last_successful_scan,
+                        last_status='ANALYZED', last_error='',
+                        closed_bars=excluded.closed_bars, raw_bars=excluded.raw_bars,
+                        result_json=excluded.result_json
+                """, (
+                    item["symbol"], item["base"], item["quote"],
+                    int(item.get("last_closed_candle") or 0), now_iso,
+                    int(item.get("closed") or 0), int(item.get("raw") or 0),
+                    json.dumps(item["result"], ensure_ascii=False, separators=(",", ":")),
+                ))
+            else:
+                connection.execute("""
+                    INSERT INTO scan_state (
+                        symbol, base, quote, last_status, last_error
+                    ) VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT(symbol) DO UPDATE SET
+                        base=excluded.base, quote=excluded.quote,
+                        last_status=excluded.last_status, last_error=excluded.last_error
+                """, (
+                    item["symbol"], item["base"], item["quote"],
+                    item.get("status", "ERROR"), item.get("error", ""),
+                ))
+        connection.commit()
 
 
 def get_json(url: str, params: dict | None = None, retries: int = REQUEST_RETRIES):
@@ -239,6 +346,7 @@ def fetch_market_history(market: dict, now_s: int):
     common = {
         "symbol": symbol, "base": base, "quote": quote,
         "closed": len(closed), "raw": raw_count, "history_requests": 1,
+        "last_closed_candle": int(closed[-1][0]) if closed else 0,
     }
     if current is None:
         return {
@@ -454,8 +562,20 @@ def run():
         raise RuntimeError("Kifpool UDF search returned no listed crypto pairs")
 
     now_s = int(datetime.now(timezone.utc).timestamp())
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    output_path = OUT / ("MEVERD_Kifpool_Spot_Full_Universe_Scan_" + stamp + ".xlsx")
+    expected_last_closed = (now_s // DAY) * DAY - DAY
+    output_path = LATEST_REPORT
+    state = load_scan_state()
+    outcomes = []
+    pending_markets = []
+    reused = 0
+    for market in listed_markets:
+        symbol = market_symbol(market)
+        cached = reusable_outcome(symbol, state, expected_last_closed)
+        if cached is not None:
+            outcomes.append(cached)
+            reused += 1
+        else:
+            pending_markets.append(market)
     print(json.dumps({
         "stage": "market_universe_loaded",
         "all_search_results": len(all_markets),
@@ -463,18 +583,23 @@ def run():
         "pairs_selected_for_scan": len(listed_markets),
         "history_workers": MAX_WORKERS,
         "checkpoint_every_completed_pairs": CHECKPOINT_EVERY,
+        "previous_state_symbols": len(state),
+        "reused_without_history_download": reused,
+        "symbols_requiring_scan": len(pending_markets),
+        "latest_closed_utc_candle": datetime.fromtimestamp(expected_last_closed, timezone.utc).isoformat(),
         "strategy_engine": "shared_unchanged",
         "live_data_mode": "public_read_only",
         "market_status_note": "UDF search listing; explicit tradable status is not exposed by this API",
     }, ensure_ascii=False), flush=True)
 
-    outcomes = []
-    completed = 0
+    completed = len(outcomes)
+    newly_completed = 0
     failed = 0
-    # Every checkpoint retains the full universe; unfinished pairs are explicitly
-    # marked NOT_PROCESSED in diagnostics rather than silently omitted.
+    # The report always covers the full current universe. Successful results from
+    # the same latest closed UTC candle are reused from SQLite; only stale, new,
+    # or previously unsuccessful symbols make history requests.
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        futures = {pool.submit(fetch_market_history, market, now_s): market for market in listed_markets}
+        futures = {pool.submit(fetch_market_history, market, now_s): market for market in pending_markets}
         for future in as_completed(futures):
             market = futures[future]
             try:
@@ -489,32 +614,50 @@ def run():
                     "error": f"{type(exc).__name__}: {exc}",
                 })
             completed += 1
+            newly_completed += 1
 
-            if completed % PROGRESS_EVERY == 0 or completed == len(listed_markets):
+            if newly_completed % PROGRESS_EVERY == 0 or newly_completed == len(pending_markets):
                 print(json.dumps({
                     "stage": "scan_progress",
                     "completed": completed,
                     "total": len(listed_markets),
                     "remaining": len(listed_markets) - completed,
                     "analyzed": sum(1 for item in outcomes if item["status"] == "ANALYZED"),
+                    "reused_from_state": reused,
+                    "newly_scanned": newly_completed,
                     "errors": failed,
                     "workers": MAX_WORKERS,
                 }, ensure_ascii=False), flush=True)
 
-            if completed % CHECKPOINT_EVERY == 0 or completed == len(listed_markets):
+            if newly_completed % CHECKPOINT_EVERY == 0 or newly_completed == len(pending_markets):
+                persist_scan_state(outcomes)
                 build_report(all_markets, listed_markets, outcomes, now_s, output_path)
                 print(json.dumps({
                     "stage": "excel_checkpoint_saved",
                     "completed": completed,
                     "total": len(listed_markets),
                     "workbook": str(output_path.relative_to(ROOT)),
+        "state_database": str(STATE_DB.relative_to(ROOT)),
                 }, ensure_ascii=False), flush=True)
+
+    persist_scan_state(outcomes)
+    if not pending_markets:
+        build_report(all_markets, listed_markets, outcomes, now_s, output_path)
+        print(json.dumps({
+            "stage": "excel_checkpoint_saved",
+            "completed": len(listed_markets),
+            "total": len(listed_markets),
+            "workbook": str(output_path.relative_to(ROOT)),
+            "reused_from_state": reused,
+        }, ensure_ascii=False), flush=True)
 
     summary = {
         "exchange": "Kifpool Spot",
         "markets_discovered": len(all_markets),
         "listed_pairs_selected": len(listed_markets),
         "processed": len(outcomes),
+        "reused_from_previous_state": reused,
+        "newly_scanned": len(pending_markets),
         "analyzed": sum(1 for item in outcomes if item["status"] == "ANALYZED"),
         "warmup_only": sum(1 for item in outcomes if item["status"] == "WARMUP_ONLY"),
         "below_min_history": sum(1 for item in outcomes if item["status"] == "BELOW_MIN_HISTORY"),
