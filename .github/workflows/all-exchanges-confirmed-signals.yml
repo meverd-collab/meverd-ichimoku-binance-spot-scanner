@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "offline = coordinator tests only; live = run all available exchange scanners"
+        description: "offline = coordinator tests only; live = run all six implemented exchange scanners"
         required: true
         type: choice
         options:
@@ -38,7 +38,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_aggregate_spot_scans.py" -v
-      - name: Run all available read-only Spot scanners and consolidate qualified signals
+      - name: Run all six implemented read-only Spot scanners and consolidate qualified signals
         if: inputs.mode == 'live'
         env:
           PYTHONPATH: src

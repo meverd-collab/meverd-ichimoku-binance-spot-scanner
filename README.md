@@ -126,3 +126,17 @@ It reuses the unchanged shared `engine.analyze_symbol()` strategy engine.
 - Offline adapter tests: `PYTHONPATH=src python -m unittest discover -s tests -p "test_bit24_spot.py" -v`.
 - Production workflow: [Bit24 Spot Full-Universe Production Scan](.github/workflows/bit24-spot-full-universe.yml). It follows the Bitpin workflow pattern: pull requests and feature-branch pushes run offline regression tests only; a manual workflow dispatch runs the read-only scan across **all active Bit24 Spot markets automatically**, with no watchlist, symbol selection, or market cap. The Excel artifact is retained for 30 days. No scheduled or automatic live scan is enabled.
 - Live endpoint access, candle-history depth, and Excel output are not yet validated. Do not merge this adapter until the manual read-only live scan succeeds and its Excel artifact is reviewed.
+
+## Kifpool Spot full-universe scanner
+
+The independent Kifpool adapter is implemented at \`src/ichimoku_scanner/kifpool_spot.py\` and reuses the unchanged shared \`engine.analyze_symbol()\` strategy engine.
+
+- Uses the public \`/api/spot/currencies\` directory and \`/api/udf/search\` with \`exchange=kifpool\` and \`type=crypto\` to discover listed currency pairs. If the empty-query search is incomplete, it resolves currencies individually and deduplicates by ticker.
+- Uses the public \`/api/udf/history\` endpoint at daily resolution (\`D\`) for OHLCV history.
+- Targets up to 2,000 closed UTC daily candles plus the current forming daily candle; requires at least 200 closed candles before evaluating a pair.
+- Produces a timestamped Excel workbook with market inventory, per-symbol diagnostics, category statistics, recent/qualified signals, and signal history.
+- The API's documented UDF search schema does not expose a separate active/tradable flag. The scanner therefore labels its market inventory as listed by UDF search and does not claim that every returned pair is independently confirmed tradable.
+- Uses public GET requests only. No private API key, order placement, or withdrawal capability is used.
+- Offline adapter tests: \`PYTHONPATH=src python -m unittest discover -s tests -p "test_kifpool_spot.py" -v\`.
+- Production workflow: [Kifpool Spot Full-Universe Production Scan](.github/workflows/kifpool-spot-full-universe.yml). Pull requests run offline adapter and shared-engine tests only. A manual workflow dispatch runs the live, public, read-only scan and uploads its Excel artifact for 30 days. No schedule is enabled.
+- Live full-universe coverage, candle depth, and Excel output must be verified by a manual workflow run before merging the scanner to \`main\`. The current implementation does not claim that 2,000 candles are available for every symbol.

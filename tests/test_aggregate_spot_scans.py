@@ -37,6 +37,12 @@ class AggregateSpotScansTests(unittest.TestCase):
             self._source_workbook(bitpin, "Bitpin_Symbol")
             self.assertEqual(read_qualified_rows(standard, "Tabdeal")[0]["Symbol"], "BTCUSDT")
             self.assertEqual(read_qualified_rows(bitpin, "Bitpin")[0]["Symbol"], "BTCUSDT")
+            bit24 = root / "bit24.xlsx"
+            self._source_workbook(bit24, "Bit24_Symbol")
+            self.assertEqual(read_qualified_rows(bit24, "Bit24")[0]["Symbol"], "BTCUSDT")
+            kifpool = root / "kifpool.xlsx"
+            self._source_workbook(kifpool, "Kifpool_Symbol")
+            self.assertEqual(read_qualified_rows(kifpool, "Kifpool")[0]["Symbol"], "BTCUSDT")
 
     def test_deduplicates_only_same_exchange_signal(self):
         row = {
