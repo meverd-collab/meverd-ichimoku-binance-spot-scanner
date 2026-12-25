@@ -221,7 +221,7 @@ def main() -> int:
         print(json.dumps(statuses, ensure_ascii=False, indent=2))
         return 0
 
-    partial = not all_done
+    partial = (not all_done) or any(item.get("status") != "SUCCESS" for item in statuses)
     merged = deduplicate(rows)
     OUT.mkdir(exist_ok=True)
     stamp = now.strftime("%Y%m%d_%H%M%S")
