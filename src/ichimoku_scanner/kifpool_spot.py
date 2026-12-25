@@ -440,6 +440,7 @@ def fetch_market_history(market: dict, now_s: int, getter=get_json, db_path: Pat
         return parse_candle_rows(payload, now_s)
 
     fetched_closed, current, raw_count = request_history(from_ts)
+    history_requests = 1
 
     def merge_history(existing, new_closed, new_current):
         merged_rows = {int(row[0]): row for row in existing}
@@ -462,13 +463,14 @@ def fetch_market_history(market: dict, now_s: int, getter=get_json, db_path: Pat
         or not daily_history_is_contiguous(history_rows)
     ):
         fetched_closed, current, raw_count = request_history(bootstrap_from)
+        history_requests += 1
         closed, current = merge_history([], fetched_closed, current)
         history_rows = closed + ([current] if current is not None else [])
         history_mode = "BOOTSTRAP_GAP_RECOVERY"
 
     common = {
         "symbol": symbol, "base": base, "quote": quote,
-        "closed": len(closed), "raw": raw_count, "history_requests": 1,
+        "closed": len(closed), "raw": raw_count, "history_requests": history_requests,
         "last_closed_candle": int(closed[-1][0]) if closed else 0,
         "history_mode": history_mode,
     }
