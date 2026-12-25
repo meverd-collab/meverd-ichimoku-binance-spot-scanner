@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: meverd-kifpool-spot-full-universe
@@ -41,162 +41,16 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_engine.py" -v
-      - name: Restore persistent Kifpool scan bundle
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p data/kifpool output/kifpool
-          if gh release view kifpool-state >/dev/null 2>&1; then
-            bundle_asset="$(gh release view kifpool-state --json assets --jq '.assets | map(select((.name | startswith("kifpool-state-")) and (.name | endswith(".tar.gz")))) | sort_by(.createdAt) | last | .name // empty')"
-            if [ -n "$bundle_asset" ]; then
-              gh release download kifpool-state --pattern "$bundle_asset" --dir data/kifpool
-              tar -xzf "data/kifpool/$bundle_asset" -C .
-              rm -f "data/kifpool/$bundle_asset"
-              echo "Restored the latest validated Excel report and OHLCV state bundle."
-            elif gh release download kifpool-state --pattern "state.sqlite.gz" --dir data/kifpool; then
-              gzip -df data/kifpool/state.sqlite.gz
-              gh release download kifpool-state --pattern "latest.xlsx" --dir output/kifpool || true
-              echo "Restored legacy SQLite state; this run will migrate it to a validated bundle."
-            else
-              echo "No prior state asset was found; this run will bootstrap history."
-            fi
-          else
-            echo "No prior Kifpool state release; this run will bootstrap history."
-          fi
       - name: Run production read-only full-universe Kifpool Spot scan
         if: github.event_name == 'workflow_dispatch'
         env:
           PYTHONPATH: src
         run: python -m ichimoku_scanner.kifpool_spot
-      - name: Validate latest report and OHLCV state before publishing
-        if: success() && github.event_name == 'workflow_dispatch'
-        env:
-          PYTHONPATH: src
-        run: |
-          python - <<'PY'
-          import sqlite3
-          from datetime import datetime, timezone
-          from pathlib import Path
-          from openpyxl import load_workbook
-
-          report = Path("output/kifpool/latest.xlsx")
-          database = Path("data/kifpool/state.sqlite")
-          if not report.is_file() or report.stat().st_size < 10_000:
-              raise SystemExit("Latest Excel report is missing or unexpectedly small.")
-          if not database.is_file():
-              raise SystemExit("Persistent OHLCV database is missing.")
-
-          workbook = load_workbook(report, read_only=True, data_only=True)
-          required = {"Summary", "Scan_Diagnostics", "Qualified_Signals"}
-          if not required.issubset(workbook.sheetnames):
-              raise SystemExit(f"Workbook is missing required sheets: {required - set(workbook.sheetnames)}")
-
-          summary = {
-              row[0]: row[1]
-              for row in workbook["Summary"].iter_rows(min_row=2, values_only=True)
-              if row and row[0] is not None
-          }
-          diagnostics = workbook["Scan_Diagnostics"]
-          rows = list(diagnostics.iter_rows(min_row=2, values_only=True))
-          if int(summary.get("pairs_not_yet_analyzed", -1)) != 0:
-              raise SystemExit("Workbook reports symbols that were not processed.")
-          if int(summary.get("listed_spot_market_pairs", -1)) != len(rows):
-              raise SystemExit("Diagnostics do not cover the complete listed market universe.")
-          invalid = [
-              row[0] for row in rows
-              if row[3] not in {"ANALYZED", "WARMUP_ONLY", "BELOW_MIN_HISTORY"}
-          ]
-          if invalid:
-              raise SystemExit(f"Workbook contains incomplete symbols: {len(invalid)}")
-          workbook.close()
-
-          connection = sqlite3.connect(database)
-          integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
-          if integrity != "ok":
-              raise SystemExit(f"SQLite integrity check failed: {integrity}")
-          tables = {
-              row[0] for row in connection.execute(
-                  "SELECT name FROM sqlite_master WHERE type='table'"
-              )
-          }
-          if not {"scan_state", "candles"}.issubset(tables):
-              raise SystemExit("SQLite state schema is incomplete.")
-          scan_time = datetime.fromisoformat(str(summary["scan_time_utc"]))
-          current_day = int(scan_time.timestamp()) // 86400 * 86400
-          gaps = []
-          for symbol, count, first, latest in connection.execute(
-              "SELECT symbol, COUNT(*), MIN(candle_time), MAX(candle_time) "
-              "FROM candles GROUP BY symbol"
-          ):
-              if first % 86400 or latest % 86400 or (latest - first) // 86400 + 1 != count:
-                  gaps.append(symbol)
-          if gaps:
-              raise SystemExit(f"SQLite contains non-contiguous OHLCV histories: {len(gaps)}")
-          analyzed_symbols = [
-              row[0] for row in rows if row[3] in {"ANALYZED", "WARMUP_ONLY", "BELOW_MIN_HISTORY"}
-          ]
-          missing_tail = [
-              symbol for symbol in analyzed_symbols
-              if connection.execute(
-                  "SELECT MAX(candle_time) FROM candles WHERE symbol=?", (symbol,)
-              ).fetchone()[0] != current_day
-          ]
-          if missing_tail:
-              raise SystemExit(f"Symbols missing today's OHLCV bar: {len(missing_tail)}")
-          connection.close()
-          print(f"Validated {len(rows)} market rows and contiguous SQLite OHLCV state.")
-          PY
-
       - name: Upload Kifpool full-universe Excel report
         if: always() && github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: meverd-kifpool-spot-full-universe
-          path: output/kifpool/latest.xlsx
+          path: output/MEVERD_Kifpool_Spot_Full_Universe_Scan_*.xlsx
           if-no-files-found: warn
           retention-days: 30
-
-      - name: Persist validated Kifpool scan bundle
-        if: success() && github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python - <<'PY'
-          import sqlite3
-          db = sqlite3.connect("data/kifpool/state.sqlite", timeout=30)
-          checkpoint = db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
-          integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
-          db.close()
-          if checkpoint and checkpoint[0] != 0:
-              raise SystemExit(f"SQLite WAL checkpoint remained busy: {checkpoint}")
-          if integrity != "ok":
-              raise SystemExit(f"SQLite integrity check failed before persistence: {integrity}")
-          PY
-
-          bundle_dir="$(mktemp -d)"
-          mkdir -p "$bundle_dir/data/kifpool" "$bundle_dir/output/kifpool"
-          cp data/kifpool/state.sqlite "$bundle_dir/data/kifpool/state.sqlite"
-          cp output/kifpool/latest.xlsx "$bundle_dir/output/kifpool/latest.xlsx"
-          bundle="kifpool-state-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tar.gz"
-          tar -czf "$bundle" -C "$bundle_dir" data/kifpool/state.sqlite output/kifpool/latest.xlsx
-
-          # Upload a uniquely named complete bundle first. Keep the previous
-          # known-good asset until GitHub confirms the new upload succeeded.
-          if gh release view kifpool-state >/dev/null 2>&1; then
-            gh release upload kifpool-state "$bundle"
-          else
-            gh release create kifpool-state "$bundle" \
-              --title "MEVERD Kifpool latest scan and OHLCV state" \
-              --notes "One validated bundle containing the latest Excel report and rolling OHLCV state. Updated by the manual read-only Kifpool workflow."
-          fi
-
-          # Prune old assets only after the new complete bundle is uploaded.
-          old_assets="$(gh release view kifpool-state --json assets --jq '.assets[].name')"
-          while IFS= read -r old_asset; do
-            if [ -n "$old_asset" ] && [ "$old_asset" != "$bundle" ]; then
-              gh release delete-asset kifpool-state "$old_asset" --yes
-            fi
-          done <<< "$old_assets"
-
-          rm -rf "$bundle_dir" "$bundle"
