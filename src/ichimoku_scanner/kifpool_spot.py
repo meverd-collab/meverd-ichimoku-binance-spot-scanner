@@ -10,6 +10,7 @@ import math
 import os
 import sqlite3
 import time
+import threading
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -41,35 +42,44 @@ STATE_DIR = ROOT / "data" / "kifpool"
 STATE_DB = STATE_DIR / "state.sqlite"
 LATEST_REPORT = OUT / "kifpool" / "latest.xlsx"
 USER_AGENT = "MEVERD-Kifpool-ReadOnly-Scanner/1.0"
+_SCHEMA_READY = set()
+_SCHEMA_LOCK = threading.Lock()
 
 
 
 
 def ensure_state_schema(db_path: Path = STATE_DB):
-    """Create durable scan-state and OHLCV tables; safe for concurrent readers/writers."""
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(db_path, timeout=30) as connection:
-        connection.execute("PRAGMA journal_mode=WAL")
-        connection.execute("PRAGMA busy_timeout=30000")
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS scan_state (
-                symbol TEXT PRIMARY KEY, base TEXT NOT NULL, quote TEXT NOT NULL,
-                last_closed_candle INTEGER NOT NULL DEFAULT 0, last_successful_scan TEXT,
-                last_status TEXT NOT NULL, last_error TEXT NOT NULL DEFAULT '',
-                closed_bars INTEGER NOT NULL DEFAULT 0, raw_bars INTEGER NOT NULL DEFAULT 0,
-                result_json TEXT
-            )
-        """)
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS candles (
-                symbol TEXT NOT NULL, candle_time INTEGER NOT NULL,
-                open REAL NOT NULL, high REAL NOT NULL, low REAL NOT NULL,
-                close REAL NOT NULL, volume REAL NOT NULL DEFAULT 0,
-                PRIMARY KEY (symbol, candle_time)
-            )
-        """)
-        connection.execute("CREATE INDEX IF NOT EXISTS idx_candles_symbol_time ON candles(symbol, candle_time)")
-        connection.commit()
+    """Create durable scan-state and OHLCV tables once per process."""
+    key = str(db_path.resolve())
+    if key in _SCHEMA_READY:
+        return
+    with _SCHEMA_LOCK:
+        if key in _SCHEMA_READY:
+            return
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(db_path, timeout=30) as connection:
+            connection.execute("PRAGMA busy_timeout=30000")
+            connection.execute("PRAGMA journal_mode=WAL")
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS scan_state (
+                    symbol TEXT PRIMARY KEY, base TEXT NOT NULL, quote TEXT NOT NULL,
+                    last_closed_candle INTEGER NOT NULL DEFAULT 0, last_successful_scan TEXT,
+                    last_status TEXT NOT NULL, last_error TEXT NOT NULL DEFAULT '',
+                    closed_bars INTEGER NOT NULL DEFAULT 0, raw_bars INTEGER NOT NULL DEFAULT 0,
+                    result_json TEXT
+                )
+            """)
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS candles (
+                    symbol TEXT NOT NULL, candle_time INTEGER NOT NULL,
+                    open REAL NOT NULL, high REAL NOT NULL, low REAL NOT NULL,
+                    close REAL NOT NULL, volume REAL NOT NULL DEFAULT 0,
+                    PRIMARY KEY (symbol, candle_time)
+                )
+            """)
+            connection.execute("CREATE INDEX IF NOT EXISTS idx_candles_symbol_time ON candles(symbol, candle_time)")
+            connection.commit()
+        _SCHEMA_READY.add(key)
 
 
 def load_scan_state(db_path: Path = STATE_DB) -> dict[str, dict]:
