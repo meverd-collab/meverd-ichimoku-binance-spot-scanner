@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: meverd-kifpool-spot-full-universe
@@ -51,6 +51,19 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: meverd-kifpool-spot-full-universe
-          path: output/MEVERD_Kifpool_Spot_Full_Universe_Scan_*.xlsx
+          path: output/kifpool/latest.xlsx
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Commit latest Excel and incremental scan database
+        if: success() && github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/kifpool/state.sqlite output/kifpool/latest.xlsx
+          if git diff --cached --quiet; then
+            echo "No persistent scan-state or report changes to commit."
+          else
+            git commit -m "Update Kifpool latest scan and incremental state"
+            git push origin HEAD:main
+          fi
