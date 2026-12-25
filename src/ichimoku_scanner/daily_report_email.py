@@ -34,13 +34,12 @@ OUT = Path("output")
 SCANNERS = {
     "Bit24": ("bit24-spot-full-universe.yml", "MEVERD Bit24 Spot Full-Universe Production Scan", "meverd-bit24-spot-full-universe"),
     "Bitpin": ("bitpin-spot-full-universe.yml", "MEVERD Bitpin Spot Full-Universe Production Scan", "meverd-bitpin-spot-full-universe"),
-    "Kifpool": ("kifpool-spot-full-universe.yml", "MEVERD Kifpool Spot Full-Universe Production Scan", "meverd-kifpool-spot-full-universe"),
     "Nobitex": ("nobitex-spot-full-universe.yml", "MEVERD Nobitex Spot Full-Universe Scan", "meverd-nobitex-spot-full-universe"),
     "OMPFinex": ("ompfinex-spot-full-universe.yml", "MEVERD OMPFinex Spot Full-Universe Scan", "meverd-ompfinex-spot-full-universe"),
     "Tabdeal": ("tabdeal-spot-full-universe.yml", "MEVERD Tabdeal Spot Full-Universe Scan", "meverd-tabdeal-spot-full-universe"),
     "Wallex": ("wallex-spot-full-universe.yml", "MEVERD Wallex Spot Full-Universe Scan", "meverd-wallex-spot-full-universe"),
 }
-NOT_INCLUDED = {"Ramzinex": "اسکنر آن در شاخه main پیاده‌سازی نشده است."}
+NOT_INCLUDED = {\n    "Kifpool": "فعلاً به درخواست کاربر از اسکن روزانه خارج شده است.",\n    "Ramzinex": "اسکنر آن در شاخه main پیاده‌سازی نشده است.",\n}
 
 
 def api_get(path: str) -> dict[str, Any]:
@@ -108,7 +107,7 @@ def add_status_sheet(path: Path, statuses: list[dict[str, Any]], generated_at: s
     ws.append([])
     ws.append(["Generated_At_UTC", generated_at])
     ws.append(["Report_Type", "PARTIAL" if is_partial else "COMPLETE"])
-    ws.append(["Not_Included", "Ramzinex - scanner module is not implemented on main"])
+    ws.append(["Not_Included", "Kifpool - temporarily paused by user request; Ramzinex - scanner module is not implemented on main"])
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = f"A1:F{max(1, len(statuses) + 1)}"
     for cell in ws[1]:
@@ -135,7 +134,7 @@ def send_email(path: Path, summary_path: Path, day: str, partial: bool, counts: 
         f"گزارش روزانه اسکنرهای Spot آماده است.\n"
         f"نوع گزارش: {'PARTIAL' if partial else 'COMPLETE'}\n"
         f"تعداد سیگنال‌های تأییدشده: {counts['signals']}\n"
-        f"اسکنرهای موفق/دارای خروجی: {counts['ready']} از 7\n"
+        f"اسکنرهای موفق/دارای خروجی: {counts['ready']} از 6\n"
         f"اسکنرهای ناقص/ناموفق: {counts['incomplete']}\n"
         f"Ramzinex در این گزارش نیست؛ ماژول آن در main پیاده‌سازی نشده است.\n"
         f"جزئیات وضعیت هر صرافی در شیت Scanner_Status فایل Excel آمده است."
