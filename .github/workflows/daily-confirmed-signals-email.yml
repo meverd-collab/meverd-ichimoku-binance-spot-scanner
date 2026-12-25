@@ -8,7 +8,6 @@ on:
     workflows:
       - MEVERD Bit24 Spot Full-Universe Production Scan
       - MEVERD Bitpin Spot Full-Universe Production Scan
-      - MEVERD Kifpool Spot Full-Universe Production Scan
       - MEVERD Nobitex Spot Full-Universe Scan
       - MEVERD OMPFinex Spot Full-Universe Scan
       - MEVERD Tabdeal Spot Full-Universe Scan
