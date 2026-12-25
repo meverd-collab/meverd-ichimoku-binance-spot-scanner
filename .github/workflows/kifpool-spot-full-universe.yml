@@ -122,7 +122,8 @@ jobs:
           }
           if not {"scan_state", "candles"}.issubset(tables):
               raise SystemExit("SQLite state schema is incomplete.")
-          current_day = int(datetime.now(timezone.utc).timestamp()) // 86400 * 86400
+          scan_time = datetime.fromisoformat(str(summary["scan_time_utc"]))
+          current_day = int(scan_time.timestamp()) // 86400 * 86400
           gaps = []
           for symbol, count, first, latest in connection.execute(
               "SELECT symbol, COUNT(*), MIN(candle_time), MAX(candle_time) "
