@@ -39,7 +39,10 @@ SCANNERS = {
     "Tabdeal": ("tabdeal-spot-full-universe.yml", "MEVERD Tabdeal Spot Full-Universe Scan", "meverd-tabdeal-spot-full-universe"),
     "Wallex": ("wallex-spot-full-universe.yml", "MEVERD Wallex Spot Full-Universe Scan", "meverd-wallex-spot-full-universe"),
 }
-NOT_INCLUDED = {\n    "Kifpool": "فعلاً به درخواست کاربر از اسکن روزانه خارج شده است.",\n    "Ramzinex": "اسکنر آن در شاخه main پیاده‌سازی نشده است.",\n}
+NOT_INCLUDED = {
+    "Kifpool": "فعلاً به درخواست کاربر از اسکن روزانه خارج شده است.",
+    "Ramzinex": "اسکنر آن در شاخه main پیاده‌سازی نشده است.",
+}
 
 
 def api_get(path: str) -> dict[str, Any]:
@@ -136,7 +139,8 @@ def send_email(path: Path, summary_path: Path, day: str, partial: bool, counts: 
         f"تعداد سیگنال‌های تأییدشده: {counts['signals']}\n"
         f"اسکنرهای موفق/دارای خروجی: {counts['ready']} از 6\n"
         f"اسکنرهای ناقص/ناموفق: {counts['incomplete']}\n"
-        f"Ramzinex در این گزارش نیست؛ ماژول آن در main پیاده‌سازی نشده است.\n"
+        f"Kifpool فعلاً به درخواست کاربر از اسکن روزانه خارج است.\\n"
+        f"Ramzinex نیز در این گزارش نیست؛ ماژول آن در main پیاده‌سازی نشده است.\\n"
         f"جزئیات وضعیت هر صرافی در شیت Scanner_Status فایل Excel آمده است."
     )
     for file_path, maintype, subtype in (
