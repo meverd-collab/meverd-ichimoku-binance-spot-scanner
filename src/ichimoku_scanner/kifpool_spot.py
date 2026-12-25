@@ -11,6 +11,7 @@ import os
 import time
 import urllib.parse
 import urllib.request
+import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,9 +29,10 @@ HISTORY_URL = f"{API}/api/udf/history"
 DAY = 86400
 TARGET_CLOSED = 2000
 MIN_CLOSED = 200
-MAX_WORKERS = 6
+MAX_WORKERS = 6  # History scan concurrency; discovery is deliberately serialized.
+DISCOVERY_WORKERS = 1
 REQUEST_TIMEOUT_SECONDS = 20
-REQUEST_RETRIES = 2
+REQUEST_RETRIES = 5
 PROGRESS_EVERY = 25
 CHECKPOINT_EVERY = 50
 SEARCH_LIMIT = 1000
@@ -53,6 +55,21 @@ def get_json(url: str, params: dict | None = None, retries: int = REQUEST_RETRIE
             with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
                 payload = json.loads(response.read().decode("utf-8"))
                 return payload
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if attempt + 1 == retries:
+                break
+            # Kifpool rate-limits search requests with HTTP 429. Respect Retry-After
+            # when present; otherwise use bounded exponential backoff. Retry 5xx too.
+            if exc.code == 429 or 500 <= exc.code < 600:
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                try:
+                    delay = float(retry_after) if retry_after else min(5 * (2 ** attempt), 60)
+                except (TypeError, ValueError):
+                    delay = min(5 * (2 ** attempt), 60)
+                time.sleep(max(1, min(delay, 120)))
+                continue
+            break
         except Exception as exc:
             last_error = exc
             if attempt + 1 == retries:
@@ -127,7 +144,9 @@ def extract_markets(getter=get_json) -> list[dict]:
         ]
 
     if missing_bases:
-        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        # Search is a separate, rate-limited API stage. Do not reuse the six
+        # history workers here: parallel base lookups trigger HTTP 429.
+        with ThreadPoolExecutor(max_workers=DISCOVERY_WORKERS) as pool:
             futures = {pool.submit(search_base, base): base for base in missing_bases}
             for future in as_completed(futures):
                 markets.extend(future.result())
@@ -462,6 +481,7 @@ def run():
         "listed_crypto_pairs": len(listed_markets),
         "pairs_selected_for_scan": len(listed_markets),
         "history_workers": MAX_WORKERS,
+        "discovery_workers": DISCOVERY_WORKERS,
         "checkpoint_every_completed_pairs": CHECKPOINT_EVERY,
         "strategy_engine": "shared_unchanged",
         "live_data_mode": "public_read_only",
