@@ -41,6 +41,23 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_engine.py" -v
+      - name: Restore persistent Kifpool SQLite state
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data/kifpool
+          if gh release view kifpool-state >/dev/null 2>&1; then
+            gh release download kifpool-state --pattern "state.sqlite.gz" --dir data/kifpool
+            if [ -f data/kifpool/state.sqlite.gz ]; then
+              gzip -df data/kifpool/state.sqlite.gz
+              echo "Restored persistent OHLCV and scan state."
+            else
+              echo "Release exists but no SQLite state asset was found; this run will bootstrap history."
+            fi
+          else
+            echo "No prior Kifpool state release; this run will bootstrap history."
+          fi
       - name: Run production read-only full-universe Kifpool Spot scan
         if: github.event_name == 'workflow_dispatch'
         env:
@@ -55,16 +72,34 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Commit latest Excel and incremental scan database
+      - name: Persist latest Excel and compressed SQLite state
         if: always() && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main
-          git add data/kifpool/state.sqlite output/kifpool/latest.xlsx
-          if git diff --cached --quiet; then
-            echo "No persistent scan-state or report changes to commit."
+          mkdir -p data/kifpool
+          assets=()
+          if [ -f data/kifpool/state.sqlite ]; then
+            python - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("data/kifpool/state.sqlite")
+          db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+          db.close()
+          PY
+            gzip -f -k data/kifpool/state.sqlite
+            assets+=(data/kifpool/state.sqlite.gz)
+          fi
+          if [ -f output/kifpool/latest.xlsx ]; then
+            assets+=(output/kifpool/latest.xlsx)
+          fi
+          if [ ${#assets[@]} -gt 0 ]; then
+            if gh release view kifpool-state >/dev/null 2>&1; then
+              gh release upload kifpool-state "${assets[@]}" --clobber
+            else
+              gh release create kifpool-state "${assets[@]}" \
+                --title "MEVERD Kifpool latest scan and OHLCV state" \
+                --notes "Persistent rolling daily OHLCV history and the single latest Excel scan report. Updated by the manual read-only Kifpool workflow."
+            fi
           else
-            git commit -m "Update Kifpool latest scan and incremental state"
-            git push origin HEAD:main
+            echo "No state database or latest workbook was produced; nothing to persist."
           fi
