@@ -41,18 +41,25 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_engine.py" -v
-      - name: Restore persistent Kifpool SQLite state
+      - name: Restore persistent Kifpool scan bundle
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p data/kifpool
+          mkdir -p data/kifpool output/kifpool
           if gh release view kifpool-state >/dev/null 2>&1; then
-            if gh release download kifpool-state --pattern "state.sqlite.gz" --dir data/kifpool; then
+            bundle_asset="$(gh release view kifpool-state --json assets --jq '.assets | map(select((.name | startswith("kifpool-state-")) and (.name | endswith(".tar.gz")))) | sort_by(.createdAt) | last | .name // empty')"
+            if [ -n "$bundle_asset" ]; then
+              gh release download kifpool-state --pattern "$bundle_asset" --dir data/kifpool
+              tar -xzf "data/kifpool/$bundle_asset" -C .
+              rm -f "data/kifpool/$bundle_asset"
+              echo "Restored the latest validated Excel report and OHLCV state bundle."
+            elif gh release download kifpool-state --pattern "state.sqlite.gz" --dir data/kifpool; then
               gzip -df data/kifpool/state.sqlite.gz
-              echo "Restored persistent OHLCV and scan state."
+              gh release download kifpool-state --pattern "latest.xlsx" --dir output/kifpool || true
+              echo "Restored legacy SQLite state; this run will migrate it to a validated bundle."
             else
-              echo "No prior SQLite state asset was found; this run will bootstrap history."
+              echo "No prior state asset was found; this run will bootstrap history."
             fi
           else
             echo "No prior Kifpool state release; this run will bootstrap history."
@@ -149,34 +156,46 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Persist latest Excel and compressed SQLite state
+      - name: Persist validated Kifpool scan bundle
         if: success() && github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p data/kifpool
-          assets=()
-          if [ -f data/kifpool/state.sqlite ]; then
-            python - <<'PY'
+          python - <<'PY'
           import sqlite3
-          db = sqlite3.connect("data/kifpool/state.sqlite")
-          db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+          db = sqlite3.connect("data/kifpool/state.sqlite", timeout=30)
+          checkpoint = db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+          integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
           db.close()
+          if checkpoint and checkpoint[0] != 0:
+              raise SystemExit(f"SQLite WAL checkpoint remained busy: {checkpoint}")
+          if integrity != "ok":
+              raise SystemExit(f"SQLite integrity check failed before persistence: {integrity}")
           PY
-            gzip -f -k data/kifpool/state.sqlite
-            assets+=(data/kifpool/state.sqlite.gz)
-          fi
-          if [ -f output/kifpool/latest.xlsx ]; then
-            assets+=(output/kifpool/latest.xlsx)
-          fi
-          if [ ${#assets[@]} -gt 0 ]; then
-            if gh release view kifpool-state >/dev/null 2>&1; then
-              gh release upload kifpool-state "${assets[@]}" --clobber
-            else
-              gh release create kifpool-state "${assets[@]}" \
-                --title "MEVERD Kifpool latest scan and OHLCV state" \
-                --notes "Persistent rolling daily OHLCV history and the single latest Excel scan report. Updated by the manual read-only Kifpool workflow."
-            fi
+
+          bundle_dir="$(mktemp -d)"
+          mkdir -p "$bundle_dir/data/kifpool" "$bundle_dir/output/kifpool"
+          cp data/kifpool/state.sqlite "$bundle_dir/data/kifpool/state.sqlite"
+          cp output/kifpool/latest.xlsx "$bundle_dir/output/kifpool/latest.xlsx"
+          bundle="kifpool-state-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tar.gz"
+          tar -czf "$bundle" -C "$bundle_dir" data/kifpool/state.sqlite output/kifpool/latest.xlsx
+
+          # Upload a uniquely named complete bundle first. Keep the previous
+          # known-good asset until GitHub confirms the new upload succeeded.
+          if gh release view kifpool-state >/dev/null 2>&1; then
+            gh release upload kifpool-state "$bundle"
           else
-            echo "No state database or latest workbook was produced; nothing to persist."
+            gh release create kifpool-state "$bundle" \
+              --title "MEVERD Kifpool latest scan and OHLCV state" \
+              --notes "One validated bundle containing the latest Excel report and rolling OHLCV state. Updated by the manual read-only Kifpool workflow."
           fi
+
+          # Prune old assets only after the new complete bundle is uploaded.
+          old_assets="$(gh release view kifpool-state --json assets --jq '.assets[].name')"
+          while IFS= read -r old_asset; do
+            if [ -n "$old_asset" ] && [ "$old_asset" != "$bundle" ]; then
+              gh release delete-asset kifpool-state "$old_asset" --yes
+            fi
+          done <<< "$old_assets"
+
+          rm -rf "$bundle_dir" "$bundle"
