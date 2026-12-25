@@ -23,8 +23,9 @@ from openpyxl.utils import get_column_letter
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = ROOT / "output"
 
-# These six modules exist on main and expose the same Qualified_Signals schema.
+# These seven adapters expose the same Qualified_Signals schema.
 AVAILABLE_SCANNERS = {
+    "Kifpool": ("ichimoku_scanner.kifpool_spot", "MEVERD_Kifpool_Spot_Full_Universe_Scan_*.xlsx"),
     "Bit24": ("ichimoku_scanner.bit24_spot", "MEVERD_Bit24_Spot_Full_Universe_Scan_*.xlsx"),
     "Bitpin": ("ichimoku_scanner.bitpin_spot", "MEVERD_Bitpin_Spot_Full_Universe_Scan_*.xlsx"),
     "Nobitex": ("ichimoku_scanner.nobitex_spot", "MEVERD_Nobitex_Spot_Full_Universe_Scan_*.xlsx"),
@@ -46,7 +47,7 @@ OUTPUT_COLUMNS = [
 
 # Source header names differ only for the market symbol (Bitpin uses Bitpin_Symbol).
 FIELD_ALIASES = {
-    "Symbol": ("Pair", "Bitpin_Symbol", "Bit24_Symbol", "Symbol"),
+    "Symbol": ("Pair", "Bitpin_Symbol", "Bit24_Symbol", "Kifpool_Symbol", "Symbol"),
     "Base_Asset": ("Base_Asset",),
     "Quote_Asset": ("Quote_Asset",),
     "Category": ("Category",),
