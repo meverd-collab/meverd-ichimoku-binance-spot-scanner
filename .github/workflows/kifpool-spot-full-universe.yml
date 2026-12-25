@@ -33,6 +33,10 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_kifpool_spot.py" -v
+      - name: Consolidated report regression tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_aggregate_spot_scans.py" -v
       - name: Shared strategy engine regression tests
         env:
           PYTHONPATH: src
