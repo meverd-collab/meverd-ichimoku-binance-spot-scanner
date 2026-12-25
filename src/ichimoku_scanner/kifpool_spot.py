@@ -333,8 +333,8 @@ def build_report(all_markets, active_markets, outcomes, scan_time_s: int, output
         base, quote = market_parts(market)
         market_ws.append([
             market_symbol(market), base, quote, market_status(market),
-            market.get("id", ""), market_symbol(market) in active_symbols,
-            market.get("market_name", ""), market.get("each_price", ""),
+            market.get("ticker", ""), market_symbol(market) in active_symbols,
+            market.get("full_name", ""), market.get("description", ""),
         ])
 
     diag = wb.create_sheet("Scan_Diagnostics")
