@@ -1,0 +1,228 @@
+name: MEVERD Ichimoku Multi-Exchange Manual Scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "offline = selected adapter tests only; live = tests then read-only market scan"
+        required: true
+        type: choice
+        options:
+          - offline
+          - live
+        default: offline
+      binance:
+        description: "Select Binance Spot"
+        required: false
+        type: boolean
+        default: false
+      kifpool:
+        description: "Select Kifpool Spot"
+        required: false
+        type: boolean
+        default: false
+      bit24:
+        description: "Select Bit24 Spot"
+        required: false
+        type: boolean
+        default: false
+      bitpin:
+        description: "Select Bitpin Spot"
+        required: false
+        type: boolean
+        default: false
+      nobitex:
+        description: "Select Nobitex Spot"
+        required: false
+        type: boolean
+        default: false
+      ompfinex:
+        description: "Select OMPFinex Spot"
+        required: false
+        type: boolean
+        default: false
+      tabdeal:
+        description: "Select Tabdeal Spot"
+        required: false
+        type: boolean
+        default: false
+      wallex:
+        description: "Select Wallex Spot"
+        required: false
+        type: boolean
+        default: false
+      symbol_list:
+        description: "Binance symbol universe (used only when Binance is selected)"
+        required: true
+        type: choice
+        options:
+          - "Tabdil List"
+          - "Kifpool List"
+          - "Tabdil Leverag100"
+          - "Total List"
+        default: "Tabdil List"
+      candle_limit:
+        description: "Closed daily candles for Binance (200-2000)"
+        required: true
+        type: number
+        default: 2000
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meverd-ichimoku-multi-exchange-manual
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate selection and Binance candle limit
+        env:
+          BINANCE: ${{ inputs.binance }}
+          KIFPOOL: ${{ inputs.kifpool }}
+          BIT24: ${{ inputs.bit24 }}
+          BITPIN: ${{ inputs.bitpin }}
+          NOBITEX: ${{ inputs.nobitex }}
+          OMPFINEX: ${{ inputs.ompfinex }}
+          TABDEAL: ${{ inputs.tabdeal }}
+          WALLEX: ${{ inputs.wallex }}
+          CANDLE_LIMIT: ${{ inputs.candle_limit }}
+        run: |
+          selected=0
+          for value in "$BINANCE" "$KIFPOOL" "$BIT24" "$BITPIN" "$NOBITEX" "$OMPFINEX" "$TABDEAL" "$WALLEX"; do
+            if [ "$value" = "true" ]; then selected=$((selected + 1)); fi
+          done
+          if [ "$selected" -eq 0 ]; then
+            echo "::error::Select at least one exchange."
+            exit 1
+          fi
+          if [ "$BINANCE" = "true" ] && { ! [[ "$CANDLE_LIMIT" =~ ^[0-9]+$ ]] || [ "$CANDLE_LIMIT" -lt 200 ] || [ "$CANDLE_LIMIT" -gt 2000 ]; }; then
+            echo "::error::Binance candle_limit must be between 200 and 2000."
+            exit 1
+          fi
+          echo "Selected exchanges: $selected"
+
+      - name: Binance adapter validation
+        if: inputs.binance
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.scanner --self-test
+
+      - name: Kifpool adapter tests
+        if: inputs.kifpool
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_kifpool_spot.py" -v
+
+      - name: Bit24 adapter tests
+        if: inputs.bit24
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_bit24_spot.py" -v
+
+      - name: Bitpin adapter tests
+        if: inputs.bitpin
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_bitpin_spot.py" -v
+
+      - name: Nobitex adapter tests
+        if: inputs.nobitex
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_nobitex_spot.py" -v
+
+      - name: OMPFinex adapter tests
+        if: inputs.ompfinex
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_ompfinex_spot.py" -v
+
+      - name: Tabdeal adapter tests
+        if: inputs.tabdeal
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_tabdeal_spot.py" -v
+
+      - name: Wallex adapter tests
+        if: inputs.wallex
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_wallex_spot.py" -v
+
+      - name: Run read-only Binance Spot scan
+        if: inputs.mode == 'live' && inputs.binance
+        env:
+          PYTHONPATH: src
+          SYMBOL_LIST: ${{ inputs.symbol_list }}
+          SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || (inputs.symbol_list == 'Tabdil Leverag100' && 'data/input/tabdil_leverag100.txt' || (inputs.symbol_list == 'Total List' && 'data/input/TOTAL_LIST.tsv' || 'data/input/symbols_607.txt')) }}
+          CANDLE_LIMIT: ${{ inputs.candle_limit }}
+        run: python -m ichimoku_scanner.scanner
+
+      - name: Run read-only Kifpool Spot scan
+        if: inputs.mode == 'live' && inputs.kifpool
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.kifpool_spot
+
+      - name: Run read-only Bit24 Spot scan
+        if: inputs.mode == 'live' && inputs.bit24
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.bit24_spot
+
+      - name: Run read-only Bitpin Spot scan
+        if: inputs.mode == 'live' && inputs.bitpin
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.bitpin_spot
+
+      - name: Run read-only Nobitex Spot scan
+        if: inputs.mode == 'live' && inputs.nobitex
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.nobitex_spot
+
+      - name: Run read-only OMPFinex Spot scan
+        if: inputs.mode == 'live' && inputs.ompfinex
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.ompfinex_spot
+
+      - name: Run read-only Tabdeal Spot scan
+        if: inputs.mode == 'live' && inputs.tabdeal
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.tabdeal_spot
+
+      - name: Run read-only Wallex Spot scan
+        if: inputs.mode == 'live' && inputs.wallex
+        env:
+          PYTHONPATH: src
+        run: python -m ichimoku_scanner.wallex_spot
+
+      - name: Upload selected exchange Excel reports
+        if: always() && inputs.mode == 'live'
+        uses: actions/upload-artifact@v4
+        with:
+          name: meverd-ichimoku-multi-exchange-reports
+          path: output/*.xlsx
+          if-no-files-found: warn
+          retention-days: 30
