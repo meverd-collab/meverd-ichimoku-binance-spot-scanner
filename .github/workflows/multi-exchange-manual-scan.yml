@@ -1,4 +1,4 @@
-name: MEVERD Ichimoku Multi-Exchange Manual Scan
+name: MEVERD Ichimoku Iranian Exchanges Manual Scan
 
 on:
   workflow_dispatch:
@@ -11,11 +11,6 @@ on:
           - offline
           - live
         default: offline
-      binance:
-        description: "Select Binance Spot"
-        required: false
-        type: boolean
-        default: false
       kifpool:
         description: "Select Kifpool Spot"
         required: false
@@ -51,21 +46,6 @@ on:
         required: false
         type: boolean
         default: false
-      symbol_list:
-        description: "Binance symbol universe (used only when Binance is selected)"
-        required: true
-        type: choice
-        options:
-          - "Tabdil List"
-          - "Kifpool List"
-          - "Tabdil Leverag100"
-          - "Total List"
-        default: "Tabdil List"
-      candle_limit:
-        description: "Closed daily candles for Binance (200-2000)"
-        required: true
-        type: number
-        default: 2000
 
 permissions:
   contents: read
@@ -93,9 +73,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Validate selection and Binance candle limit
+      - name: Validate Iranian exchange selection
         env:
-          BINANCE: ${{ inputs.binance }}
           KIFPOOL: ${{ inputs.kifpool }}
           BIT24: ${{ inputs.bit24 }}
           BITPIN: ${{ inputs.bitpin }}
@@ -103,27 +82,16 @@ jobs:
           OMPFINEX: ${{ inputs.ompfinex }}
           TABDEAL: ${{ inputs.tabdeal }}
           WALLEX: ${{ inputs.wallex }}
-          CANDLE_LIMIT: ${{ inputs.candle_limit }}
         run: |
           selected=0
-          for value in "$BINANCE" "$KIFPOOL" "$BIT24" "$BITPIN" "$NOBITEX" "$OMPFINEX" "$TABDEAL" "$WALLEX"; do
+          for value in "$KIFPOOL" "$BIT24" "$BITPIN" "$NOBITEX" "$OMPFINEX" "$TABDEAL" "$WALLEX"; do
             if [ "$value" = "true" ]; then selected=$((selected + 1)); fi
           done
           if [ "$selected" -eq 0 ]; then
-            echo "::error::Select at least one exchange."
+            echo "::error::Select at least one Iranian exchange."
             exit 1
           fi
-          if [ "$BINANCE" = "true" ] && { ! [[ "$CANDLE_LIMIT" =~ ^[0-9]+$ ]] || [ "$CANDLE_LIMIT" -lt 200 ] || [ "$CANDLE_LIMIT" -gt 2000 ]; }; then
-            echo "::error::Binance candle_limit must be between 200 and 2000."
-            exit 1
-          fi
-          echo "Selected exchanges: $selected"
-
-      - name: Binance adapter validation
-        if: inputs.binance
-        env:
-          PYTHONPATH: src
-        run: python -m ichimoku_scanner.scanner --self-test
+          echo "Selected Iranian exchanges: $selected"
 
       - name: Kifpool adapter tests
         if: inputs.kifpool
@@ -166,15 +134,6 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p "test_wallex_spot.py" -v
-
-      - name: Run read-only Binance Spot scan
-        if: inputs.mode == 'live' && inputs.binance
-        env:
-          PYTHONPATH: src
-          SYMBOL_LIST: ${{ inputs.symbol_list }}
-          SYMBOL_FILE: ${{ inputs.symbol_list == 'Kifpool List' && 'data/input/kifpool_symbols.txt' || (inputs.symbol_list == 'Tabdil Leverag100' && 'data/input/tabdil_leverag100.txt' || (inputs.symbol_list == 'Total List' && 'data/input/TOTAL_LIST.tsv' || 'data/input/symbols_607.txt')) }}
-          CANDLE_LIMIT: ${{ inputs.candle_limit }}
-        run: python -m ichimoku_scanner.scanner
 
       - name: Run read-only Kifpool Spot scan
         if: inputs.mode == 'live' && inputs.kifpool
